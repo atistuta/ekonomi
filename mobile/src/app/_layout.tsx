@@ -44,6 +44,27 @@
 //  yeniden açılıyor; anket ekranının adım durumu sıfırdan başlasın diye
 //  kapanışta anahtar değişiyor.
 //
+//  ── BİLDİRİM KABLOSU ────────────────────────────────────────────────
+//  NEDEN BURADA: ikisi de UYGULAMA ÖMRÜ boyunca tek olmalı. Kök yerleşim
+//  bir kez kurulur; herhangi bir ekrana koymak, o ekran her açıldığında
+//  yeniden kurmak demekti.
+//
+//  NEDEN `bildirimOnYuzKur` MODÜL DÜZEYİNDE: işleyici uygulama ÖN
+//  YÜZDEYKEN gelen bildirimin gösterilip gösterilmeyeceğine karar
+//  veriyor ve kurulu tip tanımı "kurulmazsa GÖSTERİLMEZ" diyor
+//  (`api/bildirim.ts` başlığındaki ölçüm). İlk çizimi beklemek, o aralıkta
+//  gelen bildirimi kaybetmek olurdu.
+//
+//  DOKUNUŞ: `gezinme.ts`in `hisseAc`ı buraya ENJEKTE ediliyor; api
+//  katmanı gezinme görmüyor. Hedef gönderenin hazır verdiği `sembol` +
+//  `pazar`; uçta çözümleme/hesap YOK (HAM SAYI KURALI). Alanlar boşsa
+//  (haber/takvim bildirimi) dokunuş yalnız uygulamayı açar.
+//
+//  ANKET KAPISI AÇIKSA: `hisseAc` rotayı değiştirir ama kapı `<Slot/>`
+//  yerine anketi basmaya devam eder; hisse ekranı anket kapanınca
+//  görünür. Pratikte çakışmıyor — jeton kaydı senkron kodu + BildirimKart
+//  gerektiriyor, ilk açılışta ikisi de henüz yok.
+//
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
@@ -51,9 +72,15 @@ import { DarkTheme, DefaultTheme, Slot, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
+import { bildirimDokunusDinle, bildirimOnYuzKur } from '@/api/bildirim';
 import { profilKararVerildiMi, profilYukle, useProfil, useProfilHazir } from '@/api/depo';
 import { AnketEkrani } from '@/components/anket';
+import { hisseAc } from '@/lib/gezinme';
 import { useTheme } from '@/theme';
+
+// Modül yüklenirken: ilk çizimden ÖNCE kurulmuş olması gerekiyor
+// (yukarıdaki gerekçe). İşlev kendi içinde tek-kez korumalı.
+bildirimOnYuzKur();
 
 export default function RootLayout() {
   const { name, colors } = useTheme();
@@ -68,6 +95,11 @@ export default function RootLayout() {
   useEffect(() => {
     void profilYukle();
   }, []);
+
+  // Bildirime dokunuş → o hisseyi aç. Abonelik bir kez kurulup
+  // sökülüyor; `hisseAc` modül düzeyinde sabit olduğu için bağımlılık
+  // listesi boş.
+  useEffect(() => bildirimDokunusDinle(({ sembol, pazar }) => hisseAc(sembol, pazar)), []);
 
   // `fonts` alanını taşıyoruz: react-navigation 7 temasında zorunlu ve
   // yazı tipi seçimi bizim işimiz değil (sistem fontu, bkz. typography).

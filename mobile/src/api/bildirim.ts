@@ -38,6 +38,20 @@
 //      varsayılanı `Constants.expoConfig.extra.eas.projectId`.
 //    · `expo-device` → `isDevice: boolean`.
 //
+//  ÖLÇÜLDÜ (kurulu tip tanımları, 2026-11-29 · expo-notifications 57):
+//    · `NotificationsHandler.d.ts`: "The default behavior when the
+//      handler is not set or does not respond in time is not to show
+//      the notification." → İŞLEYİCİ KURULMAZSA uygulama ÖN YÜZDEYKEN
+//      gelen bildirim SESSİZCE YUTULUR. Ayrıca işleyici 3 saniye içinde
+//      yanıt vermek zorunda, yoksa bildirim düşürülür.
+//    · `Notifications.types.d.ts`: `shouldShowAlert` ARTIK KULLANILMAZ
+//      (deprecated) → `shouldShowBanner` + `shouldShowList`;
+//      `shouldPlaySound` ve `shouldSetBadge` de ZORUNLU alanlar.
+//    · `addNotificationResponseReceivedListener(fn)` →
+//      `EventSubscription` (`.remove()`); soğuk açılışta olay
+//      KAÇAR, onu `getLastNotificationResponseAsync()` veriyor.
+//    · Bildirim içeriği `data: Record<string, string>` — değerler DİZGİ.
+//
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
@@ -243,6 +257,120 @@ export async function bildirimDurumOku(signal?: AbortSignal): Promise<BildirimDu
   const sonuc = await fetchBildirimDurum(ayar.kod, { signal });
   if (!sonuc.ok) return { ok: false, sebep: 'uc_hatasi', kod: sonuc.error.code ?? null };
   return { ok: true, veri: sonuc.data };
+}
+
+// ---------------------------------------------------------------------
+//  5. ÖN YÜZ İŞLEYİCİSİ (uygulama AÇIKKEN gelen bildirim)
+// ---------------------------------------------------------------------
+
+/**
+ * Uygulama ÖN YÜZDEYKEN gelen bildirimin GÖSTERİLMESİNİ sağlar.
+ *
+ * NEDEN ZORUNLU: kurulu tip tanımı (dosya başlığındaki ölçüm) "işleyici
+ * kurulmazsa VARSAYILAN DAVRANIŞ bildirimi GÖSTERMEMEKTİR" diyor. Yani
+ * bu çağrı olmadan kullanıcı uygulamanın içindeyken bildirim SESSİZCE
+ * YUTULUYOR — jeton kayıtlı, uç gönderiyor, ekranda hiçbir şey yok.
+ *
+ * `shouldSetBadge: false` — SAYAÇ TUTULMUYOR: okunmuş/okunmamış defteri
+ * hiçbir yerde yok, rozete sayı basmak ÖLÇÜLMEMİŞ sayı basmak olurdu.
+ * `shouldPlaySound: true` — Android'de sesi kapatmak açılır uyarıyı da
+ * bastırıyor (ölçüm), bildirimin görünür olması bu alana bağlı.
+ *
+ * TEK KEZ: işleyici küresel; iki kez kurmak aynı nesneyi üst üste
+ * yazmak olur, bayrakla kapatıldı. 3 saniye kuralı için işleyici
+ * HESAP YAPMIYOR, sabit bir nesne dönüyor.
+ */
+let onYuzKuruldu = false;
+
+export function bildirimOnYuzKur(): void {
+  if (onYuzKuruldu) return;
+  onYuzKuruldu = true;
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+    }),
+  });
+}
+
+// ---------------------------------------------------------------------
+//  6. DOKUNUŞ (bildirime basınca o hisseyi aç)
+// ---------------------------------------------------------------------
+
+/** Dokunuşun hedefi — gönderenin HAZIR verdiği iki alan. */
+export type DokunusHedefi = { sembol: string; pazar: string | null };
+
+/**
+ * Bildirim içeriğinden hedefi okur. ÇÖZÜMLEME YOK: `sembol` ve `pazar`
+ * gönderen tarafta (`api/_bildirim.js` sembolSuz/pazarSuz) SÜZÜLMÜŞ
+ * hâlde AYRI alanlar olarak geliyor; burada yalnız tip denetimi var.
+ *
+ * NEDEN URL'DEN TÜRETİLMİYOR: işçinin `url` alanı ya web anasayfasını ya
+ * DIŞ bir haber bağlantısını taşıyor (ölçüldü: `worker/movers.mjs` →
+ * anasayfa, `worker/poll.mjs` → `it.link`). O dizgiden sembol çıkarmak
+ * `.IS` ekini ve pazarı UYDURMAK olurdu; `lib/gezinme.ts` başlığındaki
+ * ölçüm pazarın ÜRÜN DAVRANIŞI olduğunu söylüyor.
+ *
+ * `sembol` yoksa `null` → dokunuş yalnız uygulamayı açar, yönlendirme
+ * YOK. Haber/takvim bildirimleri bu yüzden sessiz kalıyor: dışarıya
+ * istenmeyen tarayıcı açılışı YAPILMIYOR.
+ */
+function hedefCoz(yanit: Notifications.NotificationResponse | null): DokunusHedefi | null {
+  const veri = yanit?.notification?.request?.content?.data as Record<string, unknown> | undefined;
+  if (!veri) return null;
+  const sembol = veri.sembol;
+  if (typeof sembol !== 'string' || !sembol) return null;
+  const pazar = veri.pazar;
+  return { sembol, pazar: typeof pazar === 'string' && pazar ? pazar : null };
+}
+
+/**
+ * Bildirime dokunuşu dinler ve hedefi `gider`e verir.
+ *
+ * GEZİNME BURADA DEĞİL: bu katman `expo-router` görmüyor; ekranı açacak
+ * çağrı DIŞARIDAN enjekte ediliyor (`_layout.tsx` → `hisseAc`). Böylece
+ * api katmanı gezinmeden bağımsız kalıyor.
+ *
+ * İKİ KAYNAK, TEK HEDEF:
+ *   · dinleyici — uygulama açıkken/arka plandayken gelen dokunuş,
+ *   · `getLastNotificationResponseAsync` — SOĞUK AÇILIŞ: uygulama
+ *     bildirime basılarak açıldığında olay dinleyici kurulmadan ÖNCE
+ *     geçiyor, onu yalnız bu çağrı veriyor (ölçüldü).
+ * İkisi aynı dokunuşu verebildiği için `identifier` ile TEK KEZ
+ * işleniyor — aynı hisse iki kez açılmıyor.
+ *
+ * @returns aboneliği bırakan işlev (useEffect temizliği).
+ */
+export function bildirimDokunusDinle(gider: (hedef: DokunusHedefi) => void): () => void {
+  let canli = true;
+  const islenen = new Set<string>();
+
+  const isle = (yanit: Notifications.NotificationResponse | null) => {
+    if (!canli) return;
+    const hedef = hedefCoz(yanit);
+    if (!hedef) return;
+    const kimlik = yanit?.notification?.request?.identifier;
+    if (typeof kimlik === 'string' && kimlik) {
+      if (islenen.has(kimlik)) return;
+      islenen.add(kimlik);
+    }
+    gider(hedef);
+  };
+
+  const abonelik = Notifications.addNotificationResponseReceivedListener(isle);
+
+  // Soğuk açılış. Hata YUTULUYOR: dokunuş geçmişi okunamazsa uygulama
+  // normal açılmalı — bu yol asla açılışı düşürmemeli.
+  void Notifications.getLastNotificationResponseAsync()
+    .then(isle)
+    .catch(() => {});
+
+  return () => {
+    canli = false;
+    abonelik.remove();
+  };
 }
 
 // Bilgi amaçlıdır, yatırım tavsiyesi değildir.

@@ -3,7 +3,11 @@
 // Sozlesme:
 //   POST {BASE}/api/bildirim?code=<SYNC_CODE>&mod=gonder
 //   Basliklar: Content-Type: application/json, x-push-secret: <PUSH_SECRET>
-//   Govde:     { baslik, mesaj, url: string|null, oncelik: 'normal'|'high' }
+//   Govde:     { baslik, mesaj, url: string|null, oncelik: 'normal'|'high',
+//                sembol: string|null, pazar: 'BIST'|'US'|null }
+// `sembol`/`pazar` ISTEGE BAGLI: dolu gelirse uc bunlari Expo `data`sina koyar ve
+// native istemci dokunusta DOGRUDAN o hisseyi acar. Bos gelirse dokunus yalniz
+// uygulamayi acar. Uc ikisini de SUZER; isci dogrulama YAPMAZ, HAM tasir.
 //   200 -> { ok:true, gonderildi:<number>, elendi:<number> }
 //   401 yetki_yok | 400 kod_yok/bos_govde | 404 jeton_yok | 502 kv_yok/expo_hata
 // GUVENLIK: PUSH_SECRET asla loglanmaz — ne tam, ne kismi, ne uzunlugu. Sir yalniz
@@ -55,7 +59,7 @@ async function birDeneme(govde) {
  * @returns {Promise<{ok:true,gonderildi:number,elendi:number}|{ok:false,sebep:string}>}
  * Firlatmaz: ag hatasinda { ok:false, sebep:'ag' }, sir yoksa { ok:false, sebep:'sir_yok' }.
  */
-export async function pushGonder({ baslik, mesaj, url = null, oncelik = 'normal' }) {
+export async function pushGonder({ baslik, mesaj, url = null, oncelik = 'normal', sembol = null, pazar = null }) {
   if (!PUSH_SECRET) {
     if (!sirUyarisiVerildi) {
       sirUyarisiVerildi = true;
@@ -68,6 +72,9 @@ export async function pushGonder({ baslik, mesaj, url = null, oncelik = 'normal'
     baslik: baslik == null ? '' : String(baslik),
     mesaj:  mesaj  == null ? '' : String(mesaj),
     url:    url ? String(url) : null,
+    // Dokunus hedefi — SUZME UCTA (`api/_bildirim.js` sembolSuz/pazarSuz).
+    sembol: sembol ? String(sembol) : null,
+    pazar:  pazar  ? String(pazar)  : null,
     oncelik: oncelik === 'high' ? 'high' : 'normal',
   });
 

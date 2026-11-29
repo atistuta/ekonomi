@@ -97,14 +97,21 @@ function analyze(sym, mkt, data) {
 
 // Donus sozlesmesi DEGISMEDI: true = en az bir kanaldan gitti, false = hic gitmedi.
 // (Cagiran yer bu degere gore pushed sayar; .movers.json seviye dedup'u ETKILENMEZ.)
-async function notify({ title, message, click, tags = [], priority = 4 }) {
+async function notify({ title, message, click, tags = [], priority = 4, sembol = null, pazar = null }) {
   let gitti = false;
 
   // 1) Native push (birincil) — jetonlar ucta; isci jeton gormez.
+  //
+  // `sembol`/`pazar` YALNIZ NATIVE'E gidiyor: ntfy govdesi degismiyor
+  // (orada `click` zaten URL bekliyor, ek alan gorulmezdi). Ikisi AYRI
+  // tasiniyor cunku `.IS` ekini ve pazari uctaki istemcinin TURETMESI
+  // gerekmesin — `yahooSymbol` burada, iscide duruyor.
   const n = await pushGonder({
     baslik: title,
     mesaj: message,
     url: click || null,
+    sembol,
+    pazar,
     oncelik: oncelikCevir(priority), // ntfy 5 -> 'high', digerleri -> 'normal'
   });
   if (n.ok) gitti = true;
@@ -156,6 +163,11 @@ for (const { symbol, market, tag } of symbols) {
     title: `${arrow} ${symbol} ani hareket`,
     message: `${dir}: gün içi ${a.dayChg >= 0 ? '+' : ''}${a.dayChg.toFixed(1)}%${hourTxt}${rvolTxt} · ${cur}${a.price?.toFixed?.(2) ?? a.price} · ${tag}`,
     click: `https://day-starter.vercel.app/`,
+    // Native dokunus hedefi: HAM sembol + AYRI pazar. (Webin `click`i
+    // anasayfa kaliyor: webin hisse derin baglantisi OLCULMEDI, uydurma
+    // URL yazilmiyor.)
+    sembol: symbol,
+    pazar: market,
     tags: [up ? 'chart_with_upwards_trend' : 'chart_with_downwards_trend'],
     priority: bigDay ? 5 : 4,
   });

@@ -116,6 +116,34 @@ export function jetonGecerli(t) {
     && /^Expo(nent)?PushToken\[[A-Za-z0-9_\-]{10,120}\]$/.test(t);
 }
 
+/**
+ * DOKUNUŞ HEDEFİ — `sembol` ve `pazar` İSTEĞE BAĞLI, HAM taşınıyor.
+ *
+ * NEDEN URL'DEN TÜRETİLMİYOR: işçi `url` alanında ya web anasayfasını
+ * (`worker/movers.mjs`) ya da DIŞ bir haber bağlantısını
+ * (`worker/poll.mjs` → `it.link`) gönderiyor. Uçtaki istemci o dizgiden
+ * sembol çıkarmaya kalksa `.IS` ekini ve pazarı KENDİ uydurmuş olurdu;
+ * `mobile/src/lib/gezinme.ts` başlığındaki ölçüm `pazar`ın ÜRÜN
+ * DAVRANIŞI olduğunu söylüyor (`THYAO` → market US · ta null · fa null,
+ * `THYAO.IS` → market BIST · ta 29.39 · fa 62.34). Bu yüzden GÖNDEREN
+ * taraf ikisini AYRI alanlarda hazır veriyor, istemci yalnız okuyup
+ * `hisseAc()`e aktarıyor — uçta çözümleme/hesap YOK.
+ *
+ * Alan YOKSA `null`: uydurma sembol üretilmiyor, dokunuş o bildirimde
+ * yalnız uygulamayı açıyor.
+ */
+export function sembolSuz(s) {
+  if (typeof s !== 'string') return null;
+  const t = s.trim().toUpperCase();
+  return /^[A-Z0-9][A-Z0-9.\-]{0,11}$/.test(t) ? t : null;
+}
+
+const IZINLI_PAZAR = Object.freeze(['BIST', 'US']);
+export function pazarSuz(p) {
+  const s = String(p || '').trim().toUpperCase();
+  return IZINLI_PAZAR.includes(s) ? s : null;
+}
+
 const IZINLI_PLATFORM = Object.freeze(['ios', 'android']);
 export function platformSuz(p) {
   const s = String(p || '').toLowerCase();
@@ -193,6 +221,19 @@ async function expoGonder(jetonlar, bildirim) {
   const elenen = [];
   let basarili = 0;
 
+  // `data` DÖNGÜNÜN DIŞINDA kuruluyor: her parça için yeniden üretmek
+  // aynı nesnenin N kopyasını çıkarıyordu. İçerik parçaya göre
+  // DEĞİŞMİYOR — tek yerde kurulup paylaşılıyor.
+  //
+  // Alan YOKSA KONMUYOR (`undefined` basmıyoruz): Expo `data`yı olduğu
+  // gibi taşır, istemci `typeof === 'string'` ile okur. Boş anahtar
+  // koymak, uçta "var ama boş" diye ayrı bir hâl doğurmak olurdu.
+  const veri = {};
+  if (bildirim.url) veri.url = bildirim.url;
+  if (bildirim.sembol) veri.sembol = bildirim.sembol;
+  if (bildirim.pazar) veri.pazar = bildirim.pazar;
+  const veriVar = Object.keys(veri).length > 0;
+
   for (let i = 0; i < gonderilecek.length; i += EXPO_PARCA) {
     const parca = gonderilecek.slice(i, i + EXPO_PARCA);
     const govde = parca.map((to) => ({
@@ -201,7 +242,7 @@ async function expoGonder(jetonlar, bildirim) {
       body: bildirim.mesaj,
       sound: 'default',
       priority: bildirim.oncelik === 'high' ? 'high' : 'normal',
-      ...(bildirim.url ? { data: { url: bildirim.url } } : {}),
+      ...(veriVar ? { data: veri } : {}),
     }));
 
     const kontrol = new AbortController();
@@ -286,6 +327,10 @@ export async function bildirimHandler(req, res) {
       baslik,
       mesaj,
       url: govde && typeof govde.url === 'string' ? govde.url.slice(0, 400) : null,
+      // Geçersiz/eksik değer `null` → bildirim gider, dokunuş yalnız
+      // uygulamayı açar. Uydurma sembol ÜRETİLMİYOR.
+      sembol: sembolSuz(govde && govde.sembol),
+      pazar: pazarSuz(govde && govde.pazar),
       oncelik: govde && govde.oncelik === 'high' ? 'high' : 'normal',
     });
     if (!sonuc.ok) { res.status(502).json({ error: sonuc.kod }); return; }
