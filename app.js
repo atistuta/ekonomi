@@ -7203,11 +7203,79 @@
   // Sorun: sadece 10-K (yıllık) okumak veriyi bayatlatır (F/K yanlış). Çözüm: akış
   // kalemleri TTM, bilanço en güncel çeyrek (10-Q dahil).
   const secDur = (e) => (new Date(e.end) - new Date(e.start)) / 86400000;
-  function secUniqPeriods(arr) { // start|end'e göre tekilleştir (SEC aynı dönemi farklı fy etiketiyle verir)
-    const s = new Set(), o = [];
-    for (const e of (arr || [])) { if (!e.start || !e.end) continue; const k = e.start + '|' + e.end; if (s.has(k)) continue; s.add(k); o.push(e); }
-    return o;
+  function secUniqPeriods(arr) { // start|end'e göre tekilleştir; EN SON DOSYALANANI tutar
+    // §20.8 ARIZASININ BİRİNCİ BACAĞI. Eskiden aynı dönemin İLK kaydını
+    // tutuyordu. SEC aynı dönemi her yeni dosyalamada GÜNCEL hisse tabanında
+    // yeniden bildirdiği için ilk kayıt bölünme öncesi tabanda kalıyor ve
+    // `a0 + ytdCur - ytdPrior` İKİ AYRI TABANI topluyordu (ölçüldü: GOOGL
+    // -18.89, NVDA -2.28, WMT -0.44, AMZN 7.60 → TTM HBK çöp).
+    // ÖLÇÜM: 7 sembol × 3 etiket × 84 aylık kesimde 108 noktayı düzeltiyor,
+    // 1443 nokta aynı kalıyor. Elle doğrulama AMZN 2023-05:
+    // -0.27 + 0.31 + 0.38 = 0.42 (eski kip 7.60 basıyordu).
+    const m = new Map();
+    for (const e of (arr || [])) {
+      if (!e.start || !e.end) continue;
+      const k = e.start + '|' + e.end, o = m.get(k);
+      if (!o || String(e.filed || '') >= String(o.filed || '')) m.set(k, e);
+    }
+    return [...m.values()];
   }
+  // ---- HİSSE TABANI DENETİMİ (§20.8 arızasının İKİNCİ bacağı) ------------
+  // SORUN: bölünmeden sonra ~4-7 ay son yıllık (10-K) HENÜZ eski tabanda,
+  // ara dönemler ise YENİ tabanda. Yukarıdaki "son dosyalanan" kuralı bunu
+  // ÇÖZMÜYOR: o yıllık dönemi bir sonraki 10-K'ya kadar kimse yeniden
+  // bildirmiyor, yani tek kaydı var ve o kayıt eski tabanda.
+  //
+  // TABANLAMA OLAYI: aynı dönemin ardışık iki bildirimi TEK bir çarpanla
+  // değişiyor VE aynı çarpan EN AZ İKİ ayrı dönemde çıkıyorsa bu yeniden
+  // tabanlamadır (tek dönemin yeniden ifade edilmesi değil — bu yüzden
+  // `donem.size >= 2` şartı var). Olayın tarihi (maxEski, minYeni) aralığına
+  // sıkışıyor; bir kayıt bu aralığın İÇİNDE dosyalanmışsa tabanı SEC
+  // verisinden BİLİNEMİYOR → TTM HESAPLANMIYOR (null).
+  //
+  // NEDEN ÇARPANLA TAŞIMIYORUM: eski tabanda kalan kaydı ölçülen çarpanla
+  // düzeltme dalını da yazdım ve ölçtüm; 7 sembol × 3 etiket × 84 kesimde
+  // HIÇ çalışmadı (olayın kesin tarihi hep belirsiz aralığa düşüyor) —
+  // ölü kod. Belirsizde SAYI BASMIYORUM (HAM SAYI KURALI).
+  //
+  // YANLIŞ POZİTİF DENETİMİ: iki dolar etiketinde (NetIncomeLoss,
+  // RevenueFromContract...) olay HİÇ kurulmuyor — bölünme yalnız per-share
+  // kalemleri tabanlıyor. AAPL/MSFT/WMT'de fark yok; AAPL 2021-08 doğru
+  // 5.12'de kalıyor (bölünmesi a0'ın dosyalanmasından ÖNCE oldu).
+  // BEDELİ: bölünmeden sonra ~4-7 ay HBK boş kalıyor (1551 kesimde 30 null,
+  // %2); o pencerede F/K, Graham, örtük hisse sayısı ve US DCF girdisi
+  // YANLIŞ DEĞİL, BOŞ.
+  const SEC_TABAN = Object.freeze({
+    ESIK: 0.15,         // |oran-1| bu eşiğin altında ise sıradan yeniden ifade sayılır
+    KUME_TOL: 0.02,     // aynı çarpanın iki dönemde %2 içinde tekrarı = tek olay
+    ASGARI_DONEM: 2,    // tek dönemin düzeltilmesi olay SAYILMAZ
+  });
+  function secTabanOlaylari(arr) {
+    const byKey = new Map();
+    for (const e of (arr || [])) {
+      if (!e.start || !e.end || !isFinite(e.val) || !e.val) continue;
+      const k = e.start + '|' + e.end;
+      if (!byKey.has(k)) byKey.set(k, []);
+      byKey.get(k).push(e);
+    }
+    const kume = [];
+    for (const [k, list] of byKey) {
+      list.sort((a, b) => String(a.filed) < String(b.filed) ? -1 : 1);
+      for (let i = 1; i < list.length; i++) {
+        const r = list[i].val / list[i - 1].val;
+        if (!isFinite(r) || r <= 0 || Math.abs(r - 1) < SEC_TABAN.ESIK) continue;
+        const fE = String(list[i - 1].filed || ''), fY = String(list[i].filed || '');
+        let c = kume.find((x) => Math.abs(r / x.kat - 1) <= SEC_TABAN.KUME_TOL);
+        if (!c) { c = { kat: r, donem: new Set(), maxE: '', minY: '9' }; kume.push(c); }
+        c.donem.add(k); if (fE > c.maxE) c.maxE = fE; if (fY < c.minY) c.minY = fY;
+      }
+    }
+    return kume.filter((c) => c.donem.size >= SEC_TABAN.ASGARI_DONEM);
+  }
+  // Kayıt bir tabanlama olayının belirsiz aralığında mı dosyalanmış?
+  const secTabanBelirsiz = (e, olaylar) => !!e && olaylar.some((o) => {
+    const f = String(e.filed || ''); return !!f && o.maxE < f && f < o.minY;
+  });
   function secAnnualsList(arr) { // yıllık (340-380g) dönemler, en güncel önce
     return secUniqPeriods(arr).filter((e) => { const d = secDur(e); return d >= 340 && d <= 380; }).sort((a, b) => new Date(b.end) - new Date(a.end));
   }
@@ -7220,21 +7288,33 @@
   // yöntem; Q4 ayrıca raporlanmadığı için otomatik gelir). prev = önceki yıl TTM'i (YoY için).
   function secTTM(arr) {
     const items = secUniqPeriods(arr); if (!items.length) return null;
+    // Olay tespiti HAM diziden yapılır: tekilleştirme aynı dönemin çoklu
+    // kaydını atar, oysa olay tam o kayıtların oranından çıkıyor.
+    const olaylar = secTabanOlaylari(arr);
+    const bel = (e) => secTabanBelirsiz(e, olaylar);
     const anns = secAnnualsList(items); const dayMs = 86400000;
     if (!anns.length) { // yıllık yok → son 4 ayrık çeyreği topla
       const q = items.filter((e) => { const d = secDur(e); return d >= 80 && d <= 100; }).sort((a, b) => new Date(b.end) - new Date(a.end));
-      if (q.length >= 4) return { cur: q.slice(0, 4).reduce((s, e) => s + e.val, 0), prev: q.length >= 8 ? q.slice(4, 8).reduce((s, e) => s + e.val, 0) : null, asOf: q[0].end, basis: 'TTM (4 çeyrek)' };
+      if (q.length >= 4) {
+        const c4 = q.slice(0, 4); if (c4.some(bel)) return null;   // karışık taban toplanmaz
+        const p4 = q.length >= 8 ? q.slice(4, 8) : null;
+        return { cur: c4.reduce((s, e) => s + e.val, 0), prev: (p4 && !p4.some(bel)) ? p4.reduce((s, e) => s + e.val, 0) : null, asOf: q[0].end, basis: 'TTM (4 çeyrek)' };
+      }
       return null;
     }
     const a0 = anns[0], a1 = anns[1], a0end = new Date(a0.end).getTime();
+    if (bel(a0)) return null;   // son yıllığın tabanı bilinemiyor → TTM yok
     const interCur = items.filter((e) => { const st = new Date(e.start).getTime(), en = new Date(e.end).getTime(); return en > a0end && (st - a0end) > -5 * dayMs && (st - a0end) < 20 * dayMs && secDur(e) >= 80; }).sort((a, b) => new Date(b.end) - new Date(a.end));
-    if (!interCur.length) return { cur: a0.val, prev: a1 ? a1.val : null, asOf: a0.end, basis: 'Yıllık (10-K)' };
+    if (!interCur.length) return { cur: a0.val, prev: (a1 && !bel(a1)) ? a1.val : null, asOf: a0.end, basis: 'Yıllık (10-K)' };
     const ytdCur = interCur[0], D = secDur(ytdCur);
+    if (bel(ytdCur)) return null;
     const ytdPrior = secPickByDur(items, new Date(ytdCur.end).getTime() - 365 * dayMs, D, 25);
+    if (ytdPrior && bel(ytdPrior)) return null;   // çıkarılan bacak belirsizse fark çöp olur
     const curV = ytdPrior ? (a0.val + ytdCur.val - ytdPrior.val) : a0.val;
     let prevV = null;
-    if (a1 && ytdPrior) { const yp2 = secPickByDur(items, new Date(ytdPrior.end).getTime() - 365 * dayMs, D, 25); prevV = yp2 ? (a1.val + ytdPrior.val - yp2.val) : a1.val; }
-    else if (a1) prevV = a1.val;
+    // ÖNCEKİ dönem belirsizse yalnız `prev` düşer; `cur` sağlam kalır.
+    if (a1 && !bel(a1) && ytdPrior) { const yp2 = secPickByDur(items, new Date(ytdPrior.end).getTime() - 365 * dayMs, D, 25); prevV = (yp2 && !bel(yp2)) ? (a1.val + ytdPrior.val - yp2.val) : a1.val; }
+    else if (a1 && !bel(a1)) prevV = a1.val;
     return { cur: curV, prev: prevV, asOf: ytdCur.end, basis: ytdPrior ? 'TTM (son 4 çeyrek)' : 'Yıllık (10-K)' };
   }
   // Bilanço (anlık) serisi — tarihe göre tekil, en güncel önce (10-Q dahil → güncel çeyrek)

@@ -60,7 +60,7 @@
     },
     {
       "name": "ta",
-      "lines": 1068
+      "lines": 1113
     },
     {
       "name": "mum",
@@ -80,15 +80,23 @@
     },
     {
       "name": "holistic",
-      "lines": 107
+      "lines": 336
     },
     {
       "name": "fa-bist",
       "lines": 180
     },
     {
+      "name": "bist-val",
+      "lines": 37
+    },
+    {
       "name": "fa-us",
-      "lines": 316
+      "lines": 396
+    },
+    {
+      "name": "graham",
+      "lines": 81
     },
     {
       "name": "causal",
@@ -132,7 +140,7 @@
     },
     {
       "name": "haber-skor",
-      "lines": 50
+      "lines": 132
     },
     {
       "name": "firsat",
@@ -172,7 +180,7 @@
     },
     {
       "name": "gundem-sozluk",
-      "lines": 157
+      "lines": 171
     },
     {
       "name": "gundem-skor",
@@ -4511,7 +4519,7 @@
             "score": 15,
             "kod": "netTrend.azaldi",
             "sayilar": {
-              "pct": -37.279472
+              "pct": -35.32812
             }
           },
           {
@@ -4580,7 +4588,7 @@
             "score": 40,
             "kod": "roaUp.geriliyor",
             "sayilar": {
-              "onceki": 4.717385,
+              "onceki": 4.575046,
               "simdi": 2.561202
             }
           },
@@ -4690,7 +4698,7 @@
         ]
       },
       "fa": {
-        "score": 66.793177,
+        "score": 66.778268,
         "present": 12,
         "total": 12,
         "price": 332.99,
@@ -4703,7 +4711,7 @@
             "score": 100,
             "kod": "netMargin.saglikli",
             "sayilar": {
-              "pct": 35.663508
+              "pct": 35.637199
             }
           },
           {
@@ -4718,19 +4726,19 @@
           {
             "key": "roe",
             "weight": 0.09,
-            "score": 78.531354,
+            "score": 78.485224,
             "kod": "roe.olculdu",
             "sayilar": {
-              "pct": 17.36982
+              "pct": 17.357007
             }
           },
           {
             "key": "roa",
             "weight": 0.05,
-            "score": 29.082009,
+            "score": 29.075309,
             "kod": "roa.olculdu",
             "sayilar": {
-              "pct": 1.29743
+              "pct": 1.296473
             }
           },
           {
@@ -4754,10 +4762,10 @@
           {
             "key": "netTrend",
             "weight": 0.06,
-            "score": 67.095608,
+            "score": 66.951734,
             "kod": "netTrend.artti",
             "sayilar": {
-              "pct": 15.095608
+              "pct": 14.951734
             }
           },
           {
@@ -4786,7 +4794,7 @@
             "kod": "accruals.donusmuyor",
             "sayilar": {
               "ocf": -162534000000,
-              "netKar": 65067000000,
+              "netKar": 65019000000,
               "birim": "USD"
             }
           },
@@ -4796,8 +4804,8 @@
             "score": 85,
             "kod": "roaUp.iyilesiyor",
             "sayilar": {
-              "onceki": 1.241806,
-              "simdi": 1.29743
+              "onceki": 1.242443,
+              "simdi": 1.296473
             }
           },
           {
@@ -4816,7 +4824,7 @@
         "taBand": "hi",
         "band": "strong",
         "label": "Güçlü uyum",
-        "blended": 61.477029,
+        "blended": 61.468829,
         "blendedShown": 61
       }
     },
@@ -5216,7 +5224,7 @@
     }
   },
   "_meta": {
-    "olusturuldu": "2026-11-03",
+    "olusturuldu": "2026-11-30",
     "node": "v24.14.1"
   },
   "_okunan": {
