@@ -61,6 +61,12 @@ export { KatalizorKart, type KatalizorKartProps } from './KatalizorKart';
 export { RejimKart, type RejimKartProps } from './RejimKart';
 export { RiskOdulKart, type RiskOdulKartProps } from './RiskOdulKart';
 export { Satir, type SatirProps } from './Satir';
+// SAHIPLER: `/api/sahipler` (Yahoo quoteSummary sahiplik modulleri).
+// Webin "Sahipler" paneli (app.js `fillSpOwners`); native detayda
+// KARSILIGI YOKTU. TEMEL SKORA DAHIL DEGIL — ceyreklik bildirim,
+// gecikmeli; kart bunu EKRANDA yaziyor. Politikaci sayisi BASILMIYOR
+// (uc `politikacilar`i her zaman `null`).
+export { SahiplerKart, type SahiplerKartProps } from './SahiplerKart';
 // SIRKET PROFILI: `/api/yfin` kunyesindeki `bizSummary`/`sector`/
 // `industry`/`website`. Webin "Sirket ne yapiyor?" bolumu
 // (app.js fillSpBiz); native detayda KARSILIGI YOKTU. Webin ters

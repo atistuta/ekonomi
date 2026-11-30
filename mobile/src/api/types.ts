@@ -3159,6 +3159,153 @@ export type IceridenErrorCode =
   | 'iceriden_alinamadi';
 
 // ---------------------------------------------------------------------
+//  /api/sahipler — KURUMSAL SAHİPLİK + İÇERİDEKİLER
+// ---------------------------------------------------------------------
+//  NE: Yahoo `quoteSummary` sahiplik modüllerinin HAM taşıyıcısı
+//  (institutionOwnership, fundOwnership, majorHoldersBreakdown,
+//  insiderHolders, insiderTransactions, netSharePurchaseActivity).
+//  Webin "Sahipler" paneli (app.js `fillSpOwners`) buna karşılık gelir;
+//  native detayda KARŞILIĞI YOKTU.
+//
+//  TEMEL SKORA DAHİL DEĞİL: sahiplik tabloları ÇEYREKLİK bildirimlere
+//  dayanır ve GECİKMELİDİR — üç ay önceki bir pozisyon bugünün skoruna
+//  girdi olamaz. Kart bunu EKRANDA yazıyor.
+//
+//  ⚠️ YÜZDELER KESİR: `yuzde`, `icerideYuzde`, `kurumsalYuzde` … 0-1
+//  aralığında gelir (0.7312 = %73.12). ×100 YALNIZ GÖSTERİMDE yapılır;
+//  uç çarpmıyor (HAM SAYI KURALI).
+//
+//  ⚠️ `tarih` ALANLARI SAYI: unix SANİYE (`api/_sahipler.js` `num()`).
+//  `IceridenSatir.tarih` metindi — BURADA DEĞİL, karıştırmayın.
+//
+//  ⚠️ TEK GÖVDE: İçeriden ucunun US/BIST ayrımı burada YOK; pazar yalnız
+//  `.IS` ekini belirler (`yhSembol`). BIST'te Yahoo sahiplik modüllerini
+//  çoğu zaman BOŞ döndürür — bu ARIZA DEĞİL, kaynak boşluğu.
+//
+//  ⚠️ `sayac`/`tam`/`ms` YOK: uç bu alanları hiç basmıyor, bu yüzden
+//  `IceridenOrtak` BURAYA kopyalanmadı.
+//
+//  ⚠️ SATIR TAVANI UÇTA 25 (`AZAMI_SATIR`). Webin 10/8 sınırları
+//  GÖSTERİM kırpmasıdır, taşıma sınırı değildir.
+//
+//  POLİTİKACI AYAĞI: uç `politikacilar`ı HER ZAMAN `null`,
+//  `politikaciDurumKod`u `'kaynak-yok'` döndürüyor — ücretsiz, güvenilir
+//  bir kaynak ÖLÇÜLMEDİ. Boş liste değil, AÇIKÇA "kaynak yok".
+// ---------------------------------------------------------------------
+
+export const SAHIPLER_PAZARLAR = ['US', 'BIST'] as const;
+export type SahiplerPazar = (typeof SAHIPLER_PAZARLAR)[number];
+
+/** `api/_sahipler.js` `SEMBOL_BICIM` ile AYNI kalıp. */
+export const SAHIPLER_SEMBOL_BICIM = /^[A-Za-z][A-Za-z0-9.\-]{0,11}$/;
+
+/** Uç tek listede en çok bu kadar satır taşır (`AZAMI_SATIR`). */
+export const SAHIPLER_AZAMI_SATIR = 25;
+
+/** `majorHoldersBreakdown` özeti. Ölçülmeyen alan `null`, ASLA 0. */
+export type SahiplerOzet = {
+  /** KESİR (0-1): içeridekilerin elindeki oran. */
+  icerideYuzde: number | null;
+  /** KESİR (0-1): kurumların elindeki oran. */
+  kurumsalYuzde: number | null;
+  /** KESİR (0-1): dolaşımdaki payın kurumlardaki oranı. */
+  kurumsalDolasimYuzde: number | null;
+  kurumsalAdet: number | null;
+};
+
+/** Kurum/fon sahiplik satırı (`institutionOwnership`, `fundOwnership`). */
+export type SahiplerSatir = {
+  ad: string | null;
+  lot: number | null;
+  deger: number | null;
+  /** KESİR (0-1). */
+  yuzde: number | null;
+  /** KESİR (0-1): bir önceki bildirime göre değişim. */
+  yuzdeDegisim: number | null;
+  /** unix SANİYE. */
+  tarih: number | null;
+};
+
+/** `insiderHolders` satırı: kim, hangi sıfatla, ne kadar. */
+export type SahiplerIcerideki = {
+  ad: string | null;
+  iliski: string | null;
+  lot: number | null;
+  /** unix SANİYE. */
+  tarih: number | null;
+  /** Yahoo'nun İNGİLİZCE işlem metni — çevrilmiyor, HAM taşınıyor. */
+  islemMetni: string | null;
+};
+
+/** `yonKodu()` sınıflandırması. Metin tanınmazsa alan `null` kalır. */
+export type SahiplerYonKodu = 'alis' | 'satis';
+
+/** `insiderTransactions` satırı — DOLAR DEĞERİNE göre sıralı gelir. */
+export type SahiplerIslem = {
+  ad: string | null;
+  iliski: string | null;
+  lot: number | null;
+  deger: number | null;
+  /** unix SANİYE. */
+  tarih: number | null;
+  /** Tanınmayan metinde `null` — uydurma yön basılmaz. */
+  yonKod: SahiplerYonKodu | null;
+  sahiplikKod: string | null;
+  islemMetni: string | null;
+};
+
+/** `netSharePurchaseActivity`: son dönem içeriden alım/satım dengesi. */
+export type SahiplerNetAktivite = {
+  donemKod: string | null;
+  alisAdet: number | null;
+  alisLot: number | null;
+  satisAdet: number | null;
+  satisLot: number | null;
+  netAdet: number | null;
+  netLot: number | null;
+  toplamIcerideLot: number | null;
+  netKurumsalLot: number | null;
+  /** KESİR (0-1). */
+  netKurumsalYuzde: number | null;
+};
+
+export type SahiplerKunye = {
+  kaynakKod: 'yahoo-quotesummary';
+  olcumMs: number;
+  hata: string | null;
+};
+
+/**
+ * Uç gövdesi. Listeler BOŞSA `null` döner (boş dizi değil) — "ölçüldü,
+ * satır çıkmadı" ile "hiç ölçülmedi" aynı görünmesin.
+ */
+export type SahiplerResponse = {
+  sembol: string;
+  pazar: SahiplerPazar;
+  /** BIST'te `.IS` ekli hâli; ek UÇTA yapılır, istemci türetmez. */
+  yhSembol: string;
+  ozet: SahiplerOzet | null;
+  kurumsal: SahiplerSatir[] | null;
+  fonlar: SahiplerSatir[] | null;
+  iceridekiler: SahiplerIcerideki[] | null;
+  islemler: SahiplerIslem[] | null;
+  netAktivite: SahiplerNetAktivite | null;
+  /** HER ZAMAN `null` (kaynak ölçülmedi). */
+  politikacilar: null;
+  /** Şimdilik tek değer: `'kaynak-yok'`. */
+  politikaciDurumKod: string;
+  kunye: SahiplerKunye;
+  uyari: string;
+};
+
+/** Makine hata kodları (api/_sahipler.js). İÇERİDEN UCUNDAN FARKLI. */
+export type SahiplerErrorCode =
+  | 'symbol_yok'
+  | 'bad_symbol'
+  | 'bad_market'
+  | 'method_not_allowed';
+
+// ---------------------------------------------------------------------
 //  /api/neden — "NEDEN HAREKET EDİYOR?"
 // ---------------------------------------------------------------------
 //  Webde bu kart TARAYICIDA hesaplanıyordu (`fillSpWhy`). Native istemci

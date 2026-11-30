@@ -69,6 +69,8 @@ import {
   NEDEN_KINDLER,
   NEDEN_PAZARLAR,
   NEDEN_SEMBOL_BICIM,
+  SAHIPLER_PAZARLAR,
+  SAHIPLER_SEMBOL_BICIM,
   SIRA_KIPLERI,
   TARAMA_PRESETLER,
   WATCHLIST_CODE_BICIM,
@@ -122,6 +124,8 @@ import {
   type PulseResponse,
   type RadarResponse,
   type RecommendResponse,
+  type SahiplerPazar,
+  type SahiplerResponse,
   type ScoreErrorBody,
   type ScoreResponse,
   type SektorResponse,
@@ -255,6 +259,11 @@ export const ENDPOINTS = {
   // YENI Vercel fonksiyonu ACILMADI; `api/*.js` sayisi 12'de KALDI
   // (Hobby tavani). Webde karsiligi YOK: push yalniz native yuzeyde var.
   bildirim: '/api/bildirim',
+  // KURUMSAL SAHIPLIK + ICERIDEKILER (Yahoo quoteSummary sahiplik
+  // modulleri) — AYNI yeniden-yazim (`vercel.json` ->
+  // `/api/proxy?__rota=sahipler`); yeni Vercel fonksiyonu ACILMADI,
+  // `api/*.js` sayisi 12'de KALDI (Hobby tavani).
+  sahipler: '/api/sahipler',
 } as const;
 
 /**
@@ -2806,6 +2815,58 @@ export async function fetchIceriden(
   }
 
   return apiGet<IceridenResponse>(path, {
+    query: { sembol: s, pazar },
+    timeoutMs,
+    signal,
+  });
+}
+
+// ---------------------------------------------------------------------
+//  Kurumsal sahiplik + içeridekiler  ·  GET /api/sahipler
+// ---------------------------------------------------------------------
+//  Uç Yahoo `quoteSummary` sahiplik modüllerini HAM taşıyor; bu
+//  sarmalayıcı hesap YAPMAZ, yalnız ön kapı + sorgu kurar.
+//
+//  TEMEL SKORA GİRMEZ: tablolar çeyreklik bildirime dayanır ve
+//  GECİKMELİDİR (bkz. `types.ts` `/api/sahipler` başlığı).
+//
+//  ⚠️ HATA KODLARI İÇERİDEN UCUNDAN FARKLI: burada `symbol_yok` /
+//  `bad_symbol` / `bad_market` (ÖLÇÜLDÜ: `api/_sahipler.js`), İçeriden
+//  ucunda `sembol_yok` / `bad_sembol` / `bad_pazar`. Ön kapı uçla AYNI
+//  kodu dönmeli, yoksa `sozluk.ts` eşlemesi şaşar.
+//
+//  ⚠️ SEMBOL KÜÇÜLTÜLMEZ, uç BÜYÜTÜYOR; `.IS` ekini de uç ekliyor.
+//
+//  ⚠️ BOŞ LİSTE OLAĞAN: BIST'te Yahoo sahiplik modüllerini çoğu zaman
+//  vermiyor → alanlar `null` döner, bu ARIZA DEĞİL.
+// ---------------------------------------------------------------------
+
+export type SahiplerOptions = { timeoutMs?: number; signal?: AbortSignal };
+
+export async function fetchSahipler(
+  sembol: string,
+  pazar: SahiplerPazar = 'US',
+  options: SahiplerOptions = {},
+): Promise<ApiResult<SahiplerResponse>> {
+  const { timeoutMs = DEFAULT_TIMEOUT_MS, signal } = options;
+  const path = ENDPOINTS.sahipler;
+
+  const s = String(sembol ?? '').trim();
+  if (!s) {
+    return kesifKapi<SahiplerResponse>(path, 'symbol_yok', 'Sembol verilmedi.');
+  }
+  if (!SAHIPLER_SEMBOL_BICIM.test(s)) {
+    return kesifKapi<SahiplerResponse>(path, 'bad_symbol', 'Geçersiz sembol: ' + s + '.');
+  }
+  if (!SAHIPLER_PAZARLAR.includes(pazar)) {
+    return kesifKapi<SahiplerResponse>(
+      path,
+      'bad_market',
+      'Tanınmayan pazar: ' + String(pazar) + '.',
+    );
+  }
+
+  return apiGet<SahiplerResponse>(path, {
     query: { sembol: s, pazar },
     timeoutMs,
     signal,

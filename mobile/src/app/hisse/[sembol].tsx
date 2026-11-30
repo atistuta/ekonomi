@@ -69,8 +69,25 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { fetchAnalyze, useIstek, useListe, type AnalyzeRow, type Vade } from '@/api';
-import { Card, Durum, Dugme, ScreenShell, VadeSecici, VeriYok } from '@/components';
+import {
+  VARSAYILAN_ARALIK,
+  fetchAnalyze,
+  fetchChart,
+  useIstek,
+  useListe,
+  type AnalyzeRow,
+  type Aralik,
+  type Vade,
+} from '@/api';
+import {
+  Card,
+  Durum,
+  Dugme,
+  FiyatGrafigi,
+  ScreenShell,
+  VadeSecici,
+  VeriYok,
+} from '@/components';
 import {
   BacktestKart,
   DegerKart,
@@ -83,6 +100,7 @@ import {
   IceridenKart,
   KatalizorKart,
   RejimKart,
+  SahiplerKart,
   SirketKart,
   RiskOdulKart,
   TeknikKart,
@@ -138,6 +156,21 @@ export default function HisseDetayScreen() {
 
   const satir: AnalyzeRow | null = veri?.sonuclar?.[0] ?? null;
 
+  // GRAFİK AYRI İSTEK: `/api/chart` analiz turundan BAĞIMSIZ (ölçüm:
+  // grafik ucu 262 ms, analiz turu 45-55 sn). Aralık EKRANIN durumu —
+  // `FiyatGrafigi` saf sunum, kendi içinde `fetch` YOK (components
+  // kuralı). `^` ile başlayan endeks sembollerinde uç seri vermiyor,
+  // o yüzden istek HİÇ atılmıyor.
+  const [aralik, setAralik] = useState<Aralik>(VARSAYILAN_ARALIK);
+  const grafiklenebilir = Boolean(sembol) && !(sembol ?? '').startsWith('^');
+  const grafikCagri = useCallback(
+    (signal: AbortSignal) => fetchChart(sembol ?? '', { range: aralik, interval: '1d', signal }),
+    [sembol, aralik],
+  );
+  const grafik = useIstek(grafikCagri, (sembol ?? '') + '|' + aralik, {
+    etkin: grafiklenebilir,
+  });
+
   // Geri: yığında sayfa varsa geri, yoksa köke. NEDEN KONTROL: derin
   // bağlantıyla (bildirim/paylaşım) açıldığında yığın BOŞ olur ve
   // `back()` hiçbir şey yapmaz — kullanıcı ekranda kilitlenir.
@@ -167,6 +200,39 @@ export default function HisseDetayScreen() {
             subtitle="Motorun hangi penceresi sorulacak — teknik skor, plan ve geçmiş ölçüm bu seçime göre gelir.">
             <VadeSecici deger={vade} onDegis={setVade} />
           </Card>
+
+          {/* NEDEN SKOR KARTLARINDAN ÖNCE: grafik ucu 262 ms, analiz
+              turu 45-55 sn. Grafiği aşağıya koymak hızlı gelen veriyi
+              yavaş olanın arkasında bekletmek olurdu — webin hisse
+              sayfasında da fiyat grafiği en üstte. Native detayda
+              KARŞILIĞI YOKTU: kullanıcı skoru fiyat seyrini
+              görmeden okuyordu. */}
+          {grafiklenebilir ? (
+            <FiyatGrafigi
+              sembol={sembol}
+              market={satir?.market}
+              durum={grafik.durum}
+              veri={grafik.veri}
+              hata={grafik.hata}
+              yenile={grafik.yenile}
+              aralik={aralik}
+              onAralik={setAralik}
+              // MOTORUN BANDI, İSTEMCİNİN DEĞİL: `plan.seviye.buyZone` /
+              // `sellZone` sözleşmede VAR ve bu ekran onu ZATEN aynı
+              // turdan okuyor. Burada eşik HESAPLANMIYOR, alan OLDUĞU
+              // GİBİ geçiliyor; `plan.seviye` yoksa `null` gidiyor ve
+              // şerit HİÇ çizilmiyor — olmayan bandı çizmek uydurma
+              // olurdu (HAM SAYI KURALI).
+              bant={
+                satir?.plan?.seviye
+                  ? {
+                      buyZone: satir.plan.seviye.buyZone,
+                      sellZone: satir.plan.seviye.sellZone,
+                    }
+                  : null
+              }
+            />
+          ) : null}
 
           {/* Yükleniyor · boş · dört hata türü: tek gövde. */}
           <Durum
@@ -287,6 +353,15 @@ export default function HisseDetayScreen() {
                   yapmıyor. Haberden SONRA duruyor: ikisi de "ne oldu?"
                   bölümü ama bu AYNI uçtan değil. */}
               <IceridenKart sembol={sembol} pazar={satir.market} />
+              {/* ANALYZE TURUNUN DIŞI: sahiplik tabloları `AnalyzeRow`da
+                  HİÇ YOK, kendi ucu var (`/api/sahipler`). Webin
+                  "Sahipler" paneli; native detayda KARŞILIĞI YOKTU.
+                  TEMEL SKORA DAHİL DEĞİL — çeyreklik bildirim, gecikmeli;
+                  kart bunu ekranda yazıyor. İçeridenin HEMEN ALTINDA,
+                  çünkü ikisi de "bu hisseyi kim tutuyor?" sorusunun
+                  parçası; ama AYRI uçlar. PAZAR ÇAĞIRANDAN GİDİYOR:
+                  kart pazar ÇIKARIMI yapmıyor. */}
+              <SahiplerKart sembol={sembol} pazar={satir.market} />
               {/* DEĞER UCU HİSSE ÖLÇMÜYOR: yalnız metal/kripto. Kartı
                   hisse sembolünde HİÇ basmıyoruz — her hissede "bu uç
                   bunu ölçmüyor" kutusu göstermek ekranı gürültüye
