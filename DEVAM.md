@@ -102,10 +102,13 @@ tetikliyor (olculdu). Yani push onayi = deploy onayi; elle `vercel --prod` gerek
    `17C054173FB282BA0DBD0FF514DB3A76` 2027-06-25'e kadar gecerli, ad-hoc profil
    `S4264TB2H3` etkin, takim `K79M286U78`.
    **Bu yapida `c4734c9` temettu degisiklikleri YOK** (ZIP zaten yuklenmisti).
-3. **OTA karari bekliyor** (§11). Cihazdaki yapi guncelleme ALAMAZ: `expo-updates`
-   kurulu degil, `app.json`'da `updates`/`runtimeVersion` yok, `cihaz` profilinde
-   `channel` yok -> her arayuz degisikligi yeni yapi + yeniden kurulum demek.
-   Uclar (`api/**`) ise push ile aninda guncelleniyor.
+3. ~~OTA karari~~ TAMAM (dogrulandi 2026-11-30): `expo-updates ~57.0.27` kurulu,
+   `app.json`'da `updates.url` + ios/android `runtimeVersion.policy="appVersion"`,
+   dort EAS profilinin hepsinde kanal var (`development`/`cihaz`/`preview`/
+   `production`). Arayuz degisikligi artik `eas update` ile gidiyor; yeni YAPI
+   yalniz yerli kod / SDK degisiminde gerekiyor. Uclar (`api/**`) push ile
+   aninda guncelleniyor. (Cihazdaki ESKI ad-hoc yapi OTA almaz -> bir kez
+   yeniden kurulum sart.)
 4. Kullanicinin cihaz geri bildirimini topla -> cila/optimizasyon listesi.
 5. TestFlight: App Store Connect uygulama kaydi (KULLANICININ ISI, kategori
    **Finance**) -> tek tikayici. Ardindan `submit.production.ios` icin `ascAppId`,
@@ -113,7 +116,9 @@ tetikliyor (olculdu). Yani push onayi = deploy onayi; elle `vercel --prod` gerek
 6. Adli bosluklar: ~~`/api/causal` girdi ucu~~ TAMAM (§20.14 + §20.15) ·
    ~~liste donem % ham ucu~~ TAMAM (§24) ·
    ~~`depo.ts` `listeBildirimAyarla` yazicisi~~ TAMAM (§23) ·
-   ucuz yalniz-TA momentum ikizi (maliyet olcumu).
+   ~~APP=WEB son iki panel: Sahipler karti + fiyat/hacim grafigi hisse
+   detayinda~~ TAMAM `24da891` (skora dokunmaz; `politikacilar` her zaman
+   `null`) · ucuz yalniz-TA momentum ikizi (maliyet olcumu).
    (`app.js:255` KAP regexi IKI IKIZDE DE ONARILDI; eksik olan yalniz
    kullanicinin deploy'u -> §21 degil, bekleyen is degil.)
    (`YfinKunye` 9 temettu alani KAPANDI -> `c4734c9`.)
@@ -384,7 +389,7 @@ Hepsi taze ve acik "evet" bekler; hicbiri yapilmadi.
 | 16.7 | Volatilite/ATR agirligi motora | `config.js:116-141`: dort vadenin HICBIRINDE ATR agirligi YOK. Eklemek `config.js` + `app.js` skor dilimlerini degistirir, skoru KAYDIRIR -> `tests/parity.mjs` + `tests/baseline.json` kapilarina carpar. ELLENMEDI. |
 | 17.4 | Graham karti CIHAZDA gorulmedi | Gorsel dogrulama deploy sonrasina kaldi. 1974 revizyonu icin AAA getirisi tasiyan IZINLI kaynak gerekiyor. |
 | 19.8 | 1-100 "overall" katmani | UYGULANMADI. Kullanicinin istedigi kalemlerin cogu motorda ZATEN VAR (fcfPos, netTrend, accruals, roaUp, gmUp, crUp) -> tekrar koymak CIFT SAYMA. Gercekten yeni YALNIZ IKI kalem: (a) 5 yil ust uste kar artisi serisi, (b) capex/OCF yeniden yatirim orani. Veri zemini hazir, YENI ENDPOINT GEREKMIYOR. |
-| 20.8 | `api/_motor.js:1947-1992` secTTM capraz-taban ARIZASI | **CANLI, duzeltilmedi.** `secUniqPeriods` ayni donemin ILK kaydini tutuyor; bolunmeden sonra ~12 ay gecen yilin ara donemi ESKI hisse tabaninda kaliyor, TTM HBK bozuluyor (olculdu: GOOGL -18.89, NVDA -2.28). Varsaydigim "donem ortusmesi" hatasi DEGIL (SEC XBRL ile yanlislandi). Duzeltme skorlari OYNATIR -> ayri ve taze "evet". |
+| 20.8 | ~~secTTM capraz-taban ARIZASI~~ | **KAPANDI 2026-11-30, `3caaacd`.** Iki bacak: (1) `secUniqPeriods` artik EN SON DOSYALANANI tutuyor (108/1551 kesim duzeldi, 1443 aynI); (2) `secTabanOlaylari`/`secTabanBelirsiz` bolunme penceresinde `null` donuyor. OLCEKLEME YOK (dal yazildi, 7x3x84 kesimde hic calismadi -> olu kod). Cop degerler gitti: GOOGL -18.89 -> null/4.56, NVDA -2.28 -> null, AMZN 7.60 -> 0.42, WMT -0.44 -> 1.92; AAPL 2021-08 5.12'de KALDI (yanlis pozitif yok). Maliyet: bolunmeden sonra ~4-7 ay HBK BOS (30/1551, %2) -> F/K, Graham, ortuk hisse sayisi, US DCF girdisi o pencerede yanlis DEGIL, bos. Skorlari bilerek oynatti (TSLA, JPM; TA ve BIST sifir), `tests/baseline.json` `--zorla` ile yenilendi. |
 | 22.14 | B3 hisse bazli faiz duyarliligi | YAZILMADI. 1 yillik gunluk OLS (getiri % ~ ^TNX bp): NVDA +0.0278 r2 .002 · JPM -0.0282 r2 .008 · O -0.0773 r2 .111 · XLU -0.0750 r2 .120 · KO -0.0368 r2 .019. Yalniz faiz vekili isimler olculebilir; r2 esigi altinda katki `null`, asla 0. Kosum aninda OLS YOK. REDDEDILDI (kayda gecti): `computeOverall100`'e dorduncu "+-N olay" terimi. |
 
 Not: eski bolum 15 icindeki alt basliklar `21.1/21.2/21.3` diye YANLIS
