@@ -33,33 +33,11 @@
 import { useCallback } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import {
-  DEGISIM_DONEM_ALANLARI,
-  DEGISIM_DONEMLER,
-  ENDEKS_SEMBOLLER,
-  fetchDegisim,
-  useIstek,
-  type DegisimDonem,
-  type DegisimSatir,
-} from '@/api';
-import { Card, Durum, Pill, VeriYok } from '@/components';
-import { formatPercent, formatPrice } from '@/lib/format';
+import { ENDEKS_SEMBOLLER, fetchDegisim, useIstek, type DegisimSatir } from '@/api';
+import { Card, degisimSayisi, DonemSeridi, Durum, Pill, VeriYok } from '@/components';
+import { formatPrice } from '@/lib/format';
 import { numeric, space, type, useTheme } from '@/theme';
 
-/** Dönemin ekranda görünen adı. Ad SÖZLÜK, eşik/ağırlık değil. */
-const DONEM_ADI: Readonly<Record<DegisimDonem, string>> = {
-  saatlik: 'gün içi',
-  gunluk: '1 gün',
-  haftalik: '7 gün',
-  aylik: '30 gün',
-  alti: '182 gün',
-  yillik: '365 gün',
-};
-
-/** `DegisimSatir` alanından SAYI çıkarır; sayı değilse `null`. */
-function sayi(x: unknown): number | null {
-  return typeof x === 'number' && Number.isFinite(x) ? x : null;
-}
 
 export type DonemDegisimKartiProps = {
   /** Sembole dokunuşun karşılığı çağıranın kararı. */
@@ -142,8 +120,8 @@ function SembolBlogu({
   onSembol?: (sym: string) => void;
 }) {
   const { colors } = useTheme();
-  const fiyat = sayi(satir.price);
-  const onceki = sayi(satir.prevClose);
+  const fiyat = degisimSayisi(satir.price);
+  const onceki = degisimSayisi(satir.prevClose);
 
   return (
     <View style={[styles.blok, { borderBottomColor: colors.border }]}>
@@ -179,53 +157,7 @@ function SembolBlogu({
             : 'önceki kapanış ' + formatPrice(onceki, satir.currency))}
       </Text>
 
-      <View style={styles.cipler}>
-        {DEGISIM_DONEMLER.map((d) => (
-          <DonemCipi key={d} satir={satir} donem={d} />
-        ))}
-      </View>
-    </View>
-  );
-}
-
-/**
- * Tek dönem. ÜÇ DURUM: alan gövdede yok → hiçbir şey çizilmiyor;
- * alan var `null` → "ölçülemedi"; sayı → yüzde + referans fiyat.
- */
-function DonemCipi({ satir, donem }: { satir: DegisimSatir; donem: DegisimDonem }) {
-  const { colors } = useTheme();
-  const { alan, refAlan } = DEGISIM_DONEM_ALANLARI[donem];
-
-  // "Sormadım" ile "ölçemedim" ayrımı alanın VARLIĞINDAN okunuyor.
-  if (!Object.prototype.hasOwnProperty.call(satir, alan)) return null;
-
-  const pct = sayi(satir[alan]);
-  const ref = sayi(satir[refAlan]);
-  const ad = DONEM_ADI[donem];
-
-  if (pct == null) {
-    return (
-      <Text style={[type.micro, { color: colors.textFaint }]}>
-        {ad + ': ölçülemedi'}
-      </Text>
-    );
-  }
-
-  return (
-    <View style={styles.donem}>
-      <Text style={[type.micro, { color: colors.textDim }]}>{ad}</Text>
-      <Text
-        style={[
-          type.smallBold,
-          styles.num,
-          // Yön İŞARETLE de taşınıyor: renk tek taşıyıcı değil.
-          { color: pct > 0 ? colors.positive : pct < 0 ? colors.negative : colors.text },
-        ]}>
-        {(pct > 0 ? '▲ ' : pct < 0 ? '▼ ' : '• ') + formatPercent(pct)}
-      </Text>
-      <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
-        {ref == null ? 'referans ölçülemedi' : 'ref ' + formatPrice(ref, satir.currency)}
-      </Text>
+      <DonemSeridi satir={satir} />
     </View>
   );
 }
@@ -238,8 +170,7 @@ const styles = StyleSheet.create({
   },
   ust: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   bosluk: { flex: 1 },
-  cipler: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingTop: space.xs },
-  donem: { gap: 0, minWidth: 92 },
+
   num: {
     // Tanım TEK YERDE: theme/typography.ts → `numeric`.
     ...numeric,

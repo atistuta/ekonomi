@@ -16,6 +16,11 @@
 // =====================================================================
 
 export { BacktestKart, type BacktestKartProps } from './BacktestKart';
+// DÖNEM DEĞİŞİMLERİ: `/api/degisim` ucunun SAYFADAKİ TEK sembol için
+// karşılığı. Webin hisse sayfasındaki değişim paneli (`app.js`
+// `fillSpChanges`); native detayda KARŞILIĞI YOKTU — şerit yalnız
+// liste bloğunda duruyordu. Şeridin gövdesi ORTAK (`DonemSeridi`).
+export { DegisimKart, type DegisimKartProps } from './DegisimKart';
 // `degerTuruOf` de dışa açık: ekran, kartı hiç basmamaya karar vermek
 // için aynı sembol→metal eşlemesini kullanıyor (gerekçesi DegerKart'ta).
 export { DegerKart, degerTuruOf, type DegerKartProps } from './DegerKart';

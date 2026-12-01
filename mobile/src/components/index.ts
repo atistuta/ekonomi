@@ -36,6 +36,16 @@ export {
 } from './Durum';
 // FAZ 2: /api/chart kapanış serisinin grafiği (react-native-svg).
 export { FiyatGrafigi, type FiyatGrafigiProps } from './FiyatGrafigi';
+// APP=WEB: bir sembolün altı dönemlik değişim şeridi. Üçlü durum
+// (sormadım / ölçemedim / sayı) TEK gövdede; `bugun/DonemDegisimKarti`
+// ile `detay/DegisimKart` aynı şeridi paylaşıyor.
+export {
+  DonemCipi,
+  DonemSeridi,
+  DONEM_ADI,
+  degisimSayisi,
+  type DonemSeridiProps,
+} from './DonemSeridi';
 // TASARIM TURU 1: varsayılan KAPALI ölçüm bölümü. Yoğunluk kuralı tek
 // komponentte; altı kart aynı açma/kapama ve erişilebilirlik durumunu
 // paylaşıyor (gerekçe dosyanın başlığında).

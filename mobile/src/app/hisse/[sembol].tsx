@@ -91,6 +91,7 @@ import {
 import {
   BacktestKart,
   DegerKart,
+  DegisimKart,
   DetayBasligi,
   EtiketSeridi,
   GrahamKart,
@@ -274,6 +275,14 @@ export default function HisseDetayScreen() {
                   GECMIYOR: kunye ucu sembolun kendi yazimiyla
                   calisiyor ve kart ters pazar denemesi YAPMIYOR. */}
               <SirketKart sembol={sembol} />
+              {/* ANALYZE TURUNUN DIŞI: dönem değişimleri `AnalyzeRow`da
+                  HİÇ YOK, kendi ucu var (`/api/degisim`). Webin hisse
+                  sayfasındaki değişim paneli (`fillSpChanges`); native
+                  detayda KARŞILIĞI YOKTU — şerit yalnız liste bloğunda
+                  duruyordu. WEB SIRASI KORUNDU: künye → şirket → değişim.
+                  SKORA GİRMEZ. PAZAR ÇAĞIRANDAN GİDİYOR; ekran pazar
+                  ÇIKARIMI yapmıyor. */}
+              <DegisimKart sembol={sembol} market={satir.market} />
               <TeknikKart satir={satir} />
               {/* ANALYZE TURUNUN DISI (PROcess): ayni sembolun KISA /
                   ORTA / UZUN penceresindeki teknik skoru yan yana.
