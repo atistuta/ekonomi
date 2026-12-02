@@ -3,6 +3,35 @@
 Bu dosya, sohbet temizlendiginde kaybolmamasi gereken OLCULMUS gercekleri tasir.
 Tahmin yok; her satir ya olculdu ya "OLCULMEDI" diye isaretli.
 
+## 0. YONLENDIRME TABLOSU — hangi is hangi MD dosyasina yazilir
+
+Oturum basinda YALNIZ bu dosya okunur. Asagidaki dosyalar **okunmaz**; is o alana
+girdiginde ILGILI SATIRDAKI dosya acilir ve olcum ORAYA yazilir. Hepsini birlikte
+yuklemek GEREKMEZ.
+
+| Is hangi alandaysa | Yazilacak dosya |
+|---|---|
+| Skor dilimleri, `config.js` agirlik/esik, `tests/engine.mjs` EXPORTS, uretilen motor, parite/baseline | `docs/devam/motor.md` |
+| `api/*.js` uclari, yeni uc, 12-fonksiyon butcesi, `vercel.json` yeniden-yazim, saglayici secimi | `docs/devam/uclar.md` |
+| `mobile/**` ekran/bilesen/rota, SDK surumu, typed-routes, APP=WEB parite | `docs/devam/native.md` |
+| ASC kaydi, `ascAppId`, EAS submit, App Privacy, TestFlight, magaza metni/gorseli | `docs/devam/yayin.md` |
+| Renk/tipografi, kart yapisi, animasyon, ikonografi, ekran sunumu | `docs/devam/tasarim.md` |
+| OTA/`expo-updates`, kanallar, `runtimeVersion`, hangi degisiklik nereye gider | `docs/devam/ota.md` |
+| Ortam degiskeni, anahtar, Vercel projesi, hiz siniri | `docs/devam/ortam.md` |
+| Kapanan ariza + dersi | `docs/devam/arizalar.md` |
+| Gun sonu OLCUM DOKUMU (uzun cikti, kapi sayilari, tam gunluk) | `docs/devam-arsiv/<yil>-<ay>.md` |
+| Web surum notu (v43+) | `docs/web-surum-gecmisi.md` |
+| Oneri motoru tarihcesi | `docs/oneri-motoru-gecmisi.md` |
+| DEVAM.md kucultme tarihcesi | `docs/devam-arsiv/kucultme-gunlugu.md` |
+
+**BU DOSYADA KALANLAR (disari CIKMAZ — oturum basinda yalniz bu dosya okundugu
+icin, cikarsa gelecek oturum motoru bozar):** §2 mimari tuzaklari · §3 kapi kumesi ·
+§5 itilmemis is · §6 siradaki is · §8 dil/politika kurallari · §9 acik teklifler ·
+§14 guncel durum · §15 onay/maliyet yan listesi · §17 canli kalemler.
+
+Yeni bir alan acilirsa: once bu tabloya SATIR eklenir, sonra dosya yazilir.
+Dosyanin basina "oturum basinda OKUNMAZ" yorumu konur.
+
 ## 1. Proje nedir
 Sabah Bulteni. Web surumu (`app.js` + `styles.css` + `api/`) artik GELISTIRME LABORATUVARI.
 Gercek urun = native RN/Expo mobil uygulama, YALNIZ Apple App Store.
@@ -152,12 +181,10 @@ Subagent JSONL ciktisi kabuktan OKUNMAZ. Subagent onay VEREMEZ.
 4. `cd mobile && npx expo install --fix` ile SDK 57 yamalarini al
    (expo 57.0.28->31, expo-router 57.0.26->29, @expo/ui 57.0.23->26,
    expo-constants 57.0.21->22, expo-linking 57.0.12->13).
-5. App Store Connect'te uygulamayi olustur; kategori **Finance**.
-6. Gizlilik URL'si `https://day-starter.vercel.app/gizlilik`, destek URL'si `.../destek`.
-7. App Privacy anketi: Other User Content -> Collected **Yes**, App Functionality,
-   **Not Linked to You**, **Not Used for Tracking** (senkron `code`'unda kimlik dogrulama yok).
-8. TestFlight'ta Internal Testing grubu olustur ve kendini ekle.
-   Apple ID sifresini ve 2FA kodunu kullanici kendi sekmesinde girer; sohbete YAZILMAZ.
+5. **Yayin adimlari AYRI DOSYADA**: `docs/devam/yayin.md` (ASC kaydi/kategori
+   Finance, gizlilik+destek URL'si, App Privacy anketi, TestFlight grubu, APNs
+   anahtari dogrulamasi, `npm audit` karari). Tikayici olan TEK kalem: ASC kaydi
+   -> `ascAppId`. Apple ID sifresi ve 2FA kodu sohbete YAZILMAZ.
 
 ## 8. Degismez dil/politika kurallari
 - Her kullanici ekraninda "Bilgi amaclidir, yatirim tavsiyesi degildir."
