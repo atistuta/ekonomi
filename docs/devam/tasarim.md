@@ -32,3 +32,25 @@ seridi artI Wall Street hedef fiyati, tematik sonucta tek dokunus).
 - İçerik: canlı telefon (5 sekme, gerçek TabIkon SVG'leri), 9 ekran galerisi (5 sekme + hisse/kripto/metal detay + risk anketi; kart sırası koddan), animasyon paneli, palet, APP=WEB tablosu. Rakamlar ÖRNEK.
 - Bulgu: menü kuralı ilk sekmeye "Listeler" der, kodda `(tabs)/_layout.tsx` başlığı **"Evren"**. Karar bekliyor (dosya ACILMAZ kuralı yüzünden dokunulmadı).
 - Animasyon envanteri: yalnız Skeleton nabzı (RN Animated loop). Katlanir animasyonsuz (bilinçli). Sekme geçişi yalnız renk.
+
+## 2026-12-02 — Konsept B (alternatif sunum) paylasildi
+
+- Dosya: `docs/tanitim/process-alternatif.html` (git'e EKLENMEZ) · URL: https://claude.ai/artifact/Rgbom28qygmniR2Akf89YZ
+- Fikir: "Piyasanin gunune gore yasayan bir bulten". Uc ilke:
+  1. Manşetli Bugun + hairline satirlar (kart kutusu yok).
+  2. Seans ufku: yalniz saate bagli (09:40 / 10:00-18:00 / 18:10); amber "dawn" rengi YALNIZ zaman icin.
+  3. Sabah/aksam otomatik gorunum (07:00-18:10 acik); Profil'den degisir, telefonun koyu modu kazanir.
+- Vade seridi ScoreGauge yerine (K/O/U isaretleri API'den); renge ek ▲▼ glifi.
+- Hareket: sekme fade 140ms, fiyat tint 600ms, reduce-motion hepsini kapatir. Yeni bagimlilik yok.
+
+| Kalem | Teslim |
+|---|---|
+| ▲▼ glifleri | OTA |
+| Palet + otomatik gorunum | OTA |
+| Seans ufku bileseni | OTA |
+| Vade seridi | OTA |
+| Bugun manşeti | KARAR: uc secimi (12-fonksiyon butcesi) |
+| Fontlar (Newsreader/Plex) | build onerilir (~0.5 MB) |
+| "Listeler" sekme adi | KARAR: `(tabs)/_layout.tsx` kapali |
+
+Her kalem koda AYRI "evet" ile girer.
