@@ -48,8 +48,9 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { ApiError, IstekDurum, YfinKunye, YfinResponse } from '@/api';
-import { Card, Durum, Pill, VeriYok } from '@/components';
+import { Card, Dugme, Durum, Pill, VeriYok } from '@/components';
 import { formatPrice } from '@/lib/format';
+import { metalAc } from '@/lib/gezinme';
 import { numeric, space, type, useTheme } from '@/theme';
 
 /**
@@ -64,6 +65,19 @@ export const METAL_SEMBOLLER: readonly string[] = ['GC=F', 'SI=F', 'PL=F'];
  * uçtan gelen ad da ayrı satırda AYNEN basılıyor, bu etiket onun yerine
  * geçmiyor.
  */
+/**
+ * Yahoo sembolü → DETAY ROTASI anahtarı — YAZILI SÖZLÜK, türetme değil.
+ *
+ * Anahtarlar rotanın kendi tablosuyla AYNI (`src/app/metal/[anahtar].tsx`
+ * `METAL_TABLO`) ve `/api/deger`in `METAL_SEMBOL` eşlemesiyle de aynı.
+ * Tabloda olmayan sembol için düğme ÇİZİLMEZ — anahtar uydurulmaz.
+ */
+const METAL_ROTA: Readonly<Record<string, string>> = {
+  'GC=F': 'gram-altin',
+  'SI=F': 'gumus',
+  'PL=F': 'platin',
+};
+
 const METAL_AD: Record<string, string> = {
   'GC=F': 'Altın',
   'SI=F': 'Gümüş',
@@ -148,6 +162,7 @@ function MetalSatiri({ kunye }: { kunye: YfinKunye }) {
   const kur = kunye.currency ?? null;
   const fiyatVar = typeof kunye.price === 'number' && Number.isFinite(kunye.price);
   const etiket = METAL_AD[kunye.symbol] ?? kunye.symbol;
+  const rota = METAL_ROTA[kunye.symbol];
 
   return (
     <View
@@ -178,6 +193,18 @@ function MetalSatiri({ kunye }: { kunye: YfinKunye }) {
           )}
         </View>
       </View>
+
+      {rota ? (
+        <View style={styles.eylem}>
+          <Dugme
+            label="Detay →"
+            onPress={() => metalAc(rota)}
+            tone="info"
+            variant="outline"
+            size="sm"
+          />
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -195,6 +222,7 @@ const styles = StyleSheet.create({
   },
   basliksol: { flex: 1 },
   basliksag: { alignItems: 'flex-end', gap: space.xxs },
+  eylem: { alignItems: 'flex-start', paddingTop: space.xxs },
   dipnot: {
     flexDirection: 'row',
     alignItems: 'center',

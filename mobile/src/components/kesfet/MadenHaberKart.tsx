@@ -44,7 +44,16 @@ import {
   type MetalKapsam,
   type MetalSatir,
 } from '@/api';
-import { Card, Durum, HaberOlcumEksikRozet, OlcemedimKutu, Pill, VeriYok } from '@/components';
+import {
+  Card,
+  Dugme,
+  Durum,
+  HaberOlcumEksikRozet,
+  OlcemedimKutu,
+  Pill,
+  VeriYok,
+} from '@/components';
+import { metalAc } from '@/lib/gezinme';
 import { hitSlopMin, numeric, radius, space, type, useTheme } from '@/theme';
 
 import { HaberSatiri } from './HaberSatiri';
@@ -54,6 +63,20 @@ const MADEN_ADI: Readonly<Record<string, string>> = {
   altin: 'Altın',
   gumus: 'Gümüş',
   platin: 'Platin',
+};
+
+/**
+ * `/api/metal` anahtarı → DETAY ROTASI anahtarı — YAZILI SÖZLÜK.
+ *
+ * NEDEN GEREKLİ: bu uç altını `altin` diye veriyor, detay rotası ise
+ * `gram-altin` bekliyor (`src/app/metal/[anahtar].tsx` `METAL_TABLO`).
+ * Ham anahtarı geçirmek rotanın "tanınmayan anahtar" dalına düşerdi.
+ * Tabloda olmayan anahtar için düğme ÇİZİLMEZ.
+ */
+const MADEN_ROTA: Readonly<Record<string, string>> = {
+  altin: 'gram-altin',
+  gumus: 'gumus',
+  platin: 'platin',
 };
 
 /** Kapsam çipinin etiketi. */
@@ -158,6 +181,7 @@ export function MadenHaberKart() {
 function MadenBlogu({ satir }: { satir: MetalSatir }) {
   const { colors } = useTheme();
   const ad = MADEN_ADI[String(satir.maden)] ?? String(satir.maden);
+  const rota = MADEN_ROTA[String(satir.maden)];
 
   return (
     <View style={[styles.blok, { borderBottomColor: colors.border }]}>
@@ -180,6 +204,18 @@ function MadenBlogu({ satir }: { satir: MetalSatir }) {
 
       <YerelBolum satir={satir} alan="tr" etiket="Türkiye" />
       <YerelBolum satir={satir} alan="dunya" etiket="Dünya" />
+
+      {rota ? (
+        <View style={styles.eylem}>
+          <Dugme
+            label="Fiyat detayı →"
+            onPress={() => metalAc(rota)}
+            tone="info"
+            variant="outline"
+            size="sm"
+          />
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -261,6 +297,7 @@ const styles = StyleSheet.create({
   bolum: { gap: space.xxs },
   ust: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   bosluk: { flex: 1 },
+  eylem: { alignItems: 'flex-start', paddingTop: space.xxs },
   cipler: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   cipKabi: {
     minHeight: hitSlopMin,

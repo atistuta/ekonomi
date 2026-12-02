@@ -35,3 +35,28 @@ export function hisseAc(sembol: string, pazar?: string | null): void {
     params: pazar ? { sembol, pazar } : { sembol },
   });
 }
+/**
+ * Kripto detay ekranını aç.
+ *
+ * `id` ÜST KAYNAĞIN KİMLİĞİ (`bitcoin`, `avalanche-2`) — sembol
+ * (`BTC`) DEĞİL. `/api/kripto` yalnız kimlikle sorgulanıyor; sembol
+ * cevabın içinde geliyor. Burada çevirme, büyütme, sonek ekleme YOK:
+ * kimlik olduğu gibi taşınır. Grafik sembolünü (`BTC-USD`) ekranın
+ * kendisi, uçtan gelen `symbol` alanından kurar.
+ */
+export function kriptoAc(id: string): void {
+  router.push({ pathname: '/kripto/[id]', params: { id } });
+}
+
+/**
+ * Maden (metal) detay ekranını aç.
+ *
+ * `anahtar` web ile AYNI kod kümesinden: `gram-altin` · `gumus` ·
+ * `platin`. Bu kodlar `/api/kur`un okuduğu kodlar (`KUR_WEB_KODLARI`)
+ * ve `/api/deger`in `tur` alanıyla birebir aynı; bu yüzden ekran tek
+ * anahtarla üç ucu birden adresleyebiliyor. Burada eşleme tablosu YOK:
+ * ons sembolünü (`GC=F`) ekranın kendisi kuruyor.
+ */
+export function metalAc(anahtar: string): void {
+  router.push({ pathname: '/metal/[anahtar]', params: { anahtar } });
+}

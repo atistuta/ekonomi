@@ -40,8 +40,9 @@ import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { fetchKripto, useIstek, type KriptoCoin } from '@/api';
-import { Card, Durum, Pill, VeriYok } from '@/components';
+import { Card, Dugme, Durum, Pill, VeriYok } from '@/components';
 import { formatCompact, formatPercent, formatPrice } from '@/lib/format';
+import { kriptoAc } from '@/lib/gezinme';
 import { hitSlopMin, numeric, radius, space, type, useTheme } from '@/theme';
 
 /**
@@ -216,6 +217,14 @@ function CoinBlogu({ coin }: { coin: KriptoCoin }) {
         {sira == null ? null : (
           <Pill label={'#' + sira} tone="info" variant="outline" glyph={null} size="sm" />
         )}
+        {/* `coin.id` ZATEN CoinGecko id'si (uç onu böyle veriyor) — çeviri yok. */}
+        <Dugme
+          label="Detay →"
+          onPress={() => kriptoAc(coin.id)}
+          tone="info"
+          variant="outline"
+          size="sm"
+        />
       </View>
 
       <View style={styles.ust}>

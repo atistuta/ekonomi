@@ -2,30 +2,28 @@
 //  ₿ KriptoKart — kripto künye şeridi                  (FAZ 3 / native)
 // ---------------------------------------------------------------------
 //  NE: web'deki `renderCrypto` (app.js:6856) bloğunun YERLİ karşılığı:
-//  sabit kripto evreni (web'in `BM_CRYPTO` listesi, app.js:2290-2301)
+//  sabit kripto evreni (web'in `BM_CRYPTO` listesi, app.js:2487-2499)
 //  için ad, kotasyon para birimi, fiyat ve piyasa değeri.
 //
 //  NEDEN `/api/yfin`: ÖLÇÜLDÜ (2026-10-29, üretim):
 //    GET /api/yfin?symbols=BTC-USD,…,DOT-USD → 200
 //    10 sembolün 10'u `ok:true`; `name`, `currency`, `price`,
 //    `marketCap`, `website` DOLU geldi.
-//  Web bu bloğu CoinGecko'dan (`api.coingecko.com`) çekiyor; mobilde
-//  CoinGecko'ya giden ÖLÇÜLÜ bir uç YOK — `api/proxy.js` ham geçiş
-//  izni veriyor ama `ENDPOINTS` içinde böyle bir giriş yok ve ham geçiş
-//  bir SÖZLEŞME değil. Bu yüzden veri kaynağı künye ucudur.
+//  Web bu bloğu CoinGecko'dan çekiyor. Mobilde o veri `/api/kripto`
+//  ucundan geliyor (ÖLÇÜLDÜ 2026-11-30) ama BU KART onu çağırmıyor:
+//  burası künye şeridi (sembol · ad · fiyat · piyasa değeri). Pazar
+//  alanları — 24s değişim, sıra, hacim, arz, zirve, baskınlık — coin'in
+//  DETAY ekranında basılıyor (`src/app/kripto/[id].tsx` →
+//  `kripto/KriptoPazarKart`); bu kart oraya "Detay →" ile götürüyor.
 //
-//  WEB'DE OLAN, BURADA OLMAYAN ALANLAR — UÇ YOK (uydurulmadı):
-//    · 24 saatlik değişim (`price_change_percentage_24h`)
-//    · piyasa değeri SIRASI (`market_cap_rank`)
-//    · 24s hacim (`total_volume`), BTC hâkimiyeti (`cgGlobal`)
-//    · dolaşan/azami arz (`circulating_supply`, `max_supply`)
-//    · zirve ve zirveden uzaklık (`ath`, `ath_change_percentage`)
-//    · "Değer & Tokenomik" skoru (`computeCryptoValue`) — `/api/deger`
-//      POST'u CoinGecko `/coins/{id}` BELGESİNİ gövdede istiyor
-//      (`DegerKriptoRequest.belge`); o belgeyi mobilde ölçen uç yok.
-//  Bu alanların hiçbiri BURADA TÜRETİLMEDİ. 24s değişimi `/api/chart`
-//  mumlarından çıkarmak İSTEMCİ HESABI olurdu (kapanış farkı + ölçek),
-//  piyasa değerinden sıra üretmek de sıralama hesabı olurdu.
+//  BURADA OLMAYAN, BİLİNÇLİ: webdeki "💠 Değer & Tokenomik" SKORU.
+//  `/api/deger`in kripto kipi CoinGecko `/coins/{id}` BELGESİNİ
+//  gövdede istiyor (`DegerKriptoRequest.belge`); o belgeyi mobilde
+//  ölçen uç YOK. Ölçmediğim belgeyle skor istemek skoru uydurmaktı.
+//
+//  TÜRETME YOK: 24s değişimi `/api/chart` mumlarından çıkarmak İSTEMCİ
+//  HESABI olurdu (kapanış farkı + ölçek), piyasa değerinden sıra
+//  üretmek de sıralama hesabı olurdu.
 //
 //  BURADA HESAP YOK: `price` ve `marketCap` olduğu gibi basılır;
 //  TRY'ye çevrilmez (web `toTRY` ile çeviriyordu, kur ham geçişten
@@ -50,13 +48,14 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { ApiError, IstekDurum, YfinKunye, YfinResponse } from '@/api';
-import { Card, Durum, Pill, VeriYok } from '@/components';
+import { Card, Dugme, Durum, Pill, VeriYok } from '@/components';
 import { formatCompact, formatPrice } from '@/lib/format';
+import { kriptoAc } from '@/lib/gezinme';
 import { numeric, space, type, useTheme } from '@/theme';
 
 /**
  * Kripto evreni — web'in `BM_CRYPTO` listesiyle AYNI on varlık
- * (app.js:2290-2301), Yahoo sembolüne çevrilmiş hâli.
+ * (app.js:2487-2499), Yahoo sembolüne çevrilmiş hâli.
  *
  * NEDEN SABİT LİSTE: kullanıcının takip listesi hisse sembolleri
  * tutuyor; kripto bloğu web'de de sabit bir evrendi. Liste 10 öge —
@@ -78,6 +77,35 @@ export const KRIPTO_SEMBOLLER: readonly string[] = [
   'TRX-USD',
   'DOT-USD',
 ];
+
+/**
+ * Yahoo sembolü → CoinGecko id — YAZILI SÖZLÜK, türetme DEĞİL.
+ *
+ * NEDEN GEREKLİ: bu kart künyeleri `/api/yfin`den Yahoo sembolüyle
+ * alıyor (`BTC-USD`); detay ekranı (`/kripto/[id]`) ise `/api/kripto`
+ * ucunun beklediği CoinGecko id'sini istiyor (`bitcoin`). İkisi AYNI
+ * dizge değil ve biri diğerinden ÜRETİLEMEZ (`AVAX-USD` → `avalanche`
+ * değil `avalanche-2`).
+ *
+ * NEDEN UYDURMA DEĞİL: eşleşmelerin tamamı web'in kendi `BM_CRYPTO`
+ * tablosundan ALINDI (app.js:2487-2499) — o tablo `id`/`sym` çiftini
+ * yan yana tutuyor ve buradaki on sembolün tamamını kapsıyor. Aynı
+ * kalıp `METAL_TABLO`, `METAL_AD`, `MADEN_ADI` sözlüklerinde de var.
+ *
+ * Tabloda OLMAYAN sembol için düğme ÇİZİLMEZ — id uydurulmaz.
+ */
+const KRIPTO_ID: Readonly<Record<string, string>> = {
+  'BTC-USD': 'bitcoin',
+  'ETH-USD': 'ethereum',
+  'BNB-USD': 'binancecoin',
+  'SOL-USD': 'solana',
+  'XRP-USD': 'ripple',
+  'ADA-USD': 'cardano',
+  'DOGE-USD': 'dogecoin',
+  'AVAX-USD': 'avalanche-2',
+  'TRX-USD': 'tron',
+  'DOT-USD': 'polkadot',
+};
 
 export type KriptoKartProps = {
   /** `fetchYfin(KRIPTO_SEMBOLLER, { deep: false })` gövdesi. */
@@ -168,6 +196,8 @@ function KriptoSatiri({ kunye }: { kunye: YfinKunye }) {
   const kur = kunye.currency ?? null;
   const fiyatVar = typeof kunye.price === 'number' && Number.isFinite(kunye.price);
   const degerVar = typeof kunye.marketCap === 'number' && Number.isFinite(kunye.marketCap);
+  // Tabloda yoksa `undefined` → düğme yok (uydurma id ile ekran açılmaz).
+  const cgId = KRIPTO_ID[kunye.symbol];
 
   return (
     <View
@@ -212,6 +242,18 @@ function KriptoSatiri({ kunye }: { kunye: YfinKunye }) {
           <Text style={[type.micro, { color: colors.textDim }]}>ölçülmedi</Text>
         )}
       </View>
+
+      {cgId ? (
+        <View style={styles.eylem}>
+          <Dugme
+            label="Detay →"
+            onPress={() => kriptoAc(cgId)}
+            tone="info"
+            variant="outline"
+            size="sm"
+          />
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -237,6 +279,7 @@ const styles = StyleSheet.create({
     paddingVertical: space.xxs,
   },
   olcumSag: { textAlign: 'right' },
+  eylem: { alignItems: 'flex-start', paddingTop: space.xxs },
   dipnot: {
     flexDirection: 'row',
     alignItems: 'center',

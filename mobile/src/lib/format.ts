@@ -220,6 +220,23 @@ export function formatGunAyYil(saniye: number | null | undefined): string {
 }
 
 /**
+ * **MİLİSANİYE** epoch → gün/ay/yıl ("24 Eki 2026").
+ *
+ * NEDEN AYRI İŞLEV: `/api/chart` mum damgası SANİYE, `/api/kripto`
+ * `athTs` ise MİLİSANİYE (ÖLÇÜLDÜ: `types.ts` KriptoCoin başlığı).
+ * İki birimi tek işleve seçenekle bindirmek, çağıranın yanlış birim
+ * geçmesini sessiz bir hataya çevirirdi; adı birimi söylüyor.
+ *
+ * NEDEN EKRANDA `ts / 1000` YAZILMIYOR: bu dosyanın kuralı birim
+ * dönüşümünün TEK yerde durması; ekranda bölme yazmak ikinci bir
+ * kaynak doğurur.
+ */
+export function formatGunAyYilMs(ms: number | null | undefined): string {
+  if (!isNum(ms)) return EMPTY;
+  return formatGunAyYil(ms / 1000);
+}
+
+/**
  * UNIX **SANİYE** damgası → gün/ay + saat ("24 Eki 09:41").
  *
  * NEDEN AYRI İŞLEV, `formatGunAy`A SEÇENEK EKLENMEDİ: gün içi aralıklarda
