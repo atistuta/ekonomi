@@ -65,11 +65,9 @@ Nabiz testlerinde `grep` de yaniltir -> `tail -4` kullan.
 CRLF dosyalar: `app.js`, `config.js`, `styles.css`, `tests/uc-test.mjs`,
 `mobile/eas.json` -> commit `git -c core.safecrlf=false commit` ile.
 
-## 4. Durum dokumu (2026-10-29, commit `a9068c8`) — ARSIVDE
-
-Bolum 14 bu dokumu BAYAT ilan etti; 89 satirlik tam hali
-`docs/devam-arsiv/2026-10.md` sonunda. Yasayan durum icin bolum 14,
-bekleyen karar icin bolum 15 ve 17.
+## 4. Durum dokumu (2026-10-29) — ARSIVDE
+Bolum 14 bu dokumu BAYAT ilan etti; tam hali `docs/devam-arsiv/2026-10.md`
+sonunda. Yasayan durum: §14 · bekleyen karar: §15 ve §17.
 
 ## 5. Itilmemis is
 OLCULDU 2026-10-29: calisma agaci temiz (yalniz izlenmeyen PDF/DOCX ve iki
@@ -196,107 +194,30 @@ Subagent JSONL ciktisi kabuktan OKUNMAZ. Subagent onay VEREMEZ.
 - GitHub Pages'i de acmak (Vercel ile tekrar olur) — karar bekliyor.
 - Hobby -> Pro karari ertelendi; yeniden-yazim hilesi sayesinde simdilik gereksiz.
 
-## 10. ANTHROPIC_API_KEY — gerekli ortam
-Okuyan tek yer: `api/theme.js:356`. Anahtar yoksa uc 200 ile
-`{ candidates: [], error: 'no_key' }` doner (ariza degil, durum bildirimi).
-Model: `process.env.THEME_MODEL || 'claude-haiku-4-5-20251001'`.
-Vercel projesi baglanmis durumda: `day-starter`, org `team_GlSur06swQU4ceKpaegyyw9c`.
-Vercel CLI 54.9.1 kurulu.
+## 10. Ortam degiskenleri — AYRI DOSYADA
+`docs/devam/ortam.md` (ANTHROPIC_API_KEY, `api/theme.js`, Vercel projesi,
+hiz siniri). Anahtar ASLA loglanmaz/istemciye gitmez. Maliyet: §15.2 M6.
 
-OLCULDU 2026-10-29: `vercel env ls production` -> `ANTHROPIC_API_KEY Encrypted
-Production`. Anahtari KULLANICI kendisi ekledi; ben gormedim, loglamadim.
-Canli kanit: `/api/theme?q=savunma sanayi` -> HTTP 200, 20.9 sn (bu sure ~13 sn
-YEREL DNS gecikmesi iceriyor, gercek sunucu suresi ~8 sn -> §12),
-`model: claude-haiku-4-5-20251001`, 5 aday (RTX, LMT, BA, GD, NOC) gerekce
-metinleriyle. `no_key` dali KAPANDI.
-Anahtar YALNIZ Production'da; Preview ve Development'ta YOK -> preview deploy'lari
-ve yerel kosu hala `{candidates:[], error:'no_key'}` doner. Gerekirse kullanici
-kendisi ekler (anahtar sohbete YAZILMAZ):
+## 11. Telefona guncelleme / OTA — AYRI DOSYADA
+`docs/devam/ota.md` (expo-updates, `updates.url`, `runtimeVersion`, kanallar,
+hangi degisiklik web'e hangisi telefona gider). OTA 2026-11-30'da KURULDU;
+o dosyadaki "expo-updates YOK" olcumu 2026-10-29 tarihli ve BAYAT.
 
-    vercel env add ANTHROPIC_API_KEY preview
+## 12. Kapanan arizalar — AYRI DOSYADA
+`docs/devam/arizalar.md`. Yasayan ders: sure olcumu `--resolve` ile IP
+sabitlemeden yapilirsa olculen sey uc degil, yerel DNS olur (~13 sn sisme).
 
-**UYARI:** bu uc projenin TEK ucretli yuzeyi. Istemci basina hiz siniri ARTIK
-VAR (60 sn / 12 faturalanan cagri, §6 7. adim) ve onbellek ayni sorguyu 86400 sn
-tutuyor; ama sayac BELLEKTE oldugu icin tavan ORNEK BASINA. Maliyet: §15.2 M6.
+## 13. Olcum gunlukleri ARSIVDE — tarihce AYRI DOSYADA
+Kucultme tarihcesi (4124 -> 1800 -> 397 satir, hangi bolum nereye gitti):
+`docs/devam-arsiv/kucultme-gunlugu.md`. **Tek satir bile silinmedi.**
 
-## 11. Telefona guncelleme — olculmus durum ve uc yol
-OLCULDU 2026-10-29 (`mobile/package.json`, `app.json`, `eas.json`):
-`expo-updates` YOK · `expo-dev-client` YOK · `app.json`'da `updates` /
-`runtimeVersion` anahtari YOK · `cihaz` profilinde `channel` YOK
-(development/preview/production'da var). Sonuc: cihazdaki yapi OTA guncelleme
-ALAMAZ; her `mobile/**` degisikligi yeni yapi + Safari'den yeniden kurulum.
+**KURAL: bu dosya 400 satiri GECMEZ.** Olcum dokumu buraya YAZILMAZ; ayni gun
+`docs/devam-arsiv/<yil>-<ay>.md` sonuna yazilir. Kokteki DEVAM.md yalniz
+YASAYAN gercegi tasir: mimari tuzaklari, kapi kumesi, bekleyen is, politika,
+acik teklifler. Bitmis is burada BIRIKMEZ.
 
-Hangi degisiklik nereye gider (`.vercelignore` olculdu):
-| Degisen | Web sitesi | Telefon |
-|---|---|---|
-| `app.js`, `config.js`, `styles.css`, `index.html` | push -> aninda canli | etkilenmez |
-| `api/**` | push -> aninda canli | **aninda canli** (ayni uclar) |
-| `mobile/**` | HIC gitmez (`.vercelignore`) | yeni yapi gerek |
-
-Uc yol (ucu de ucretsiz):
-- **A — Expo Go**: `npx expo start` + QR, kaydettigim an yenilenir. Yapi yok,
-  yeni bagimlilik yok. Laptop acik ve ayni wifi'de olmali; bagimsiz uygulama degil.
-  `@expo/ui` ve `expo-glass-effect` Expo Go'da yok ama `src/` icinde HIC import
-  edilmemis (olculdu, 0 eslesme) -> engel degil. **Expo Go'da acildigi OLCULMEDI.**
-- **B — EAS Update / OTA**: `expo-updates` kurulur, `cihaz` profiline kanal eklenir,
-  BIR kez yeni yapi; sonra her JS degisikligi `eas update` ile kendi kendine iner.
-  Expo ucretsiz katmaninda var. Sarti: **yeni bagimlilik** -> acik "evet" gerek
-  (`expo-updates` daha once REDDEDILMISTI). Native degisiklik (yeni paket, ikon,
-  izin, bundle adi) ASLA OTA gitmez, hep yeni yapi ister.
-- **C — Simdiki duzen**: her turda yeni ad-hoc yapi + yeniden kurulum.
-
-Kurulum notu: ad-hoc iOS kurulumu `itms-services` protokolu kullanir -> link
-telefonda **Safari'de** acilmali; QR okuyucu/uygulama ici goruntuleyici calismaz.
-Yapi sayfasi (olculdu, HTTP 200 / 49769 bayt):
-`https://expo.dev/accounts/atahanpharma/projects/sabah-bulteni/builds/db01122d-ba13-4108-bb8c-8348b7a007d3`
-
-Sonra `preview` ve `development` icin ayni komut tekrarlanir, ardindan
-`vercel --prod` ile yeniden yayina alinir. Yerel deneme icin `.env.local`
-(git tarafindan yoksayiliyor; `.gitignore:33`).
-
-## 12. "13 saniyelik uc" ARIZA DEGILDI — yerel DNS
-OLCULDU 2026-10-29. `/api/arama?q=ASELS` uc kez ust uste 13.5-14.1 sn surdu, ama
-faz dokumu suclunun uc OLMADIGINI gosterdi:
-
-    dns=12.91s  baglanti=+0.03s  tls=+0.10s  ilkbayt=+0.30s  toplam=13.36s
-
-Kanitlar:
-- SIFIR is yapan cevaplar da ayni sureyi aldi: `/api/score` (400) 13.8 sn,
-  `/api/news` (400) 14.2 sn, `/api/tarama` (405) 14.3 sn, 404 sayfasi 13.1 sn,
-  statik `/` 13.4 sn. Yani sure HANDLER'DAN ONCE harcaniyor.
-- `nslookup day-starter.vercel.app` varsayilan cozucuyle **3 kez zaman asimi**
-  (10.1 sn); `nslookup day-starter.vercel.app 1.1.1.1` 0.138 sn -> `64.29.17.67`,
-  `216.198.79.67`. `example.com` ilk bayt 0.25 sn (ag sağlam).
-- IP sabitleyip DNS atlanınca GERCEK sunucu sureleri:
-  `/api/arama?q=ASELS` **0.46 sn** · `/api/takvim` **0.25 sn** · statik `/` **0.30 sn**.
-
-SONUC: bu gelistirme makinesinin/modeminin DNS cozucusu bu konak icin zaman
-asimina dusuyor. Uçta ya da kodda onarilacak bir sey YOK; kod degisikligi
-YAPILMADI. Cihazda farkli cozucuyle (mobil veri, 1.1.1.1) gorulmesi beklenmiyor
-ama CIHAZDA OLCULMEDI.
-
-**BU BOLUMUN GERIYE DONUK SONUCU:** bu oturumda DNS uzerinden alinan TUM sure
-olcumleri ~13 sn sismis durumda (ornek: §10'daki `/api/theme` 20.9 sn -> gercegi
-~8 sn). Sure olcumu yapacak her gelecek tur `--resolve` ile IP sabitlemeli ya da
-cozucuyu degistirmeli; yoksa olculen sey uc degil, DNS olur.
-
-## 13. Olcum gunlugu ARSIVDE (bu dosya kucultuldu 2026-11-17)
-Bu dosya 4124 satira / 240 KB'a cikmisti ve her oturum bastan okunuyordu;
-bagalamin buyuk bolumunu KAPANMIS islerin gunlugu yiyordu. Gunluk bolundu,
-tek satir bile silinmedi:
-
-- `docs/devam-arsiv/2026-10.md` — bolum 13-20: web<->native alan denetimi,
-  serit 1-7, tasarim turu 1-2, hesabin istemciden motora tasinmasi.
-- `docs/devam-arsiv/2026-11.md` — bolum 22-47: tez defteri, bildirim bayragi,
-  donem yuzdesi, gelismeler/yazma eylemleri/sirket profili, bildirim senkronu,
-  sepet + ust fiyat seridi + `/api/kur`, iceriden islemler, "neden hareket
-  ediyor?", katalizor/risk, vade secici, nakit + hamle gunlugu, ani hareket ucu
-  ve baglantisi, app'ten giden bildirim, web listelerinin aktarimi, deploy +
-  iOS yapi hatasi, PROcess ad degisikligi, tasarim dili adim 3-4.
-
-KURAL: bitmis is bu dosyada BIRIKMEZ. Kapanan bolum ayni gun ilgili ay
-arsivine tasinir; kokteki DEVAM.md yalniz YASAYAN gercegi tasir
-(mimari tuzaklari, kapi kumesi, bekleyen is, politika, acik teklifler).
+Atif kurali: bu dosyadaki `§16`-`§24` atiflari **arsive** bakar
+(`docs/devam-arsiv/2026-10.md` ve `2026-11.md`).
 
 ## 14. Guncel durum (2026-11-17)
 Bolum 4'teki olcum 2026-10-29 tarihli ve BAYAT; o gunun dokumu arsivde.
@@ -346,38 +267,7 @@ her sey BURAYA yazilir. Sutunlar: durum · hangi adimda cevaplanmasi gerekir.
 - Apple ID sifresi ve 2FA kodu: kullanici kendi terminal sekmesinde girer.
 - App Store Connect uygulama kaydi (kategori Finance) -> sonra `ascAppId`.
 
-## 16. Olcum gunlukleri ARSIVDE (bu dosya 2026-11-29'da YENIDEN kucultuldu)
-
-Dosya 2026-11-17'de kucultulmustu ama tekrar **1800 satira / 111 KB'a** cikti.
-Eski bolum 16-22 (satir 418-1800, ~1400 satir = dosyanin %78'i) KAPANMIS isin
-gunluguydu ve her oturum basta okunuyordu -> bagalam her defasinda ayni
-seviyeye sisiyordu. Tek satir silinmedi, `docs/devam-arsiv/2026-11.md`
-sonuna tasindi:
-
-- **20.16-20.20** (2026-11-03) — `/api/degisim` + `/api/kripto` + `/api/metal`
-  native baglantisi, uc yeni ucun kartlari, FA kriterinin cumlesi (#12),
-  hisse haberleri sekmesi, momentum girisi.
-- **16** (2026-11-19/20) — Sahipler paneli + hacim grafigi; BIST veri boslugu
-  (ariza degil); ALIM BOLGESI metrikleri; Perplexity saglayici tablosu.
-- **17** (2026-11-22) — Benjamin Graham formulu + fiyat belirteci; Graham tel
-  katmani (`api/_akis.js`); native port; `sozluk.ts` sifirlanmasi ve kurtarma.
-- **18** (2026-11-23) — NVDA bastan sona olcum (TA/FA/bantlar/adil deger/bileske).
-- **19** (2026-11-24) — TA otorite kiyasi + Big 7 geriye donuk olcum;
-  **onemli negatif bulgu: TA skoru o ornekte TERS yonlu**; deger ayagi doymus.
-- **20** (2026-11-24) — 1-100 genel skor: Graham marji ayirt etme gucu,
-  haber-gundem-konjonktur katmani, ilan edilen capalar, Karsilastir ekrani.
-- **21** (2026-11-24) — ABD olaylar takvimi kaynak olcumu + ileriye donuk
-  olay-beklenti motoru ham malzeme olcumu (kod yazilmadi).
-- **22** (2026-11-25) — ABD olay takvimi CANLI + FOMC faiz beklentisi
-  (kod YAZILDI, commit `7fe8210`); `an` ham basilamaz dersi; duman tezgahi.
-
-Atif kurali: bu dosyadaki `§16`-`§24` atiflari artik **arsive** bakar
-(`docs/devam-arsiv/2026-10.md` ve `2026-11.md`).
-
-**KURAL (bolum 13'un tekrari, bu kez SAYI ile): bu dosya 400 satiri GECMEZ.**
-Olcum dokumu buraya YAZILMAZ; ayni gun `docs/devam-arsiv/<yil>-<ay>.md`
-sonuna yazilir. Kokteki DEVAM.md yalniz YASAYAN gercegi tasir: mimari
-tuzaklari, kapi kumesi, bekleyen is, politika, acik teklifler.
+## 16. (bos — tarihce §13'e tasindi 2026-12-02)
 
 ## 17. Arsivden tasinan CANLI kalemler (gunluk gitti, karar kaldi)
 
