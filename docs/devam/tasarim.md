@@ -54,3 +54,12 @@ seridi artI Wall Street hedef fiyati, tematik sonucta tek dokunus).
 | "Listeler" sekme adi | KARAR: `(tabs)/_layout.tsx` kapali |
 
 Her kalem koda AYRI "evet" ile girer.
+
+## 2026-12-02 — ABD/Ingilizce onizleme (Konsept B onaylandi)
+- Sunum: `docs/tanitim/process-us.html` (git'e eklenmez) · https://claude.ai/artifact/5vZnvcEZ1AfswJPhkGScQR
+- KARAR: Konsept B tema; ana dil EN (+TR); yalniz ABD (S&P 500/Dow/Nasdaq); kripto yok.
+- Menu: altta 5 sekme + ustte alt-sekme cipleri (17 sayfa). Lists: Lists·Universe · Today: Briefing·News(Stocks/Market)·Pulse ·
+  Discover: Opps·Screener·Momentum·Sectors·Radar · Analysis: Compare·Thesis·Technical·Fundamental·Calendar(Div/Earn/Eco).
+- Seans ufku NYSE ET (4:00 / 9:30 / 16:00 / 20:00); oto-tema 7:00–16:00 ET sabah (soru acik).
+- ACIK: Gundem yorumu, metal cikisi, takvim duzeni (investing.com ornegi bekleniyor).
+- Kod DEGISMEDI. Her kalem koda AYRI "evet" ile girer.
