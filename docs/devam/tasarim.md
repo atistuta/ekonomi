@@ -23,7 +23,7 @@ seridi artI Wall Street hedef fiyati, tematik sonucta tek dokunus).
 - §15.1 #7 KriptoKart / MetalKart ekran yeri: **TASIMA YOK**, durduklari yerde
   kalsin. Tasarim turu 3'te menu duzenine DOKUNULMADAN cevaplanir.
 - Uygulamanin gorunumu (ekran goruntuleri, menuler, animasyonlar) kullaniciya
-  SUNULMADI — bekleyen is.
+  2026-12-02 SUNULDU (asagidaki kayit).
 
 ## 2026-12-02 — Önizleme/tanıtım sayfası paylaşıldı
 
