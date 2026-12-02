@@ -24,3 +24,11 @@ seridi artI Wall Street hedef fiyati, tematik sonucta tek dokunus).
   kalsin. Tasarim turu 3'te menu duzenine DOKUNULMADAN cevaplanir.
 - Uygulamanin gorunumu (ekran goruntuleri, menuler, animasyonlar) kullaniciya
   SUNULMADI — bekleyen is.
+
+## 2026-12-02 — Önizleme/tanıtım sayfası paylaşıldı
+
+- Dosya: `docs/tanitim/process-onizleme.html` (untracked klasör; commit'e girmez).
+- Yayın: https://claude.ai/artifact/QEUGeYAg8RTeUpSnPksvh3 (özel; paylaşım kullanıcının Share menüsünden).
+- İçerik: canlı telefon (5 sekme, gerçek TabIkon SVG'leri), 9 ekran galerisi (5 sekme + hisse/kripto/metal detay + risk anketi; kart sırası koddan), animasyon paneli, palet, APP=WEB tablosu. Rakamlar ÖRNEK.
+- Bulgu: menü kuralı ilk sekmeye "Listeler" der, kodda `(tabs)/_layout.tsx` başlığı **"Evren"**. Karar bekliyor (dosya ACILMAZ kuralı yüzünden dokunulmadı).
+- Animasyon envanteri: yalnız Skeleton nabzı (RN Animated loop). Katlanir animasyonsuz (bilinçli). Sekme geçişi yalnız renk.
