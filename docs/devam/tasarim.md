@@ -63,3 +63,11 @@ Her kalem koda AYRI "evet" ile girer.
 - Seans ufku NYSE ET (4:00 / 9:30 / 16:00 / 20:00); oto-tema 7:00–16:00 ET sabah (soru acik).
 - ACIK: Gundem yorumu, metal cikisi, takvim duzeni (investing.com ornegi bekleniyor).
 - Kod DEGISMEDI. Her kalem koda AYRI "evet" ile girer.
+
+## 2026-12-03 — Takvim taslagi (ucretsiz saglayici, Faz 1)
+- Onizleme guncellendi (ayni artifact). Duzen: tur cipleri Economic·Earnings·Dividends; aralik Dun/Bugun/Yarin/Bu hafta/Gelecek hafta;
+  filtre (eco: onem ★/★★/★★★ · earn/div: Listelerim); gun gruplari + sutun basligi; saat ET.
+- Eco kaynak: FRED/BLS/BEA/Census/DOL/Fed/EIA + ADP/ISM/MBA/NAR/NFIB/UMich manset. Earn: Yahoo tahmin + SEC 8-K gerceklesen. Div: Yahoo + SEC.
+- Beklenti sutunu Faz 1'de "—" (olculmeyen sayi basilmaz). Yildizlar kendi kuralimiz. API (Amer. Petroleum Inst.) ucretli → yok.
+- ACIK: Faz 2 ucretli beklenti saglayicisi (aday FMP, ticari lisans); ISM/UMich manset yeniden dagitim sartlari koddan once kontrol.
+- Kod DEGISMEDI.
