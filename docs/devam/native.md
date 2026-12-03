@@ -51,3 +51,13 @@ Web'e GERI tasinmayan native kalem: risk profili anketi (`anket/AnketEkrani`,
 OLCULMEDI: hicbir ekran CIHAZDA goruldu diye isaretlenemez.
 ACIK KUSUR: depo genelinde `npx eslint .` EXIT 1 — tek kaynak
 `mobile/scripts/ikon-uret.mjs` (11 x `no-undef 'Buffer'`).
+
+## Konsept B kodlamasi (2026-12-04) — 98d4d27, b47dcb2
+Yapildi: gece/sabah paleti + `dawn` (yalniz zaman) · `aile.serif/mono`
+(sistem Georgia/Menlo) · `lib/seans.ts` NYSE ET + 2026-27 tatil ·
+`SeansUfku` ScreenShell'de her ekranda · `lib/dil.ts` (useDil='en') ·
+ScoreGauge -> vade seridi. Faz 1 ucretsiz (Forecast "—").
+Sirada: alt sekme cipleri · Takvim sayfasi · kripto/BIST gizle · ince
+satirlar + basliklı Bugun · EN metinler. Acik kararlar: tasarim.md degil,
+sohbette soruldu (sekme etiketleri/_layout, font paketi, Bugun basligi
+kaynagi, kripto/BIST sil-gizle, tema ET saati, TR secici, 2028 tatil).
