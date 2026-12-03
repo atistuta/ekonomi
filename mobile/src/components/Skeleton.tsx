@@ -142,8 +142,8 @@ export function SkeletonRow({ style }: { style?: StyleProp<ViewStyle> }) {
 
 /**
  * Bir `ScoreGauge`un iskeleti: üstte büyük sayı + bant etiketi, altta
- * 8 px çubuk, en altta künye satırı. Ölçüler ScoreGauge'ın gerçek
- * ölçüleri (`track.height = 8`, `type.numberLarge`) — içerik yerleşince
+ * vade şeridi, en altta künye satırı. Ölçüler ScoreGauge'ın gerçek
+ * ölçüleri (şerit 22 + etiket 12 px, `type.numberLarge`) — içerik yerleşince
  * düzen sıçramasın.
  */
 export function SkeletonScoreCard({ style }: { style?: StyleProp<ViewStyle> }) {
@@ -154,12 +154,15 @@ export function SkeletonScoreCard({ style }: { style?: StyleProp<ViewStyle> }) {
         <Skeleton width={96} height={30} rounded="sm" />
         <Skeleton width={72} height={13} rounded="pill" />
       </View>
-      <Skeleton
-        width="100%"
-        height={8}
-        rounded="pill"
-        style={{ borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border }}
-      />
+      {/* Şerit: 22 px işaret yüksekliği içinde 6 px ölçek + 12 px etiket satırı. */}
+      <View style={{ height: 22 + 12, paddingTop: 8 }}>
+        <Skeleton
+          width="100%"
+          height={6}
+          rounded="pill"
+          style={{ borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border }}
+        />
+      </View>
       <Skeleton width={110} height={10} rounded="pill" />
     </View>
   );
