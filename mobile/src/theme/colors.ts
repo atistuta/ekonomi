@@ -56,6 +56,14 @@ export type ColorTokens = {
   /** Vurgunun zemin tonu (pill arka planı). */
   vurguSoft: string;
 
+  /**
+   * ŞAFAK (Konsept B, 2026-12-03) — amber. YALNIZ ZAMAN için: seans ufku,
+   * saat damgası, "şimdi" noktası. Fiyat/sinyal rengi DEĞİL; yükseliş ya
+   * da uyarı anlamı taşımaz.
+   */
+  dawn: string;
+  dawnSoft: string;
+
   /** Pozitif sinyal — yeşil. */
   positive: string;
   positiveSoft: string;
@@ -83,73 +91,79 @@ export type ColorTokens = {
 
 /** Koyu tema — BİRİNCİL. Ürün bu renklerle tasarlandı. */
 export const darkColors: ColorTokens = {
-  bg: '#0F1522',
-  bgSoft: '#141C2C',
-  bgCard: '#182134',
-  bgElevated: '#1E293E',
-  bgPressed: '#232F47',
+  // Konsept B "gece" (docs/tanitim önizlemesi, 2026-12-03)
+  bg: '#0B0F17',
+  bgSoft: '#0F141E',
+  bgCard: '#121825',
+  bgElevated: '#172033',
+  bgPressed: '#1C2638',
 
-  border: '#26314A',
-  borderStrong: '#364566',
+  border: '#263044',
+  borderStrong: '#3A4660',
 
-  text: '#F3F6FC',
-  textDim: '#8C96AE',
-  textFaint: '#5D6881',
-  textOnAccent: '#0F1522',
+  text: '#E9EEF6',
+  textDim: '#A3ADC0',
+  textFaint: '#6F7A90',
+  textOnAccent: '#0B0F17',
 
-  vurgu: '#4C8DFF',
-  vurguSoft: 'rgba(76, 141, 255, 0.16)',
+  vurgu: '#8EA4FF',
+  vurguSoft: 'rgba(142, 164, 255, 0.16)',
 
-  positive: '#3FBF8F',
-  positiveSoft: 'rgba(63, 191, 143, 0.15)',
-  negative: '#EF7060',
-  negativeSoft: 'rgba(239, 112, 96, 0.15)',
-  neutral: '#8C96AE',
-  neutralSoft: 'rgba(140, 150, 174, 0.14)',
-  info: '#5B93D6',
-  infoSoft: 'rgba(91, 147, 214, 0.14)',
+  dawn: '#F0B24A',
+  dawnSoft: 'rgba(240, 178, 74, 0.16)',
 
-  skeleton: '#1C2639',
-  skeletonHighlight: '#25334C',
+  positive: '#45C493',
+  positiveSoft: 'rgba(69, 196, 147, 0.15)',
+  negative: '#F07A68',
+  negativeSoft: 'rgba(240, 122, 104, 0.15)',
+  neutral: '#A3ADC0',
+  neutralSoft: 'rgba(163, 173, 192, 0.14)',
+  info: '#8EA4FF',
+  infoSoft: 'rgba(142, 164, 255, 0.14)',
 
-  sector: ['#D4A24E', '#5B93D6', '#3FBF8F', '#B98BD9', '#E09A5F', '#6FA8B5'],
+  skeleton: '#172033',
+  skeletonHighlight: '#212C42',
+
+  sector: ['#F0B24A', '#8EA4FF', '#45C493', '#B98BD9', '#E09A5F', '#6FA8B5'],
 };
 
 /**
- * Açık tema — İSKELET. Yol haritası koyuyu birincil sayıyor; buradaki
- * amaç "açık tema mümkün kalsın" (FAZ 3) sözünü YAPISAL tutmak: aynı
- * anahtar kümesi dolu olduğu için hiçbir komponent açık temada patlamaz.
- * Kontrast cilası FAZ 3'ün işi — şimdilik ölçülmedi, iddia edilmiyor.
+ * Açık tema — Konsept B "sabah". Değerler önizlemeden birebir; kontrast
+ * oranları henüz cihazda ÖLÇÜLMEDİ.
  */
 export const lightColors: ColorTokens = {
-  bg: '#F6F8FC',
-  bgSoft: '#EDF1F8',
-  bgCard: '#FFFFFF',
-  bgElevated: '#F3F6FB',
-  bgPressed: '#E6EBF4',
+  // Konsept B "sabah" (docs/tanitim önizlemesi, 2026-12-03)
+  bg: '#E8EBEF',
+  bgSoft: '#EEF1F4',
+  bgCard: '#F4F6F8',
+  bgElevated: '#FFFFFF',
+  bgPressed: '#DDE2E9',
 
-  border: '#DCE3EF',
-  borderStrong: '#B9C4D8',
+  border: '#C9CFD8',
+  borderStrong: '#A9B1BE',
 
-  text: '#111A2B',
-  textDim: '#54607A',
-  textFaint: '#7C879E',
+  text: '#10151F',
+  textDim: '#4F596B',
+  textFaint: '#7A8496',
   textOnAccent: '#FFFFFF',
 
-  vurgu: '#1D4ED8',
-  vurguSoft: 'rgba(29, 78, 216, 0.12)',
+  vurgu: '#2346D6',
+  vurguSoft: 'rgba(35, 70, 214, 0.12)',
 
-  positive: '#0D7F5C',
-  positiveSoft: 'rgba(13, 127, 92, 0.12)',
-  negative: '#C2402C',
-  negativeSoft: 'rgba(194, 64, 44, 0.12)',
-  neutral: '#54607A',
-  neutralSoft: 'rgba(84, 96, 122, 0.12)',
-  info: '#2F6CB0',
-  infoSoft: 'rgba(47, 108, 176, 0.12)',
+  dawn: '#B9740F',
+  dawnSoft: 'rgba(185, 116, 15, 0.12)',
 
-  skeleton: '#E4EAF3',
-  skeletonHighlight: '#F1F5FB',
+  positive: '#0E7F55',
+  positiveSoft: 'rgba(14, 127, 85, 0.12)',
+  negative: '#B83A2A',
+  negativeSoft: 'rgba(184, 58, 42, 0.12)',
+  neutral: '#4F596B',
+  neutralSoft: 'rgba(79, 89, 107, 0.12)',
+  info: '#2346D6',
+  infoSoft: 'rgba(35, 70, 214, 0.12)',
 
-  sector: ['#9C6F1E', '#2F6CB0', '#0D7F5C', '#7B4FA8', '#A65A1E', '#3E7A86'],
+  skeleton: '#DDE2E9',
+  skeletonHighlight: '#EEF1F4',
+
+  sector: ['#9C6F1E', '#2346D6', '#0E7F55', '#7B4FA8', '#A65A1E', '#3E7A86'],
 };

@@ -29,7 +29,8 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Disclaimer } from './Disclaimer';
-import { gutter, maxContentWidth, space, type, useTheme } from '@/theme';
+import { SeansUfku } from './SeansUfku';
+import { aile, gutter, maxContentWidth, space, type, useTheme, weight } from '@/theme';
 
 export type ScreenShellProps = {
   /** Ekran başlığı — sekme adıyla aynı olmalı (web menüsüyle hizalı). */
@@ -60,6 +61,8 @@ export function ScreenShell({
     // gerekiyor; `flex` verilmezse liste 0 yükseklikte kalır ve ekran
     // boş görünür (ÖLÇÜLDÜ: web lab'da boş sayfa).
     <View style={[styles.icerik, !scroll && styles.icerikEsnek]}>
+      {/* Konsept B: her ekranın tepesinde NYSE seans ufku (ET). */}
+      <SeansUfku />
       <Text style={[styles.baslik, { color: colors.text }]}>{title}</Text>
       {subtitle ? (
         <Text style={[styles.altBaslik, { color: colors.textDim }]}>{subtitle}</Text>
@@ -93,7 +96,13 @@ const styles = StyleSheet.create({
   kok: { flex: 1 },
   // Geniş ekranda (web lab / tablet) satırlar okunmaz uzunluğa çıkmasın.
   icerik: { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center' },
-  baslik: { ...type.display },
+  // Konsept B: başlık serif, normal ağırlık (önizleme `.ttl`).
+  baslik: {
+    ...type.display,
+    fontFamily: aile.serif,
+    fontWeight: weight.regular,
+    letterSpacing: -0.3,
+  },
   altBaslik: { ...type.small, marginTop: space.xs },
   gorevler: { marginTop: space.lg, gap: space.md },
   icerikEsnek: { flex: 1 },

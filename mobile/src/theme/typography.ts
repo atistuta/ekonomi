@@ -25,7 +25,19 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import type { TextStyle } from 'react-native';
+import { Platform, type TextStyle } from 'react-native';
+
+/**
+ * YAZI AİLELERİ (Konsept B, 2026-12-03). Önizleme Newsreader / IBM Plex
+ * kullanıyor; onları paketlemek bir build + ~0,5 MB ister (karar listesi).
+ * O gelene kadar SİSTEMDE ZATEN OLAN eşdeğerler: iOS'ta Georgia (serif
+ * başlık) ve Menlo (eş aralıklı saat/sembol), Android'de `serif` /
+ * `monospace`. Yeni bağımlılık yok, FOUT yok.
+ */
+export const aile = {
+  serif: Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' }),
+  mono: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'ui-monospace, Menlo, monospace' }),
+} as const;
 
 /** İki ağırlık — başka ağırlık kullanılmaz. */
 export const weight = {

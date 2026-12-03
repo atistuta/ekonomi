@@ -79,3 +79,5 @@ export { ROW_HEIGHT, TickerRow, type TickerRowProps } from './TickerRow';
 // FAZ 3: motorun DORT vade penceresi (gunici/kisa/orta/uzun) native'de
 // 'orta'ya sabitlenmisti; secim artik kullanicida.
 export { VadeSecici, type VadeSeciciProps } from './VadeSecici';
+// Konsept B: NYSE seans ufku (ET) — ScreenShell her ekranda çizer.
+export { SeansUfku, useSeans } from './SeansUfku';

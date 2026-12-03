@@ -30,13 +30,13 @@ import {
   radius,
   space,
 } from './layout';
-import { numeric, textRole, type, weight } from './typography';
+import { aile, numeric, textRole, type, weight } from './typography';
 
 export type { ColorTokens } from './colors';
 export type { Signal, Tone } from './signal';
 export { signalOf, toneColors } from './signal';
 export { elevation, gutter, hitSlopMin, maxContentWidth, olcumDegerSutunu, radius, space };
-export { numeric, textRole, type, weight };
+export { aile, numeric, textRole, type, weight };
 export { darkColors, lightColors };
 
 export type ThemeName = 'dark' | 'light';
