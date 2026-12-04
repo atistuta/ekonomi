@@ -31,7 +31,7 @@ export function SubBar<K extends string>({ subs, sub, etiket, onSub }: SubBarPro
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      style={[styles.kok, { borderBottomColor: colors.border }]}
+      style={styles.kok}
       contentContainerStyle={styles.icerik}
       accessibilityRole="tablist">
       {subs.map((k) => {
@@ -43,13 +43,13 @@ export function SubBar<K extends string>({ subs, sub, etiket, onSub }: SubBarPro
             accessibilityRole="tab"
             accessibilityState={{ selected: secili }}
             hitSlop={6}
-            style={[
-              styles.hap,
-              secili
-                ? { backgroundColor: colors.text, borderColor: colors.text }
-                : { borderColor: colors.border },
-            ]}>
-            <Text style={[styles.yazi, { color: secili ? colors.bg : colors.textDim }]}>
+            style={[styles.hap, { backgroundColor: secili ? colors.text : colors.bgElevated }]}>
+            <Text
+              style={[
+                styles.yazi,
+                secili && styles.yaziSecili,
+                { color: secili ? colors.bg : colors.textDim },
+              ]}>
               {etiket(k)}
             </Text>
           </Pressable>
@@ -59,9 +59,18 @@ export function SubBar<K extends string>({ subs, sub, etiket, onSub }: SubBarPro
   );
 }
 
+// APPLE TURU: çerçevesiz dolgulu kapsüller (iOS Fotoğraflar / App Store
+// filtre çipleri); ayırıcı çizgi yok — hiyerarşi zemin tonuyla kurulur.
 const styles = StyleSheet.create({
-  kok: { flexGrow: 0, flexShrink: 0, borderBottomWidth: 1 },
-  icerik: { gap: 6, paddingTop: 6, paddingBottom: 8, paddingHorizontal: gutter },
-  hap: { paddingVertical: 5, paddingHorizontal: 11, borderRadius: radius.pill, borderWidth: 1 },
-  yazi: { fontSize: 12, lineHeight: 16 },
+  kok: { flexGrow: 0, flexShrink: 0 },
+  icerik: { gap: 8, paddingTop: 4, paddingBottom: 10, paddingHorizontal: gutter },
+  hap: {
+    minHeight: 32,
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    borderRadius: radius.pill,
+    borderCurve: 'continuous',
+  },
+  yazi: { fontSize: 14, lineHeight: 18, letterSpacing: -0.15 },
+  yaziSecili: { fontWeight: '700' },
 });

@@ -8,12 +8,16 @@
 //  NEDEN GÖLGE DEĞİL KENAR ÖNCE: koyu mürekkep zeminde gölge görünmez;
 //  ayrımı kenar çizgisi yapıyor, gölge yalnız derinlik katıyor
 //  (bkz. theme/layout.ts `elevation`).
+//
+//  APPLE TURU (2026-12-04): iOS "inset grouped" bölüm — başlık kartın
+//  DIŞINDA (13pt büyük harf, soluk), gövde yuvarlak (12, sürekli eğri)
+//  kart zemininde. İç içe Card ikinci bir kutu çizmez (bağlam bekçisi).
 // =====================================================================
 
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { aile, space, type, useTheme } from '@/theme';
+import { gutter, radius, space, type, useTheme } from '@/theme';
 
 export type CardProps = {
   /** Blok başlığı. Yoksa başlık satırı hiç çizilmez. */
@@ -23,27 +27,33 @@ export type CardProps = {
   /** Başlık satırının sağ ucu (Pill, sayı, buton). */
   right?: ReactNode;
   children?: ReactNode;
-  /** Geriye uyum: blokta zaten iç boşluk yok. */
+  /** Zemin/köşe çizmeden düz blok (iç içe kullanım, tam genişlik grafik). */
   flush?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-/**
- * Konsept B blok (önizleme `.blk`): zemin, çerçeve ve köşe YOK. Başlık
- * mono 10 büyük harf, soluk; içerik ekranın kendi hizasında akar.
- * Satır ayrımı içerikteki ince çizgilerle yapılır, kutu ile değil.
- */
-export function Card({ title, subtitle, right, children, style }: CardProps) {
+/** İç içe kartta ikinci yüzey çizilmesin diye. */
+const KartIcinde = createContext(false);
+
+export function Card({ title, subtitle, right, children, flush, style }: CardProps) {
   const { colors } = useTheme();
+  const icte = useContext(KartIcinde);
+  const duz = flush || icte;
   const hasHeader = Boolean(title || subtitle || right);
 
   return (
-    <View style={[styles.blk, style]}>
+    <View style={style}>
       {hasHeader ? (
-        <View style={styles.header}>
+        <View style={[styles.header, !duz && styles.headerInset]}>
           <View style={styles.headerRow}>
             {title ? (
-              <Text style={[styles.h4, { color: colors.textDim }]} numberOfLines={2}>
+              <Text
+                style={[
+                  icte ? styles.h4Ic : type.sectionHeader,
+                  styles.flex,
+                  { color: colors.textDim },
+                ]}
+                numberOfLines={2}>
                 {title}
               </Text>
             ) : (
@@ -56,24 +66,30 @@ export function Card({ title, subtitle, right, children, style }: CardProps) {
           ) : null}
         </View>
       ) : null}
-      {children ? <View style={styles.body}>{children}</View> : null}
+      {children ? (
+        <KartIcinde.Provider value={true}>
+          <View style={[styles.body, !duz && [styles.yuzey, { backgroundColor: colors.bgCard }]]}>
+            {children}
+          </View>
+        </KartIcinde.Provider>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  blk: {},
-  header: { gap: space.xxs, marginBottom: 6 },
+  header: { gap: space.xxs, marginBottom: 7 },
+  headerInset: { paddingHorizontal: gutter },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  h4: {
-    flex: 1,
-    fontFamily: aile.mono,
-    fontSize: 10,
-    lineHeight: 14,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-  },
+  h4Ic: { fontSize: 13, lineHeight: 18, fontWeight: '700', letterSpacing: -0.08 },
   flex: { flex: 1 },
   right: { flexShrink: 0 },
   body: { gap: space.md },
+  yuzey: {
+    borderRadius: radius.md,
+    borderCurve: 'continuous',
+    paddingHorizontal: gutter,
+    paddingVertical: space.md,
+    overflow: 'hidden',
+  },
 });

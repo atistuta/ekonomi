@@ -40,8 +40,9 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
+import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { Tabs } from 'expo-router/js-tabs';
-import { StyleSheet, View, type ColorValue } from 'react-native';
+import { Platform, StyleSheet, View, type ColorValue } from 'react-native';
 
 import { TabIkon, type TabIkonAd } from '@/components';
 import { metin, useDil } from '@/lib/dil';
@@ -57,18 +58,35 @@ import { useTheme, weight } from '@/theme';
  * SVG `stroke` string istedigi icin burada tek yerde metne cevriliyor;
  * nesne gelirse tema altinina dusuyoruz (ikon KAYBOLMUYOR).
  */
-function ikonCiz(
-  ad: TabIkonAd,
-  color: ColorValue,
-  yedek: string,
-  secili: boolean,
-  dawn: string,
-) {
+/**
+ * APPLE TURU: iOS'ta SF Symbols (sistem ikon dili; seçili sekmede dolu
+ * varyant — Apple'ın kendi sekme çubuğu davranışı). Web/Android'de
+ * aynı çizimin SVG karşılığı (`TabIkon`) yedek olarak kalır.
+ */
+const SF: Record<TabIkonAd, [SFSymbol, SFSymbol]> = {
+  listeler: ['list.bullet.rectangle', 'list.bullet.rectangle.fill'],
+  bugun: ['sun.horizon', 'sun.horizon.fill'],
+  kesfet: ['safari', 'safari.fill'],
+  analiz: ['chart.xyaxis.line', 'chart.xyaxis.line'],
+  arama: ['magnifyingglass', 'magnifyingglass'],
+};
+
+function ikonCiz(ad: TabIkonAd, color: ColorValue, yedek: string, secili: boolean, dawn: string) {
   // Önizleme `.tb .on::before`: seçili sekmenin üstünde 2px ŞAFAK çizgisi.
   return (
     <View style={styles.ikonKap}>
       {secili ? <View style={[styles.gosterge, { backgroundColor: dawn }]} /> : null}
-      <TabIkon ad={ad} color={typeof color === 'string' ? color : yedek} />
+      {Platform.OS === 'ios' ? (
+        <SymbolView
+          name={SF[ad][secili ? 1 : 0]}
+          tintColor={color}
+          size={25}
+          weight={secili ? 'semibold' : 'regular'}
+          fallback={<TabIkon ad={ad} color={typeof color === 'string' ? color : yedek} />}
+        />
+      ) : (
+        <TabIkon ad={ad} color={typeof color === 'string' ? color : yedek} />
+      )}
     </View>
   );
 }
@@ -87,7 +105,8 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.bg,
           borderTopColor: colors.border,
-          paddingTop: 8,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          paddingTop: 6,
         },
         // Önizleme `.tb`: 10px etiket, normal ağırlık.
         tabBarLabelStyle: {

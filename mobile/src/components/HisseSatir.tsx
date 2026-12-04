@@ -18,7 +18,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { aile, numeric, useTheme } from '@/theme';
+import { hitSlopMin, numeric, useTheme } from '@/theme';
 
 export type HisseSatirProps = {
   sym: string;
@@ -98,25 +98,27 @@ export function HisseSatir({
       style={({ pressed }) => [
         styles.r,
         { borderTopColor: colors.border },
-        pressed && { backgroundColor: colors.bgPressed },
+        pressed && { opacity: 0.55 },
       ]}>
       {icerik}
     </Pressable>
   );
 }
 
+// APPLE TURU: SF Pro + tabular rakam (Borsa uygulaması gibi), saç teli
+// ayırıcı, en az 44pt dokunma yüksekliği, basınca hafif soluklaşma.
 const styles = StyleSheet.create({
-  r: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9, borderTopWidth: 1 },
-  s: { minWidth: 48, fontFamily: aile.mono, fontSize: 13, fontWeight: '600' },
-  nm: { flex: 1, minWidth: 0, fontSize: 12 },
-  p: { fontFamily: aile.mono, fontSize: 12, textAlign: 'right', ...numeric },
-  c: { width: 58, fontFamily: aile.mono, fontSize: 11, textAlign: 'right', ...numeric },
-  sc: {
-    width: 28,
-    fontFamily: aile.mono,
-    fontSize: 12,
-    fontWeight: '600',
-    textAlign: 'right',
-    ...numeric,
+  r: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    minHeight: hitSlopMin,
+    paddingVertical: 8,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
+  s: { minWidth: 52, fontSize: 15, fontWeight: '700', letterSpacing: -0.2 },
+  nm: { flex: 1, minWidth: 0, fontSize: 13 },
+  p: { fontSize: 14, textAlign: 'right', ...numeric },
+  c: { width: 62, fontSize: 13, textAlign: 'right', ...numeric },
+  sc: { width: 30, fontSize: 14, fontWeight: '700', textAlign: 'right', ...numeric },
 });

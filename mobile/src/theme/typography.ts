@@ -36,7 +36,11 @@ import { Platform, type TextStyle } from 'react-native';
  */
 export const aile = {
   serif: Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' }),
-  mono: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'ui-monospace, Menlo, monospace' }),
+  mono: Platform.select({
+    ios: 'Menlo',
+    android: 'monospace',
+    default: 'ui-monospace, Menlo, monospace',
+  }),
 } as const;
 
 /** İki ağırlık — başka ağırlık kullanılmaz. */
@@ -59,6 +63,24 @@ export const numeric: TextStyle = { fontVariant: ['tabular-nums'] };
  * web'deki `-0.01em` 15px gövdede ≈ -0.15px'e denk geliyor.
  */
 export const type = {
+  /**
+   * iOS "Large Title" (HIG): SF Pro 34/41, kalın, +0.37 izleme. Ekran
+   * başlığı — Apple uygulamalarının (Ayarlar, Borsa, Sağlık) imzası.
+   */
+  largeTitle: {
+    fontSize: 34,
+    lineHeight: 41,
+    fontWeight: weight.bold,
+    letterSpacing: 0.37,
+  },
+  /** iOS bölüm başlığı (footnote, büyük harf) — gruplu liste üstü. */
+  sectionHeader: {
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: weight.regular,
+    letterSpacing: -0.08,
+    textTransform: 'uppercase',
+  },
   /** Ekran üstü büyük başlık. */
   display: {
     fontSize: 28,

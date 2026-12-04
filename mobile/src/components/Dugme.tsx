@@ -54,12 +54,15 @@ export function Dugme({
         variant === 'solid'
           ? { backgroundColor: bg, borderColor: fg }
           : { backgroundColor: 'transparent', borderColor: colors.border },
-        pressed && !disabled ? { backgroundColor: colors.bgPressed } : null,
+        pressed && !disabled ? styles.basili : null,
         disabled ? styles.kapali : null,
         style,
       ]}>
       <Text
-        style={[size === 'sm' ? type.microBold : type.smallBold, { color: disabled ? colors.textFaint : fg }]}
+        style={[
+          size === 'sm' ? type.microBold : type.smallBold,
+          { color: disabled ? colors.textFaint : fg },
+        ]}
         numberOfLines={1}>
         {label}
       </Text>
@@ -72,9 +75,12 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
+    // APPLE TURU: kapsül + sürekli eğri; basınca hafif küçülüp soluklaşır.
+    borderRadius: radius.pill,
+    borderCurve: 'continuous',
     borderWidth: StyleSheet.hairlineWidth,
   },
+  basili: { opacity: 0.7, transform: [{ scale: 0.97 }] },
   md: {
     minHeight: hitSlopMin,
     paddingHorizontal: space.lg,

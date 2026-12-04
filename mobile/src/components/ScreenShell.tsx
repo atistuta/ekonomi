@@ -31,7 +31,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Disclaimer } from './Disclaimer';
 import { SeansUfku } from './SeansUfku';
 import { SubBar } from './SubBar';
-import { aile, gutter, maxContentWidth, space, useTheme, weight } from '@/theme';
+import { gutter, maxContentWidth, space, type, useTheme } from '@/theme';
 
 export type ScreenShellProps<K extends string = string> = {
   /** Ekran başlığı — önizlemede alt sayfanın adı (`.ttl`). */
@@ -95,7 +95,7 @@ export function ScreenShell<K extends string = string>({
     </View>
   );
 
-  const dolgu = { paddingTop: 14, paddingBottom: space.xl, paddingHorizontal: gutter };
+  const dolgu = { paddingTop: 6, paddingBottom: space.xl, paddingHorizontal: gutter };
 
   return (
     <View style={[styles.kok, { backgroundColor: colors.bg }]}>
@@ -119,18 +119,13 @@ const styles = StyleSheet.create({
   kok: { flex: 1 },
   // Geniş ekranda (web lab / tablet) satırlar okunmaz uzunluğa çıkmasın.
   icerik: { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center' },
-  // Önizleme `.ttl`: serif 28, satır 1.05, normal ağırlık.
-  baslik: {
-    fontSize: 28,
-    lineHeight: 30,
-    fontFamily: aile.serif,
-    fontWeight: weight.regular,
-    letterSpacing: -0.3,
-  },
-  // Önizleme `.sub`: 12px, üst 6 alt 12.
-  altBaslik: { fontSize: 12, lineHeight: 17, marginTop: 6, marginBottom: 12 },
-  altBosluk: { height: 12 },
-  gorevler: { gap: space.lg },
+  // APPLE TURU: iOS Large Title (SF Pro 34 kalın) — önizlemenin serif
+  // başlığı yerine Apple uygulamalarının imza başlığı.
+  baslik: type.largeTitle,
+  altBaslik: { fontSize: 15, lineHeight: 20, letterSpacing: -0.24, marginTop: 2, marginBottom: 18 },
+  altBosluk: { height: 14 },
+  // Gruplu bölümler arası iOS ritmi (~28pt).
+  gorevler: { gap: 28 },
   icerikEsnek: { flex: 1 },
   // `minHeight: 0`: iç liste dış kabı taşırmasın (web/flexbox davranışı).
   gorevlerEsnek: { flex: 1, minHeight: 0 },
