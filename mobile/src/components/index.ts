@@ -63,6 +63,7 @@ export { BolumBasligi, type BolumBasligiProps } from './BolumBasligi';
 export { Badge, Pill, type PillProps } from './Pill';
 export { ScoreGauge, type ScoreGaugeProps } from './ScoreGauge';
 export { ScreenShell, type ScreenShellProps } from './ScreenShell';
+export { HisseSatir, type HisseSatirProps } from './HisseSatir';
 export { SubBar, type SubBarProps } from './SubBar';
 export { SectorChip, type SectorChipProps } from './SectorChip';
 export {

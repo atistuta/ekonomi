@@ -58,37 +58,24 @@
 //
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
+//
+//  ── KONSEPT B (2026-12-04) ─────────────────────────────────────────
+//  Önizleme: başlık "N stocks", satırlar `.r` (HisseSatir). Yalnız ABD
+//  adayları çiziliyor; diğer pazarlardan gelenlerin SAYISI (uçtan gelen
+//  listeden sayılarak, uydurmadan) tek satırda yazılıyor — gizlenen şey
+//  saklanmıyor, yalnız satır olarak basılmıyor.
+// =====================================================================
 
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text } from 'react-native';
 
-import { fetchArama, useIstek, type AramaAday, type AramaPazar } from '@/api';
-import { Card, Durum, OlcemedimKutu, Pill, VeriYok } from '@/components';
+import { fetchArama, useIstek, type AramaAday } from '@/api';
+import { Card, Durum, HisseSatir, OlcemedimKutu, VeriYok } from '@/components';
 import { hisseAc } from '@/lib/gezinme';
-import { hitSlopMin, numeric, radius, space, type, useTheme } from '@/theme';
+import { type, useTheme } from '@/theme';
 
 /** Yazma durduktan sonra isteğin atılması için beklenen süre. */
 const GECIKME_MS = 400;
-
-/**
- * Pazar makine kodu → Türkçe cümle. KAPALI EŞLEME: kodlar ucun
- * döndürdüğü kümeden (api/_kesif.js `aramaPazar`), çeviri istemcide.
- */
-const PAZAR_ETIKET: Record<AramaPazar, string> = {
-  BIST: 'Borsa İstanbul',
-  US: 'ABD borsası',
-  KRIPTO: 'Kripto',
-};
-
-/**
- * Pazar işareti — renk TEK TAŞIYICI OLAMAZ, ayrım bir KARAKTERLE de
- * veriliyor (renk körü kullanıcı pazarı yine okuyabilsin).
- */
-const PAZAR_ISARET: Record<AramaPazar, string> = {
-  BIST: '₺',
-  US: '$',
-  KRIPTO: '◇',
-};
 
 export type AdayKartiProps = {
   /** Kullanıcının YAZDIĞI ham metin. Gecikme bu kartın içinde. */
@@ -98,7 +85,6 @@ export type AdayKartiProps = {
 export function AdayKarti({ terim }: AdayKartiProps) {
   const { colors } = useTheme();
 
-  // Gecikmeli terim: istek bununla atılıyor, yazılan metinle değil.
   const ham = terim.trim();
   const [gecikmeli, setGecikmeli] = useState(ham);
   useEffect(() => {
@@ -115,14 +101,12 @@ export function AdayKarti({ terim }: AdayKartiProps) {
     etkin: gecikmeli.length > 0,
   });
 
-  const adaylar: AramaAday[] = veri?.adaylar ?? [];
+  const tumu: AramaAday[] = veri?.adaylar ?? [];
+  const abd = tumu.filter((a) => a.pazar === 'US');
+  const gizli = tumu.length - abd.length;
 
   return (
-    <Card
-      title="🔎 Adaylar"
-      subtitle={
-        gecikmeli ? gecikmeli + ' · /api/arama' : 'Yazmaya başla — pazar TAHMİN EDİLMEZ, seçersin'
-      }>
+    <Card title={durum === 'veri' && veri ? abd.length + ' stocks' : 'Stocks'}>
       <Durum
         durum={durum}
         hata={hata}
@@ -130,48 +114,29 @@ export function AdayKarti({ terim }: AdayKartiProps) {
         kartsiz
         iskelet={3}
         sekil="satir"
-        bosMetin="Bir sembol ya da şirket adı yaz — kripto, ABD ve BIST birlikte aranır."
+        bosMetin="Type a ticker or company name."
       />
 
       {durum === 'veri' && veri ? (
         <>
-          {/* ÖLÇÜM TAMAMLANMADI: 200 geldi ama tarama bitmedi. Boş
-              listeyle AYNI DAL DEĞİL. */}
           {!veri.tam ? (
             <OlcemedimKutu
-              metin={
-                'Aday taraması TAMAMLANMADI — aşağıdaki liste gelenlerin tamamı olmayabilir. ' +
-                'Eksik aday sayısı ölçülmedi.'
-              }
+              metin="The search did not finish — this list may be incomplete."
               yenile={yenile}
             />
           ) : null}
 
-          {veri.tam && !adaylar.length ? (
-            <VeriYok
-              kartsiz
-              metin={'“' + veri.q + '” için eşleşme yok — aradım, bulunamadı (ölçülmüş cevap).'}
-            />
+          {veri.tam && !abd.length ? (
+            <VeriYok kartsiz metin={'No US stocks match “' + veri.q + '”.'} />
           ) : null}
 
-          {adaylar.map((a, i) => (
+          {abd.map((a, i) => (
             <AdaySatiri key={a.sembol + '#' + i} aday={a} />
           ))}
 
-          {adaylar.length ? (
-            <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
-              {'Uç ' + veri.adet + ' aday döndü · istenen en çok ' + veri.limit + ' · ' +
-                veri.ms + ' ms'}
-            </Text>
-          ) : null}
-
-          {adaylar.length ? (
-            // SESSİZ KIRPMA YOK: dışarıda kalan sayı uçta YOK (başlık
-            // notu). 0 yazmak ölçülmemiş bir sayı basmak olurdu.
-            <Text style={[type.micro, { color: colors.textDim }]}>
-              {'Liste en çok ' + veri.limit +
-                ' adayla sınırlı. Sınır yüzünden dışarıda kalan aday sayısı UÇTAN GELMİYOR — ' +
-                'ÖLÇÜLMEDİ.'}
+          {gizli > 0 ? (
+            <Text style={[type.micro, { color: colors.textFaint }]}>
+              {gizli + ' non-US ' + (gizli === 1 ? 'match' : 'matches') + ' hidden (US only).'}
             </Text>
           ) : null}
         </>
@@ -180,110 +145,15 @@ export function AdayKarti({ terim }: AdayKartiProps) {
   );
 }
 
-/**
- * Tek aday. Yedi alan da UÇTAN: sembol, ad, borsa kodu, tür, sektör,
- * pazar ve motor alanları. Burada türetme, tahmin, endeks üyeliği YOK.
- */
+/** Tek aday — sembol ve ad uçtan; motora gidebiliyorsa dokunulur. */
 function AdaySatiri({ aday }: { aday: AramaAday }) {
-  const { colors } = useTheme();
-
-  const pazar = aday.pazar;
   const motora = aday.motorUc === 'analyze' && aday.motorSembol !== null;
-
-  const govde = (
-    <View style={styles.satir}>
-      <View style={styles.ust}>
-        <Text style={[type.smallBold, { color: colors.text }]} numberOfLines={1}>
-          {aday.sembol}
-        </Text>
-        <View style={styles.bosluk} />
-        {/* NE OLDUĞU: pazar etiketi. `null` GİZLENMİYOR. */}
-        <Pill
-          label={pazar ? PAZAR_ETIKET[pazar] : 'pazarı ölçemedim'}
-          tone={pazar ? 'info' : 'neutral'}
-          glyph={pazar ? PAZAR_ISARET[pazar] : '⚠'}
-          size="sm"
-        />
-      </View>
-
-      <Text style={[type.micro, { color: colors.textDim }]} numberOfLines={2}>
-        {aday.ad ?? 'Ad uçtan gelmedi.'}
-      </Text>
-
-      {/* HAM MAKİNE KODLARI, olduğu gibi. "S&P 500 üyesi" gibi bir
-          çıkarım YAPILMIYOR: ucun kaydında öyle bir alan yok. */}
-      <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
-        {'borsa kodu: ' + (aday.borsa ?? 'uç bildirmedi') +
-          ' · tür: ' + (aday.tur ?? 'uç bildirmedi') +
-          ' · sektör: ' + (aday.sektor ?? 'uç bildirmedi')}
-      </Text>
-
-      {pazar === null ? (
-        <Text style={[type.micro, { color: colors.textDim }]}>
-          {'Bu borsa kodunu tanımadım, hangi pazar olduğunu ÖLÇEMEDİM — tahmin etmiyorum.'}
-        </Text>
-      ) : null}
-
-      {motora ? (
-        <Text style={[type.micro, { color: colors.textDim }]}>
-          {'Dokun → motor bu sembolle ölçer: ' + aday.motorSembol}
-        </Text>
-      ) : aday.motorUc === 'chart' ? (
-        <Text style={[type.micro, { color: colors.textDim }]}>
-          {'Bu kalem motorun GRAFİK sözlüğünde (endeks/emtia): analiz motoru bunun için skor ' +
-            'üretmiyor, o yüzden buradan motora yol açılmıyor.'}
-        </Text>
-      ) : (
-        <Text style={[type.micro, { color: colors.textDim }]}>
-          {pazar === 'KRIPTO'
-            ? 'Bu varlık için analiz motoru YOK: motorun pazar kümesi ABD ve BIST. Aday ' +
-              'listelenir, ölçülemez.'
-            : 'Bu aday için analiz motoru YOK — uç motor sembolü döndürmedi. Aday listelenir, ' +
-              'ölçülemez.'}
-        </Text>
-      )}
-    </View>
-  );
-
-  if (!motora) return govde;
-
   return (
-    <Pressable
-      // `motorSembol` DOĞRUDAN motorun beklediği yazım: BIST'te
-      // 'ASELS.IS', ABD'de 'AAPL'. `/hisse/[sembol]` ekranı `pazar` ile
-      // soneki zaten doğru kuruyor (ÖLÇÜLDÜ: o ekran `.IS`i koruyor).
-      // TASARIM TURU 2: tek gezinme kalibi (`lib/gezinme.ts`). Eski cagri
-      // pazar bilinmiyorken BOS DIZGE gonderiyordu; kalip bos degeri hic
-      // gondermiyor — "olculmemis" alan uydurulmus '' ile dolmaz.
-      onPress={() => hisseAc(aday.motorSembol as string, aday.motorPazar)}
-      accessibilityRole="button"
-      accessibilityLabel={
-        aday.sembol +
-        ' — ' +
-        (pazar ? PAZAR_ETIKET[pazar] : 'pazarı ölçülemedi') +
-        ' — hisse sayfasına git'
-      }
-      hitSlop={space.sm}
-      style={({ pressed }) => [
-        styles.basilabilir,
-        pressed ? { backgroundColor: colors.bgPressed } : null,
-      ]}>
-      {govde}
-    </Pressable>
+    <HisseSatir
+      sym={aday.sembol}
+      nm={aday.ad ?? null}
+      onPress={motora ? () => hisseAc(aday.motorSembol as string, aday.motorPazar) : undefined}
+      accessibilityLabel={aday.sembol + (motora ? ' — open stock page' : ' — no score available')}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  satir: { gap: space.xxs, paddingVertical: space.sm },
-  ust: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  bosluk: { flex: 1 },
-  basilabilir: {
-    minHeight: hitSlopMin,
-    borderRadius: radius.md,
-    justifyContent: 'center',
-  },
-  num: {
-    // Tanım TEK YERDE: theme/typography.ts → `numeric`.
-    ...numeric,
-  },
-});

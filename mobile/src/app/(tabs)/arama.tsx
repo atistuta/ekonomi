@@ -64,15 +64,21 @@
 //  4) Tematik keşif ve tema haberleri (girdi bekleyen yüzeyler) en sonda
 //  ÖLÇÜLDÜ 2026-10-31: bu sekme kurala ZATEN UYUYOR; kart taşınmadı.
 //
+//  ── KONSEPT B (2026-12-04) ─────────────────────────────────────────
+//  Önizleme (docs/tanitim/process-us.html) `search` ekranı: alt çizgili
+//  `.srch` girişi; sorgu boşken "Recent", doluyken "N stocks" `.r`
+//  satırları. "Popular in the US" önizlemede ÖRNEK veri — ölçülmüş
+//  karşılığı yok, o yüzden BASILMIYOR. Yalnız ABD: BIST kayıtları
+//  gizleniyor (silinmiyor).
+//
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import {
-  AZAMI_ARAMA,
   AZAMI_HABER_SORGU,
   AZAMI_SEMBOL,
   aramaHatirla,
@@ -95,36 +101,26 @@ import {
   Dugme,
   Durum,
   HaberOlcumEksikRozet,
-  Katlanir,
+  HisseSatir,
   OlcemedimKutu,
   OlcumEksikRozet,
-  Pill,
   ScreenShell,
-  TickerRow,
+  TabIkon,
   VeriYok,
 } from '@/components';
 import { AdayKarti } from '@/components/arama';
 import { DuyarlilikOzeti, HaberSatiri } from '@/components/kesfet';
 import { formatPrice, formatScore } from '@/lib/format';
 import { hisseAc } from '@/lib/gezinme';
-import { hitSlopMin, radius, space, type, useTheme } from '@/theme';
+import { metin as soz, useDil } from '@/lib/dil';
+import { space, type, useTheme } from '@/theme';
 
 export default function AramaScreen() {
   const { colors } = useTheme();
+  const dil = useDil();
   const liste = useListe();
-  // 📡 Bugün ekranından gelen tema: alan ONUNLA doluyor ve 🔭 keşif
-  // kendi kendine koşuyor — kullanıcı aynı temayı iki kez yazmasın.
-  // `useEffect` yerine "son görülen parametre" deseni: efektle yazmak
-  // bir kare eski metni gösterirdi.
-  //
-  // ── TAZE MOUNT TUZAĞI (ÖLÇÜLDÜ 2026-10-25, 127.0.0.1:8081) ──
-  // Önceki hâlde `sonGelen` başlangıç değeri `gelenTema` idi. Bugün'den
-  // gelindiğinde bu ekran İLK KEZ parametre ZATEN doluyken kuruluyor,
-  // dolayısıyla `gelenTema !== sonGelen` daha ilk karede yanlış oluyor ve
-  // tema alana HİÇ düşmüyordu: URL `?tema=savunma sanayi` olurken ekranda
-  // "Bir tema yaz" yazıyordu. Düzeltme: içerik durumları doğrudan
-  // `gelenTema` ile tohumlanıyor, `sonGelen` de aynı değerle — böylece ilk
-  // kare dolu geliyor, sonraki parametre DEĞİŞİMLERİ ise yine yakalanıyor.
+  // Bugün ekranından gelen tema: alan ONUNLA doluyor (taze mount tuzağı
+  // için içerik durumları doğrudan `gelenTema` ile tohumlanıyor).
   const params = useLocalSearchParams<{ tema?: string }>();
   const gelenTema = (params.tema ?? '').trim().slice(0, AZAMI_HABER_SORGU);
 
@@ -140,12 +136,7 @@ export default function AramaScreen() {
     setTemaSorgu(gelenTema);
   }
 
-  /**
-   * "Sembol ölç" tek kapı: isteği açar VE cihaz kaydını yazar. İki çağrı
-   * yeri (düğme + klavye) aynı kapıdan geçiyor ki biri kaydetmeyi
-   * unutmasın. Yazma sonucu SESSİZCE YUTULMUYOR: kota/özel pencere
-   * yüzünden yazılamazsa sebep bildirim satırına düşüyor (`YazSonuc`).
-   */
+  /** "Score symbol" tek kapı: isteği açar VE cihaz kaydını yazar. */
   const olc = useCallback((ham: string) => {
     const sembol = ham.trim().toUpperCase();
     if (!sembol) return;
@@ -170,299 +161,223 @@ export default function AramaScreen() {
   const satir = sembolIstek.veri?.sonuclar?.[0] ?? null;
   const temaKod = temaKodMetni(temaIstek.veri?.error);
   const adaylar = temaIstek.veri?.candidates ?? [];
+  const sorguVar = metin.trim().length > 0;
 
   return (
     <ScreenShell
-      title="Arama"
-      subtitle="Sembol ölç ya da tema ara — ikisi de motor API'den."
-      note={'Takip listesi tek turda en çok ' + AZAMI_SEMBOL + ' sembol taşır (motor sözleşmesi).'}>
-      <Card title="Sembol / tema" subtitle="Ne istediğini düğmeyle söyle">
-        <TextInput
-          value={metin}
-          onChangeText={(t) => {
-            setMetin(t);
-            setBildirim(null);
-          }}
-          placeholder="Örn. THYAO.IS, NVDA ya da yapay zeka"
-          placeholderTextColor={colors.textFaint}
-          autoCorrect={false}
-          returnKeyType="search"
-          onSubmitEditing={() => olc(metin)}
-          accessibilityLabel="Sembol ya da tema arama alanı"
-          style={[
-            styles.alan,
-            type.body,
-            {
-              color: colors.text,
-              backgroundColor: colors.bgElevated,
-              borderColor: colors.border,
-            },
-          ]}
-        />
-        <View style={styles.dugmeler}>
-          <Dugme
-            label="Sembol ölç"
-            onPress={() => olc(metin)}
-            disabled={!metin.trim()}
-          />
-          <Dugme
-            label="Tema ara"
-            variant="outline"
-            tone="info"
-            onPress={() => setTemaSorgu(metin.trim())}
-            disabled={!metin.trim()}
+      title={soz(dil, 'alt.search')}
+      note={'Watchlists hold up to ' + AZAMI_SEMBOL + ' symbols per request (engine contract).'}>
+      <View>
+        {/* Önizleme `.srch`: alt çizgi 2px metin rengi, 16px ikon. */}
+        <View style={[styles.srch, { borderBottomColor: colors.text }]}>
+          <TabIkon ad="arama" color={colors.textDim} size={16} />
+          <TextInput
+            value={metin}
+            onChangeText={(t) => {
+              setMetin(t);
+              setBildirim(null);
+            }}
+            placeholder="Ticker or company"
+            placeholderTextColor={colors.textFaint}
+            autoCorrect={false}
+            autoCapitalize="none"
+            returnKeyType="search"
+            onSubmitEditing={() => olc(metin)}
+            accessibilityLabel="Ticker or company"
+            style={[styles.girdi, { color: colors.text }]}
           />
         </View>
+        {sorguVar ? (
+          <View style={styles.dugmeler}>
+            <Dugme label="Score symbol" size="sm" onPress={() => olc(metin)} />
+            <Dugme
+              label="Search theme"
+              size="sm"
+              variant="outline"
+              tone="neutral"
+              onPress={() => setTemaSorgu(metin.trim())}
+            />
+          </View>
+        ) : null}
         {bildirim ? (
-          <Text style={[type.micro, { color: colors.textDim }]}>{bildirim}</Text>
+          <Text style={[type.micro, { color: colors.textDim, marginTop: space.sm }]}>
+            {bildirim}
+          </Text>
         ) : null}
-        {/* ÇIPLAK SEMBOLÜN PAZARI ÖLÇÜLMEDEN BİLİNEMEZ: 'Sembol ölç'
-            düğmesi metni TEK sembol olarak motora yolluyor ve pazarı
-            sunucu seçiyor (ÖLÇÜLDÜ: çıplak `ASELS` → `US` → skor
-            `null`). Doğru yol aşağıdaki aday listesi. */}
-        <Text style={[type.micro, { color: colors.textFaint }]}>
-          {'Pazarı bilmiyorsan aşağıdaki 🔎 Adaylar listesinden seç — kripto, ABD ve BIST ' +
-            'birlikte aranır, pazar TAHMİN EDİLMEZ.'}
-        </Text>
-      </Card>
+      </View>
 
-      {/* Son aramalar AĞ TURU AÇMIYOR: cihaz deposundan okuyor. Aday
-          listesinin ÜSTÜNDE, çünkü "yine aynı sembol" en kısa yol. */}
-      <SonAramalarKarti
-        onSec={(sembol) => {
-          setMetin(sembol);
-          setBildirim(null);
-          olc(sembol);
-        }}
-      />
-
-      {/* Gecikme, iptal ve tüm dallar (pazar ölçülemedi · motor yok ·
-          ölçüm tamamlanmadı · eşleşme yok) kartın İÇİNDE. */}
-      <AdayKarti terim={metin} />
-
-      <Card
-        title="Sembol sonucu"
-        subtitle={sembolSorgu ? sembolSorgu + ' · /api/recommend' : 'Henüz ölçüm istenmedi'}>
-        {/* `kartsiz`: zaten bir `Card` içindeyiz. Hatalı sembol girişi
-            (`bad-request`) ARTIK ayrı kutu: bu ekranda en sık görülen
-            hata o ve eskiden "ölçemedim" + işe yaramayan "Yeniden dene"
-            düğmesi alıyordu — oysa 400'ü tekrarlamak aynı 400'ü verir,
-            düzeltilmesi gereken şey yazılan metin. */}
-        <Durum
-          durum={sembolIstek.durum}
-          hata={sembolIstek.hata}
-          yenile={sembolIstek.yenile}
-          iskelet={1}
-          sekil="satir"
-          kartsiz
-          bosMetin="Bir sembol yaz ve 'Sembol ölç'e bas."
+      {/* Sorgu boşken: cihazdaki son aramalar (ağ turu yok). */}
+      {!sorguVar ? (
+        <SonAramalarKarti
+          onSec={(sembol) => {
+            setMetin(sembol);
+            setBildirim(null);
+            olc(sembol);
+          }}
         />
-        {sembolIstek.durum === 'veri' ? (
-          satir ? (
-            <>
-              <OlcumEksikRozet kaynak={satir} />
-              <TickerRow
-                symbol={satir.sym}
-                name={satir.market === 'BIST' ? 'Borsa İstanbul' : 'ABD'}
-                price={satir.plan?.seviye?.price ?? satir.fa.price}
-                currency={satir.market === 'BIST' ? 'TRY' : null}
-                changePct={null}
-                // `pazar`: uc BIST sembolunu sonek SILEREK donduruyor; detay
-                // ekrani bu bilgiyle `.IS`'i geri kazaniyor (bkz. o ekran).
-                // TASARIM TURU 2: tek gezinme kalibi (`lib/gezinme.ts`).
-                onPress={() => hisseAc(satir.sym, satir.market)}
-                right={
-                  <View style={styles.sag}>
-                    {/* `right` verilince TickerRow fiyati kendi basmiyor. */}
-                    <Text style={[type.bodyBold, { color: colors.text }]} numberOfLines={1}>
-                      {formatPrice(
-                        satir.plan?.seviye?.price ?? satir.fa.price,
-                        satir.market === 'BIST' ? 'TRY' : null,
-                      )}
-                    </Text>
-                    <Pill
-                      label={'Bileşke ' + formatScore(satir.composite.blendedShown)}
-                      tone={typeof satir.composite.blendedShown === 'number' ? 'info' : 'neutral'}
-                      glyph={null}
-                      size="sm"
-                    />
-                  </View>
-                }
-              />
-              <Text style={[type.micro, { color: colors.textDim }]}>
-                {satir.composite.band ?? 'Bant ölçülemedi.'}
-              </Text>
-              <Dugme
-                label={liste.includes(satir.sym) ? 'Listede' : 'Listeye ekle'}
-                size="sm"
-                disabled={liste.includes(satir.sym)}
-                onPress={() => {
-                  const s = ekle(satir.sym);
-                  setBildirim(s.ok ? s.sembol + ' listeye eklendi.' : s.mesaj);
-                }}
-              />
-            </>
-          ) : (
-            <VeriYok kartsiz metin={sembolSorgu + ' için motor sonuç döndürmedi.'} />
-          )
-        ) : null}
-      </Card>
+      ) : null}
 
-      <Card
-        title="🔭 Tematik keşif"
-        subtitle={temaSorgu ? temaSorgu + ' · /api/theme' : 'Bir tema yaz ve "Tema ara"ya bas'}>
-        <Durum
-          durum={temaIstek.durum}
-          hata={temaIstek.hata}
-          yenile={temaIstek.yenile}
-          iskelet={2}
-          sekil="metin"
-          kartsiz
-          bosMetin="Örn. 'yapay zeka', 'savunma', 'robotik'."
-        />
-        {temaIstek.durum === 'veri' ? (
-          temaKod ? (
-            // ÖLÇÜLEMEDİ: uç 200 döndü ama arama hiç yapılmadı (anahtar yok).
-            //
-            // NEDEN BURADA ELLE PILL ÇİZİLMİYOR ARTIK: bu, `Durum`un
-            // 'unmeasured' kutusunun altıncı kopyasıydı — aynı olayın
-            // ayrı bir anlatımı, kendi "yeniden dene" kuralıyla (hiç
-            // yoktu). `Durum`a 'unmeasured' türünde uydurma bir
-            // `ApiError` beslemiyoruz; HTTP 200 geldi, hata nesnesi
-            // taşımak yalan olurdu. Kutuyu `OlcemedimKutu` ile aynı
-            // gövdeden kuruyoruz: tek görünüm, tek kural.
-            <OlcemedimKutu metin={temaKod} />
-          ) : adaylar.length ? (
-            adaylar.map((a) => (
-              <View key={a.symbol} style={styles.aday}>
-                <Text style={[type.smallBold, { color: colors.text }]}>
-                  {a.symbol + (a.name ? ' · ' + a.name : '')}
-                </Text>
-                {a.reason ? (
-                  <Text style={[type.micro, { color: colors.textDim }]}>{a.reason}</Text>
-                ) : null}
+      {/* Sorgu doluyken: "N stocks" adayları (gecikme/iptal kartın içinde). */}
+      {sorguVar ? <AdayKarti terim={metin} /> : null}
+
+      {sembolSorgu ? (
+        <Card title="Score">
+          <Durum
+            durum={sembolIstek.durum}
+            hata={sembolIstek.hata}
+            yenile={sembolIstek.yenile}
+            iskelet={1}
+            sekil="satir"
+            kartsiz
+            bosMetin="Type a ticker and tap 'Score symbol'."
+          />
+          {sembolIstek.durum === 'veri' ? (
+            satir && satir.market !== 'BIST' ? (
+              <View>
+                <OlcumEksikRozet kaynak={satir} />
+                <HisseSatir
+                  sym={satir.sym}
+                  nm={satir.composite.band ?? null}
+                  p={formatPrice(satir.plan?.seviye?.price ?? satir.fa.price, null)}
+                  sc={formatScore(satir.composite.blendedShown)}
+                  onPress={() => hisseAc(satir.sym, satir.market)}
+                  accessibilityLabel={satir.sym + ' — open stock page'}
+                />
                 <Dugme
-                  label="Listeye ekle"
+                  label={liste.includes(satir.sym) ? 'In list' : 'Add to list'}
                   size="sm"
                   variant="outline"
                   tone="neutral"
-                  disabled={liste.includes(a.symbol)}
+                  disabled={liste.includes(satir.sym)}
                   onPress={() => {
-                    const s = ekle(a.symbol);
-                    setBildirim(s.ok ? s.sembol + ' listeye eklendi.' : s.mesaj);
+                    const s = ekle(satir.sym);
+                    setBildirim(s.ok ? s.sembol + ' added to list.' : s.mesaj);
                   }}
+                  style={{ marginTop: space.sm, alignSelf: 'flex-start' }}
                 />
               </View>
-            ))
-          ) : (
-            <VeriYok kartsiz metin="Bu tema için motor aday döndürmedi." />
-          )
-        ) : null}
-      </Card>
+            ) : (
+              <VeriYok kartsiz metin={'No US result for ' + sembolSorgu + '.'} />
+            )
+          ) : null}
+        </Card>
+      ) : null}
 
-      <TemaHaberleriKarti sorgu={temaSorgu} />
+      {temaSorgu ? (
+        <Card title={'Theme · ' + temaSorgu}>
+          <Durum
+            durum={temaIstek.durum}
+            hata={temaIstek.hata}
+            yenile={temaIstek.yenile}
+            iskelet={2}
+            sekil="satir"
+            kartsiz
+            bosMetin="Type a theme, e.g. 'AI chips' or 'defense'."
+          />
+          {temaIstek.durum === 'veri' ? (
+            temaKod ? (
+              <OlcemedimKutu metin={temaKod} />
+            ) : adaylar.length ? (
+              <View>
+                {adaylar.map((a) => (
+                  <HisseSatir
+                    key={a.symbol}
+                    sym={a.symbol}
+                    nm={a.reason ?? a.name ?? null}
+                    sag={
+                      <Pressable
+                        onPress={() => {
+                          const s = ekle(a.symbol);
+                          setBildirim(s.ok ? s.sembol + ' added to list.' : s.mesaj);
+                        }}
+                        disabled={liste.includes(a.symbol)}
+                        accessibilityRole="button"
+                        accessibilityLabel={'Add ' + a.symbol + ' to list'}
+                        hitSlop={10}>
+                        <Text
+                          style={[
+                            styles.ekle,
+                            { color: liste.includes(a.symbol) ? colors.textFaint : colors.text },
+                          ]}>
+                          {liste.includes(a.symbol) ? '✓' : '+'}
+                        </Text>
+                      </Pressable>
+                    }
+                  />
+                ))}
+              </View>
+            ) : (
+              <VeriYok kartsiz metin="The engine returned no stocks for this theme." />
+            )
+          ) : null}
+        </Card>
+      ) : null}
+
+      {temaSorgu ? <TemaHaberleriKarti sorgu={temaSorgu} /> : null}
     </ScreenShell>
   );
 }
 
 /**
- * 🕘 SON ARAMALAR — cihaz deposu, UÇ YOK.
- *
- * NE: `aramalarDepo` kayıtları (`{symbol, market}`, en yeni başta, sınır
- * `AZAMI_ARAMA`). Satıra basmak aynı sembolü yeniden ÖLÇTÜRÜYOR.
- *
- * ÜÇ DAL AYRI: depo okuması BİTMEDİ (kayıt var mı bilinmiyor) · okundu
- * ve kayıt YOK (ölçülmüş "boş") · kayıt var. Boş liste 0 kayıt diye
- * sunulmuyor, okuma bitmeden "yok" YAZILMIYOR.
- *
- * `market` ALANI UÇTAN DEĞİL: depo katmanı `.IS` sonekine bakıp
- * yazıyor (`depo.ts` `pazarOf`, biçim eşlemesi). Burada ham basılıyor,
- * yeniden türetilmiyor.
- *
- * BURADA HESAP YOK: sıralama ve sınır deponun, satırda sayı yok.
+ * RECENT — cihaz deposu, UÇ YOK. Okuma bitmeden "yok" yazılmıyor.
+ * Yalnız ABD: BIST kayıtları gizleniyor (depoda duruyor).
  */
 function SonAramalarKarti({ onSec }: { onSec: (sembol: string) => void }) {
   const { colors } = useTheme();
   const aramalar = useAramalar();
   const hazir = useTurHazir(aramalarDepo);
+  const abd = aramalar.filter((k: AramaKaydi) => k.market !== 'BIST');
 
   return (
     <Card
-      title="🕘 Son aramalar"
-      subtitle={'Bu cihazda saklanır · en çok ' + AZAMI_ARAMA + ' kayıt · sunucuya gitmez'}
+      title="Recent"
       right={
-        hazir && aramalar.length ? (
-          <Pill label={aramalar.length + ' kayıt'} tone="neutral" glyph={null} size="sm" />
-        ) : null
-      }>
-      {!hazir ? (
-        <Text style={[type.micro, { color: colors.textDim }]}>
-          Cihaz kaydı okunuyor — kayıt olup olmadığı henüz BİLİNMİYOR.
-        </Text>
-      ) : aramalar.length === 0 ? (
-        <VeriYok kartsiz metin="Bu cihazda ölçülmüş sembol araması yok." />
-      ) : (
-        <>
-          <View style={styles.dugmeler}>
-            {aramalar.map((k: AramaKaydi) => (
-              <Dugme
-                key={k.market + ':' + k.symbol}
-                label={k.symbol + ' · ' + k.market}
-                size="sm"
-                variant="outline"
-                tone="neutral"
-                onPress={() => onSec(k.symbol)}
-              />
-            ))}
-          </View>
-          <Dugme
-            label="Son aramaları temizle"
-            size="sm"
-            variant="outline"
-            tone="info"
-            // Kayıt SİLİNİYOR (boş dizi yazmak değil): depo kaydı
-            // kaldırılıyor, bellek boşa dönüyor (`TurDepo.temizle`).
+        hazir && abd.length ? (
+          <Pressable
             onPress={() => {
               void aramalarDepo.temizle();
             }}
-          />
-        </>
-      )}
-
-      {/* TASARIM: bu not kartın NEDEN'i, ÖLÇÜMÜ değil; her açılışta iki
-          satır yer kaplıyordu. VARSAYILAN KAPALI — metin AYNEN korundu,
-          silinmedi. */}
-      <Katlanir baslik="Hangi aramalar kaydedilir?" ozet="yalnız ölçülmüş semboller">
-        <Text style={[type.micro, { color: colors.textFaint }]}>
-          {'Yalnız “Sembol ölç” ile ölçülen semboller kaydediliyor. Tema metni sembol DEĞİL ve ' +
-            'pazarı ölçülmemiştir — tema aramaları buraya YAZILMIYOR.'}
+            accessibilityRole="button"
+            accessibilityLabel="Clear recent searches"
+            hitSlop={10}>
+            <Text style={[styles.temizle, { color: colors.textDim }]}>Clear</Text>
+          </Pressable>
+        ) : null
+      }>
+      {!hazir ? (
+        <Text style={[type.micro, { color: colors.textDim }]}>Reading this device…</Text>
+      ) : abd.length === 0 ? (
+        <Text style={[type.micro, { color: colors.textDim }]}>
+          No searches yet. Scored tickers are kept on this device only.
         </Text>
-      </Katlanir>
+      ) : (
+        <View>
+          {abd.map((k: AramaKaydi) => (
+            <HisseSatir
+              key={k.market + ':' + k.symbol}
+              sym={k.symbol}
+              onPress={() => onSec(k.symbol)}
+              accessibilityLabel={'Score ' + k.symbol + ' again'}
+            />
+          ))}
+        </View>
+      )}
     </Card>
   );
 }
 
 /**
- * 📰 TEMA HABERLERİ — `/api/news`, aynı tema.
- *
- * NEDEN AYRI İSTEK: 🔭 keşif turu (/api/theme) yavaş ve anahtara bağlı;
- * manşetler onu beklemesin, o da manşetleri beklemesin. Kendi
- * `useIstek`i var (Bugün'deki kartlarla aynı desen).
- *
- * NEDEN EŞLEŞME İDDİA EDİLMİYOR: dosya başlığındaki ÖLÇÜLDÜ notu —
- * hisse↔manşet ilişkisi hiçbir uçtan gelmiyor, istemcide kurmak hesap
- * olurdu. Kart bunu ekranda yazıyor.
- *
- * BURADA HESAP YOK: manşet sayısı, sayaçlar ve tarihler uçtan.
+ * THEME NEWS — `/api/news`, aynı tema, ABD beslemesi. Hisse↔manşet
+ * eşleşmesi uçtan gelmiyor; kart eşleşme İDDİA ETMİYOR.
  */
 function TemaHaberleriKarti({ sorgu }: { sorgu: string }) {
   const { colors } = useTheme();
 
   const cagri = useCallback(
-    (signal: AbortSignal) => fetchNews(sorgu, { market: 'TR', signal }),
+    (signal: AbortSignal) => fetchNews(sorgu, { market: 'US', signal }),
     [sorgu],
   );
-  const { durum, veri, hata, yenile } = useIstek(cagri, 'tema-haber:' + sorgu, {
+  const { durum, veri, hata, yenile } = useIstek(cagri, 'tema-haber:US:' + sorgu, {
     etkin: sorgu.length > 0,
   });
 
@@ -470,9 +385,7 @@ function TemaHaberleriKarti({ sorgu }: { sorgu: string }) {
   const eksik = haberOlcumEksik(veri ?? null);
 
   return (
-    <Card
-      title="📰 Tema haberleri"
-      subtitle={sorgu ? sorgu + ' · /api/news' : 'Tema arandığında manşetler buraya gelir'}>
+    <Card title="Theme news">
       <Durum
         durum={durum}
         hata={hata}
@@ -480,81 +393,62 @@ function TemaHaberleriKarti({ sorgu }: { sorgu: string }) {
         kartsiz
         iskelet={3}
         sekil="metin"
-        bosMetin="Bir tema yaz ve 'Tema ara'ya bas — manşetler de aynı temayla gelir."
+        bosMetin="Search a theme to see its headlines."
       />
 
-      {/* Rozet MANŞETLERİN ÜSTÜNDE: eksik taramayı başlıkları okuduktan
-          sonra öğrenmek, eksik ölçümü tam ölçüm gibi sunmak olurdu. */}
       {durum === 'veri' && veri ? <HaberOlcumEksikRozet kaynak={veri} /> : null}
 
       {durum === 'veri' && veri && eksik ? (
         <OlcemedimKutu
           metin={
-            'Manşet taraması TAMAMLANMADI — ' +
-            (veri.uyari ?? 'uç tam tarama bildirmedi') +
-            '. Aşağıdaki başlıklar gelenlerin tamamı değil.'
+            'Headline scan did not finish — ' +
+            (veri.uyari ?? 'no full scan reported') +
+            '. The list below may be incomplete.'
           }
           yenile={yenile}
         />
       ) : null}
 
-      {/* DUYARLILIK ÖZETİ — ucun `duyarlilik` katmanı (api/news.js).
-          Alan HİÇ gelmediyse bileşen hiçbir şey basmıyor; `null` ise
-          "ölçemedim" der. Manşetler bu ölçüme BAĞLI DEĞİL. */}
       {durum === 'veri' && !eksik ? <DuyarlilikOzeti duyarlilik={veri?.duyarlilik} /> : null}
 
       {durum === 'veri' && veri && veri.adet === 0 && !eksik ? (
-        <VeriYok
-          kartsiz
-          metin={'“' + sorgu + '” için uç manşet bulamadı — bu da ÖLÇÜLMÜŞ bir cevap.'}
-        />
+        <VeriYok kartsiz metin={'No headlines found for “' + sorgu + '”.'} />
       ) : null}
 
       {durum === 'veri' && maddeler.length ? (
-        <View style={styles.haberler}>
+        <View>
           {maddeler.map((m, i) => (
             <HaberSatiri key={(m.link || '') + '#' + i} madde={m} />
           ))}
         </View>
       ) : null}
 
-      {durum === 'veri' && veri ? (
-        <Text style={[type.micro, { color: colors.textFaint, marginTop: space.sm }]}>
-          {'Uç ' + veri.adet + ' manşet döndü · sorgu “' + veri.q + '” · ' + veri.market +
-            ' · ' + veri.ms + ' ms'}
-        </Text>
-      ) : null}
-
-      <Text style={[type.micro, { color: colors.textDim, marginTop: space.sm }]}>
-        {'Bu başlıklar TEMANIN manşetleri. Hangi manşetin yukarıdaki hangi hisseyi ' +
-          'desteklediği UÇTAN GELMİYOR — eşleşme iddia edilmiyor.'}
+      <Text style={[type.micro, { color: colors.textFaint }]}>
+        Headlines are for the theme; they are not matched to the stocks above.
       </Text>
 
-      <Dugme
-        label="📡 Bugün ▸ tematik başlık aramasında aç"
-        variant="outline"
-        tone="info"
-        size="sm"
-        // AYNI TEMA, AYNI PARAMETRE: Bugün ekranı `tema`yı okuyup aynı
-        // ucu (/api/news) aynı sorguyla koşturuyor.
+      <Pressable
         onPress={() => router.navigate({ pathname: '/bugun', params: { tema: sorgu } })}
-        disabled={!sorgu}
-        style={{ marginTop: space.md }}
-      />
+        accessibilityRole="link"
+        hitSlop={8}>
+        <Text style={[styles.link, { color: colors.text }]}>Open in Today ›</Text>
+      </Pressable>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  alan: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.md,
-    paddingHorizontal: space.md,
-    // Dokunma hedefi: tek elle rahat ulaşılsın (bkz. layout.ts hitSlopMin).
-    minHeight: hitSlopMin,
+  // Önizleme `.srch`: flex, gap 8, alt çizgi 2px, dikey 6.
+  srch: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderBottomWidth: 2,
+    paddingVertical: 6,
   },
-  dugmeler: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
-  sag: { alignItems: 'flex-end', gap: space.xxs },
-  aday: { gap: space.xxs, paddingVertical: space.sm },
-  haberler: { paddingTop: space.xs },
+  girdi: { flex: 1, minWidth: 0, fontSize: 15, paddingVertical: 4 },
+  dugmeler: { flexDirection: 'row', gap: space.sm, marginTop: space.md, flexWrap: 'wrap' },
+  ekle: { fontSize: 18, lineHeight: 20, width: 24, textAlign: 'center' },
+  temizle: { fontSize: 11 },
+  link: { fontSize: 12, textDecorationLine: 'underline' },
 });
