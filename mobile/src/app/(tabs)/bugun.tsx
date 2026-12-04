@@ -143,6 +143,7 @@ import {
   MAKRO_YORUM_SOZLUK,
   sozluktenSec,
 } from '@/lib/sozluk';
+import { altSayfa, metin, useDil } from '@/lib/dil';
 import { hisseAc } from '@/lib/gezinme';
 import { radius, space, type, useTheme } from '@/theme';
 
@@ -208,10 +209,16 @@ const ENDEKS_ADIM: Adim = '5m';
 /** Sıralı turun çıktısı — kartın `olcumler` + `turMs` props'ları. */
 type EndeksTuru = { olcumler: EndeksOlcum[]; turMs: number };
 
+const ALT = ['briefing', 'news', 'pulse'] as const;
+type Alt = (typeof ALT)[number];
+
 export default function BugunScreen() {
   const { colors } = useTheme();
   const liste = useListe();
   const hazir = useHazir();
+  const dil = useDil();
+  const [alt, setAlt] = useState<Alt>('briefing');
+  const { ad, acik } = altSayfa(dil, alt);
 
   const cagri = useCallback(
     (signal: AbortSignal) => fetchCompare(liste, { vade: 'orta', signal }),
@@ -219,182 +226,204 @@ export default function BugunScreen() {
   );
   const { durum, veri, hata, yenile } = useIstek(cagri, liste.join(','), {
     // `hazir`: depo okuması bitmeden motora gitmeyiz (bkz. api/liste.ts).
-    etkin: hazir && liste.length > 0,
+    etkin: hazir && liste.length > 0 && alt === 'briefing',
   });
 
   const sira: SiraKayit[] = veri?.sira ?? [];
 
   return (
     <ScreenShell
-      title="Bugün"
-      subtitle="Takip listenin bugünkü sırası — sıralamayı motor yapar."
-      note="Fazın öne çıkan sektörleri için ucun girdisi ölçülemiyor; uydurma kart konmadı.">
-      {/* 📈 Fiyat şeridi EN ÜSTTE: webde de sayfa başında duruyor
+      title={ad}
+      subtitle={acik}
+      subs={ALT}
+      sub={alt}
+      subEtiket={(k) => metin(dil, `alt.${k}`)}
+      onSub={setAlt}>
+      {alt === 'briefing' ? (
+        <>
+          {/* 📈 Fiyat şeridi EN ÜSTTE: webde de sayfa başında duruyor
           (`app.js:2517`) ve bu ekranın kararıyla (sıralama) ilgisi yok —
           SIRALAMA KURALI'nın "bugünün kararı" kalemini aşağı itmiyor,
           çünkü şerit bir karar değil, salt fiyat.
           Kartın KENDİ `fetch`i yok: ölçümü `seritFiyatlari()` derliyor
           (`src/api/serit.ts`) ve uç başına TEK çağrıya topluyor, bu
           yüzden bu ekranın mevcut istekleriyle yarışmıyor. */}
-      <SeritKart />
+          <SeritKart />
 
-      {/* Şeridin HEMEN ALTINDA: üstteki kartın "iğnelenmiş gösterge"
+          {/* Şeridin HEMEN ALTINDA: üstteki kartın "iğnelenmiş gösterge"
           kaydını yazan tek ekran. Ayrı SEKME açılmadı, 5'li menü
           değişmedi; kart şeridin yanında dursun ki kullanıcı neyi
           değiştirdiğini aynı ekranda görsün. Kendi `fetch`i YOK:
           yalnız cihaz deposuna yazıyor, fiyatı `SeritKart` ölçüyor. */}
-      <GostergeKart />
+          <GostergeKart />
 
-      <Card
-        title="Fiyata yakınlık sırası"
-        subtitle="Anahtar: alım bandına uzaklık — tipik günlük salınımın katı (motor kararı)"
-        right={
-          durum === 'veri' && veri ? (
-            <Pill label={veri.vade} tone="info" glyph={null} size="sm" />
-          ) : null
-        }>
-        {/* NEDEN `kartsiz`: bu gövde zaten bir `Card` içinde; `Durum`un
+          <Card
+            title="Fiyata yakınlık sırası"
+            subtitle="Anahtar: alım bandına uzaklık — tipik günlük salınımın katı (motor kararı)"
+            right={
+              durum === 'veri' && veri ? (
+                <Pill label={veri.vade} tone="info" glyph={null} size="sm" />
+              ) : null
+            }>
+            {/* NEDEN `kartsiz`: bu gövde zaten bir `Card` içinde; `Durum`un
             kendi kartını çizmesi iç içe iki kart kenarı demekti.
             NEDEN `sekil="sira"`: beklenen içerik numaralı sıra satırı,
             fiyat/değişim taşıyan liste satırı DEĞİL — iskelet gelecek
             şeklin aynısını taşımazsa içerik yerleşince düzen sıçrar. */}
-        <Durum
-          durum={durum}
-          hata={hata}
-          yenile={yenile}
-          iskelet={Math.max(liste.length, 3)}
-          sekil="sira"
-          kartsiz
-          bosMetin="Takip listesi boş. Arama sekmesinden sembol ekle."
-        />
-        {durum === 'veri' && veri ? <OlcumEksikRozet kaynak={veri} /> : null}
-        {durum === 'veri' ? (
-          sira.length ? (
-            <ScrollView style={styles.kaydir} nestedScrollEnabled>
-              {sira.map((s) => (
-                <Text
-                  key={s.sym}
-                  accessibilityRole="button"
-                  // TASARIM TURU 2: tek gezinme kalıbı. `s.market` ZATEN
-                  // UÇTAN geliyor (`SiraKayit.market`) ama burada
-                  // düşüyordu; pazar düşen BIST sembolü hisse ekranında
-                  // `.IS` ekini alamıyor ve ABD'de ölçülüyordu.
-                  onPress={() => hisseAc(s.sym, s.market)}
-                  style={[styles.sira, { color: colors.text, borderBottomColor: colors.border }]}>
-                  <Text style={type.smallBold}>{s.sira + '. ' + s.sym}</Text>
-                  <Text style={{ color: colors.textDim }}>
-                    {'  ' + (DURUM_METIN[s.durum] ?? s.durum)}
-                  </Text>
-                  <Text style={{ color: colors.textFaint }}>
-                    {'  · bütüncül ' + formatScore(s.skor10) + '/10'}
-                  </Text>
-                </Text>
-              ))}
-            </ScrollView>
-          ) : (
-            // ÖLÇÜLDÜ, SONUÇ YOK: hata değil veri cevabı — "yeniden dene"
-            // düğmesi yok (aynı boş sıra gelir). Diğer ekranlarla aynı
-            // kutu: ayrı bir metin yazmak beşinci bir anlatım olurdu.
-            <VeriYok
+            <Durum
+              durum={durum}
+              hata={hata}
+              yenile={yenile}
+              iskelet={Math.max(liste.length, 3)}
+              sekil="sira"
               kartsiz
-              metin="Sıralanabilir sembol yok (alım bandı ya da fiyat ölçülemedi)."
+              bosMetin="Takip listesi boş. Arama sekmesinden sembol ekle."
             />
-          )
-        ) : null}
-        {durum === 'veri' && veri ? (
-          <View style={styles.notlar}>
-            {veri.siralanamayan.length ? (
-              <Text style={[type.micro, { color: colors.textFaint }]}>
-                {'Sıralanamayan: ' + veri.siralanamayan.join(', ') + ' (fiyat/band yok).'}
-              </Text>
+            {durum === 'veri' && veri ? <OlcumEksikRozet kaynak={veri} /> : null}
+            {durum === 'veri' ? (
+              sira.length ? (
+                <ScrollView style={styles.kaydir} nestedScrollEnabled>
+                  {sira.map((s) => (
+                    <Text
+                      key={s.sym}
+                      accessibilityRole="button"
+                      // TASARIM TURU 2: tek gezinme kalıbı. `s.market` ZATEN
+                      // UÇTAN geliyor (`SiraKayit.market`) ama burada
+                      // düşüyordu; pazar düşen BIST sembolü hisse ekranında
+                      // `.IS` ekini alamıyor ve ABD'de ölçülüyordu.
+                      onPress={() => hisseAc(s.sym, s.market)}
+                      style={[
+                        styles.sira,
+                        {
+                          color: colors.text,
+                          borderBottomColor: colors.border,
+                        },
+                      ]}>
+                      <Text style={type.smallBold}>{s.sira + '. ' + s.sym}</Text>
+                      <Text style={{ color: colors.textDim }}>
+                        {'  ' + (DURUM_METIN[s.durum] ?? s.durum)}
+                      </Text>
+                      <Text style={{ color: colors.textFaint }}>
+                        {'  · bütüncül ' + formatScore(s.skor10) + '/10'}
+                      </Text>
+                    </Text>
+                  ))}
+                </ScrollView>
+              ) : (
+                // ÖLÇÜLDÜ, SONUÇ YOK: hata değil veri cevabı — "yeniden dene"
+                // düğmesi yok (aynı boş sıra gelir). Diğer ekranlarla aynı
+                // kutu: ayrı bir metin yazmak beşinci bir anlatım olurdu.
+                <VeriYok
+                  kartsiz
+                  metin="Sıralanabilir sembol yok (alım bandı ya da fiyat ölçülemedi)."
+                />
+              )
             ) : null}
-          </View>
-        ) : null}
-      </Card>
+            {durum === 'veri' && veri ? (
+              <View style={styles.notlar}>
+                {veri.siralanamayan.length ? (
+                  <Text style={[type.micro, { color: colors.textFaint }]}>
+                    {'Sıralanamayan: ' + veri.siralanamayan.join(', ') + ' (fiyat/band yok).'}
+                  </Text>
+                ) : null}
+              </View>
+            ) : null}
+          </Card>
 
-      {/* 🧭 Takip ölçümleri: AYNI `veri` gövdesinin okunmayan alanları
+          {/* 🧭 Takip ölçümleri: AYNI `veri` gövdesinin okunmayan alanları
           (`sonuclar`). İkinci bir istek YOK — kart props ile besleniyor.
           Sıralama yapılmıyor: uç `sonuclar`ı hangi sırada verdiyse o
           sırada basılıyor, sıralama kararı `sira` dizisinde (üstteki
           kartta) duruyor. */}
-      <TakipOlcumleriKarti
-        sonuclar={veri?.sonuclar ?? []}
-        durum={durum}
-        hata={hata}
-        yenile={yenile}
-        vade={veri?.vade ?? null}
-      />
+          <TakipOlcumleriKarti
+            sonuclar={veri?.sonuclar ?? []}
+            durum={durum}
+            hata={hata}
+            yenile={yenile}
+            vade={veri?.vade ?? null}
+          />
 
-      <EndeksNabziBolumu />
+          <MakroNabizKarti />
 
-      <MakroNabizKarti />
-
-      {/* 📰 Gündem manşetleri: sembole bağlı DEĞİL — Keşfet'teki gündem
+          {/* 📰 Gündem manşetleri: sembole bağlı DEĞİL — Keşfet'teki gündem
           kartı sembol başına çalışıyor, bu uç (`gundem=1`) sembolsüz.
           Kaynak başına ölçümü kendi içinde yazıyor. */}
-      <PiyasaGundemiKarti />
 
-      {/* 🧠 Gündem KONSEPTLERİ (`/api/gundem`): AYNI yayıncı
+          {/* 🧠 Gündem KONSEPTLERİ (`/api/gundem`): AYNI yayıncı
           beslemelerinden motorun çıkardığı ölçüm. MANŞET kartının HEMEN
           ARDINDA duruyor çünkü aynı havuzu okuyor; ama AYRI kart, çünkü
           ayrı uç ve ayrı düşüyor — manşet geldiğinde konseptin de
           ölçüldüğü varsayılmasın. */}
-      <GundemKonseptKarti />
+          <GundemKonseptKarti />
 
-      {/* 🗓️ Takvim: web'in `calendar` sekmesinin karşılığı. MEVCUT
+          {/* 🗓️ Takvim: web'in `calendar` sekmesinin karşılığı. MEVCUT
           KARTLARIN ARDINA eklendi — sıralama "sembolden bağımsız ölçümler
           önce" kuralını bozmuyor ve iki dış kaynak (KAP akışı + temettü
           sayfası) okuduğu için turun en pahalısı en sonda. Kapsam çipi
           kartın İÇİNDE: sekme açmak 5'li menüyü değiştirmek olurdu. */}
-      <TakvimKart />
+          <TakvimKart />
 
-      {/* 📏 Çok dönemli değişim (`/api/degisim`): native'de BUGÜNE
+          {/* 📏 Çok dönemli değişim (`/api/degisim`): native'de BUGÜNE
           KADAR HİÇ çağrılmamış uç. Endeks nabzının ARDINDA duruyor
           çünkü AYNI dört sembolü okuyor; ama AYRI kart, çünkü ayrı uç
           ve ayrı düşüyor — nabız geldiğinde zaman ekseninin de
           ölçüldüğü varsayılmasın. Evren SABİT ve altyazıda yazılı;
           takip listesi bu uca GÖNDERİLMİYOR. */}
-      <DonemDegisimKarti onSembol={hisseAc} />
 
-      {/* ⚡ Ani hareket (`/api/hareket`): takip listesinin GÜN İÇİ mum
+          {/* ⚡ Ani hareket (`/api/hareket`): takip listesinin GÜN İÇİ mum
           ölçümü. Evreni SABİT olan kartlardan SONRA duruyor çünkü takip
           listesine BAĞLI; liste boşsa kart bunu söylüyor. Ucün tavanı
           12 sembol — daha uzun listede kaç sembolün DIŞARIDA kaldığı
           kartın içinde yazılı. Eşik/hesap BURADA YOK: yüzdeler ve hacim
           oranı uçtan geldiği gibi basılıyor. */}
-      <AniHareketKart onSembol={hisseAc} />
 
-      {/* 📰 Hisse haberleri (`/api/news` kip ②): takip listesindeki her
+          {/* 📰 Hisse haberleri (`/api/news` kip ②): takip listesindeki her
           sembol icin AYRI besleme, SATIR BASINA sayac. Evreni SABIT olan
           kartlarin ARDINDA duruyor cunku takip listesine BAGLI; liste
           bossa kart bunu soyluyor. KAP duyurusu BU KARTTA YOK — o
           🗓️ Takvim'de, ayri bir olcum olarak duruyor. */}
-      <HisseHaberleriKarti />
 
-      {/* TASARIM TURU 2 — NEDEN AŞAĞI İNDİ (eskiden Makro Nabız'ın hemen
+          {/* TASARIM TURU 2 — NEDEN AŞAĞI İNDİ (eskiden Makro Nabız'ın hemen
           altındaydı): bu kart bir ÖLÇÜM değil, kullanıcının yazdığı tema
           ile çalışan bir KEŞİF aracı; boş kutusu ekranın ortasında
           ölçülmüş kartların akranı gibi duruyordu. Sıralama kuralı
           (dosya başlığı) ölçülmüş karar/künyeyi önce, girdi bekleyen
           keşif yüzeyini sonra diyor. Kart SİLİNMEDİ; `?tema=` köprüsü
           (arama.tsx ↔ bugun.tsx) ve kartın kendi davranışı DEĞİŞMEDİ. */}
-      <TematikHaberKarti />
 
-      {/* TASARIM TURU 2 — NEDEN `Katlanir` VE EN ALTTA: metin SİLİNMEDİ
+          {/* TASARIM TURU 2 — NEDEN `Katlanir` VE EN ALTTA: metin SİLİNMEDİ
           (dürüstlük içeriği, kalması gerekiyor) ama `Card` olarak
           ölçülmüş kartların AKRANIYDI: aynı kenar, aynı ağırlık, aynı
           sıra. Oysa burada ölçüm yok, ölçülmeyenin ilanı var. Varsayılan
           KAPALI; arayan açar, aramayan ölçümlerin arasında onu okumak
           zorunda kalmaz. Metin AYNEN korundu. */}
-      <Katlanir baslik="Henüz ölçülmeyen kartlar" ozet="Dürüst eksik listesi">
-        <Text style={[type.small, { color: colors.textDim }]}>
-          {'Sektör değerleme ucu VAR (`/api/sektor`, proxy üzerinden) ama girdisini kuran ' +
-            'yüzey Keşfet sekmesinde duruyor; aynı kartı burada ikinci kez açmak sembol ' +
-            'başına ikinci bir dış tur demekti, o yüzden kopyalanmadı. Fazın öne çıkan ' +
-            'sektörlerinin ucu da var, girdisi yok: ⚡ Makro Nabız kartı ucun hangi girdiyi ' +
-            'beklediğini olduğu gibi yazıyor. Yer tutucu sayı GÖSTERİLMİYOR.'}
-        </Text>
-      </Katlanir>
+          <Katlanir baslik="Henüz ölçülmeyen kartlar" ozet="Dürüst eksik listesi">
+            <Text style={[type.small, { color: colors.textDim }]}>
+              {'Sektör değerleme ucu VAR (`/api/sektor`, proxy üzerinden) ama girdisini kuran ' +
+                'yüzey Keşfet sekmesinde duruyor; aynı kartı burada ikinci kez açmak sembol ' +
+                'başına ikinci bir dış tur demekti, o yüzden kopyalanmadı. Fazın öne çıkan ' +
+                'sektörlerinin ucu da var, girdisi yok: ⚡ Makro Nabız kartı ucun hangi girdiyi ' +
+                'beklediğini olduğu gibi yazıyor. Yer tutucu sayı GÖSTERİLMİYOR.'}
+            </Text>
+          </Katlanir>
+        </>
+      ) : null}
+
+      {alt === 'news' ? (
+        <>
+          <HisseHaberleriKarti />
+          <PiyasaGundemiKarti />
+          <TematikHaberKarti />
+        </>
+      ) : null}
+
+      {alt === 'pulse' ? (
+        <>
+          <AniHareketKart onSembol={hisseAc} />
+          <EndeksNabziBolumu />
+          <DonemDegisimKarti onSembol={hisseAc} />
+        </>
+      ) : null}
     </ScreenShell>
   );
 }
@@ -503,7 +532,8 @@ function gerceklikSatiri(k: GerceklikKaynak): string {
   // KONULMAZ (`0` basmak "ölçtüm, sıfır çıktı" demek olurdu).
   const ek: string[] = [];
   if (typeof k.genislik === 'number') ek.push('ortalama teknik skor ' + formatScore(k.genislik));
-  if (typeof k.adet === 'number' && typeof k.n === 'number') ek.push(k.adet + '/' + k.n + ' sembol');
+  if (typeof k.adet === 'number' && typeof k.n === 'number')
+    ek.push(k.adet + '/' + k.n + ' sembol');
   if (typeof k.ort === 'number') ek.push('ortalama ' + formatPercent(k.ort));
   return ek.length ? cumle + ' (' + ek.join(' · ') + ')' : cumle;
 }
@@ -708,7 +738,13 @@ function MakroNabizKarti() {
           <View style={styles.ust}>
             <Pill
               label={'yorum: ' + veri.yorum.kod}
-              tone={veri.yorum.kod === 'hawk' ? 'negative' : veri.yorum.kod === 'dove' ? 'positive' : 'neutral'}
+              tone={
+                veri.yorum.kod === 'hawk'
+                  ? 'negative'
+                  : veri.yorum.kod === 'dove'
+                    ? 'positive'
+                    : 'neutral'
+              }
               glyph={null}
               size="sm"
             />
@@ -724,7 +760,9 @@ function MakroNabizKarti() {
             {veri.varMi
               ? 'Son 2 günde okunan makro manşet: ' +
                 veri.taze2g +
-                (veri.sonManset != null ? ' · en yenisi: ' + formatGunAySaat(veri.sonManset) : ' · en yeni manşetin tarihi okunamadı')
+                (veri.sonManset != null
+                  ? ' · en yenisi: ' + formatGunAySaat(veri.sonManset)
+                  : ' · en yeni manşetin tarihi okunamadı')
               : 'Pencerede makro manşet okunmadı — yön İDDİASI YOK.'}
           </Text>
 
@@ -751,7 +789,10 @@ function MakroNabizKarti() {
               ) : null}
               {veri.etiketler.map((e) => (
                 <Text key={e.sembol + ':' + e.kod} style={[type.micro, { color: colors.textDim }]}>
-                  {'· ' + e.sembol + ' — ' + (sozluktenSec(MAKRO_ETIKET_SOZLUK, e.kod) ?? 'motor kodu: ' + e.kod)}
+                  {'· ' +
+                    e.sembol +
+                    ' — ' +
+                    (sozluktenSec(MAKRO_ETIKET_SOZLUK, e.kod) ?? 'motor kodu: ' + e.kod)}
                 </Text>
               ))}
             </>
@@ -773,9 +814,7 @@ function MakroNabizKarti() {
           {veri.mansetler === undefined ? null : veri.mansetler.length ? (
             <View style={styles.haberler}>
               <Text style={[type.micro, { color: colors.textFaint }]}>
-                {'Duruşun okunduğu makro manşetler (en yeni ' +
-                  veri.mansetler.length +
-                  ')'}
+                {'Duruşun okunduğu makro manşetler (en yeni ' + veri.mansetler.length + ')'}
               </Text>
               {veri.mansetler.map((m, i) => (
                 <HaberSatiri key={(m.link || '') + '#makro' + i} madde={m} />
@@ -945,7 +984,11 @@ function TematikHaberKarti() {
         style={[
           styles.alan,
           type.body,
-          { color: colors.text, backgroundColor: colors.bgElevated, borderColor: colors.border },
+          {
+            color: colors.text,
+            backgroundColor: colors.bgElevated,
+            borderColor: colors.border,
+          },
         ]}
       />
       <View style={styles.dugmeler}>
@@ -956,7 +999,12 @@ function TematikHaberKarti() {
           tone="info"
           // AYNI TEMA, AYNI PARAMETRE: Arama ekranı `tema`yı okuyup
           // 🔭 keşfi (`/api/theme`) o temayla koşturuyor.
-          onPress={() => router.navigate({ pathname: '/arama', params: { tema: metin.trim() } })}
+          onPress={() =>
+            router.navigate({
+              pathname: '/arama',
+              params: { tema: metin.trim() },
+            })
+          }
           disabled={!metin.trim()}
         />
       </View>
@@ -1008,8 +1056,15 @@ function TematikHaberKarti() {
 
       {durum === 'veri' && veri ? (
         <Text style={[type.micro, { color: colors.textFaint, marginTop: space.sm }]}>
-          {'Uç ' + veri.adet + ' manşet döndü · sorgu “' + veri.q + '” · ' + veri.market +
-            ' · ' + veri.ms + ' ms'}
+          {'Uç ' +
+            veri.adet +
+            ' manşet döndü · sorgu “' +
+            veri.q +
+            '” · ' +
+            veri.market +
+            ' · ' +
+            veri.ms +
+            ' ms'}
         </Text>
       ) : null}
 
@@ -1029,7 +1084,12 @@ function TematikHaberKarti() {
 const styles = StyleSheet.create({
   kaydir: { maxHeight: 320 },
   nabiz: { gap: space.xs, paddingTop: space.sm },
-  ust: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingBottom: space.xs },
+  ust: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingBottom: space.xs,
+  },
   sira: {
     ...type.small,
     paddingVertical: space.sm,
@@ -1044,6 +1104,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     minHeight: 44,
   },
-  dugmeler: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap', paddingTop: space.sm },
+  dugmeler: {
+    flexDirection: 'row',
+    gap: space.sm,
+    flexWrap: 'wrap',
+    paddingTop: space.sm,
+  },
   haberler: { paddingTop: space.xs },
 });
