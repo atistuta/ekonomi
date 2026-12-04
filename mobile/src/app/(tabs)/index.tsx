@@ -74,6 +74,7 @@ import {
   TickerRow,
   VeriYok,
 } from '@/components';
+import { altSayfa, metin, useDil } from '@/lib/dil';
 import { ProfilKart } from '@/components/anket';
 import { TemaKart } from '@/components/kesfet';
 import { BildirimKart, GundemKart, ListelerKart } from '@/components/liste';
@@ -91,8 +92,15 @@ const YAKINLIK_METIN: Record<string, string> = {
   far: 'bandın uzağında',
 };
 
+// Alt sayfalar — önizleme SUBS.lists.
+const ALT = ['lists', 'universe'] as const;
+type Alt = (typeof ALT)[number];
+
 export default function EvrenScreen() {
   const { colors } = useTheme();
+  const dil = useDil();
+  const [alt, setAlt] = useState<Alt>('lists');
+  const { ad, acik } = altSayfa(dil, alt);
   const liste = useListe();
   const hazir = useHazir();
   // Anket kaydı YALNIZ EKRAN AYARI: hangi vade penceresi önce açılır,
@@ -127,130 +135,128 @@ export default function EvrenScreen() {
   );
   const { durum, veri, hata, yenile, taze } = useIstek(cagri, liste.join(',') + ':' + vade, {
     // `hazir`: depo okuması bitmeden motora gitmeyiz (bkz. api/liste.ts).
-    etkin: hazir && liste.length > 0,
+    etkin: hazir && liste.length > 0 && alt === 'universe',
   });
 
   const satirlar: RecommendRow[] = veri?.sonuclar ?? [];
 
   return (
     <ScreenShell
-      title="Evren"
-      subtitle="Listelerinden kurulan hisse evreni — her sayı motor API'den gelir."
-      scroll={false}
+      title={ad}
+      subtitle={acik}
+      subs={ALT}
+      sub={alt}
+      subEtiket={(k) => metin(dil, `alt.${k}`)}
+      onSub={setAlt}
+      scroll={alt !== 'universe'}
       note={
         kayitBudandiMi()
           ? 'Liste cihazda saklanıyor. Önceki kayıttan okunamayan satırlar atlandı.'
           : 'Liste cihazda saklanıyor; bulut senkronu kurulu değil.'
       }>
-      <FlatList
-        data={satirlar}
-        keyExtractor={(r) => r.sym}
-        style={styles.liste}
-        contentContainerStyle={styles.listeIc}
-        refreshControl={
-          <RefreshControl
-            refreshing={taze && durum === 'veri'}
-            onRefresh={yenile}
-            tintColor={colors.vurgu}
-          />
-        }
-        ListHeaderComponent={
-          <View style={styles.basliklar}>
-            <Durum
-              durum={hazir ? durum : 'yukleniyor'}
-              hata={hata}
-              yenile={yenile}
-              iskelet={Math.max(liste.length, 3)}
-              sekil="satir"
-              bosMetin="Takip listesi boş. Arama sekmesinden sembol ekle."
+      {alt === 'universe' ? (
+        <FlatList
+          data={satirlar}
+          keyExtractor={(r) => r.sym}
+          style={styles.liste}
+          contentContainerStyle={styles.listeIc}
+          refreshControl={
+            <RefreshControl
+              refreshing={taze && durum === 'veri'}
+              onRefresh={yenile}
+              tintColor={colors.vurgu}
             />
-            {durum === 'veri' && veri ? (
-              <View style={styles.ozet}>
-                {/* NEDEN ROZET SATIRLARIN ÜSTÜNDE: eksik ölçüm künye
-                    satırı olarak altta dururken kullanıcı sayıları
-                    okuduktan SONRA eksikliği öğreniyordu. `atlanan`
-                    da aynı yere taşındı: ölçülmeyen sembolü listenin
-                    dibinde söylemek, olmayan satırı aramasına yol
-                    açıyor. */}
-                <OlcumEksikRozet kaynak={veri} />
-                {veri.atlanan.length ? (
-                  <Text style={[type.micro, { color: colors.vurgu }]}>
-                    {'Zaman bütçesi doldu, ölçülmeyenler: ' + veri.atlanan.join(', ')}
+          }
+          ListHeaderComponent={
+            <View style={styles.basliklar}>
+              <Durum
+                durum={hazir ? durum : 'yukleniyor'}
+                hata={hata}
+                yenile={yenile}
+                iskelet={Math.max(liste.length, 3)}
+                sekil="satir"
+                bosMetin="Takip listesi boş. Arama sekmesinden sembol ekle."
+              />
+              {durum === 'veri' && veri ? (
+                <View style={styles.ozet}>
+                  {/* NEDEN ROZET SATIRLARIN ÜSTÜNDE: eksik ölçüm künye
+                      satırı olarak altta dururken kullanıcı sayıları
+                      okuduktan SONRA eksikliği öğreniyordu. `atlanan`
+                      da aynı yere taşındı: ölçülmeyen sembolü listenin
+                      dibinde söylemek, olmayan satırı aramasına yol
+                      açıyor. */}
+                  <OlcumEksikRozet kaynak={veri} />
+                  {veri.atlanan.length ? (
+                    <Text style={[type.micro, { color: colors.vurgu }]}>
+                      {'Zaman bütçesi doldu, ölçülmeyenler: ' + veri.atlanan.join(', ')}
+                    </Text>
+                  ) : null}
+                  <Text style={[type.micro, { color: colors.textFaint }]}>
+                    {'Vade: ' + veri.vade + ' · motor ' + veri.surum.motor}
                   </Text>
-                ) : null}
-                <Text style={[type.micro, { color: colors.textFaint }]}>
-                  {'Vade: ' + veri.vade + ' · motor ' + veri.surum.motor}
-                </Text>
-              </View>
-            ) : null}
-          </View>
-        }
-        ListEmptyComponent={
-          durum === 'veri' ? (
-            <VeriYok metin="Motor bu semboller için sonuç döndürmedi." />
-          ) : null
-        }
-        renderItem={({ item }) => <Satir satir={item} />}
-        // NEDEN ALTLIK (ListFooterComponent) VE KARDEŞ KART DEĞİL:
-        // ScreenShell `scroll={false}` ile geldiği için bu ekranda TEK
-        // kaydırıcı FlatList'in kendisi. Liste yönetimi kartlarını
-        // FlatList'in KARDEŞİ yapmak ya ekranı iki ayrı kaydırma
-        // alanına bölüyor (içe geçmiş kaydırma uyarısı) ya da kartları
-        // sabit yüksekliğe sıkıştırıyordu. Altlık, aynı kaydırıcının
-        // sonuna ekliyor.
-        ListFooterComponent={
-          <View style={styles.altlik}>
-            {/* ŞERİT F7: web'in `renderLists`/`renderListBlock` yüzeyi —
-                adlandırılmış listeler, evren anahtarı, ekle/çıkar/sil.
-                Aynı `sb:lists` kaydını yazıyor, ikinci kayıt açmıyor. */}
-            <ListelerKart />
+                </View>
+              ) : null}
+            </View>
+          }
+          ListEmptyComponent={
+            durum === 'veri' ? (
+              <VeriYok metin="Motor bu semboller için sonuç döndürmedi." />
+            ) : null
+          }
+          renderItem={({ item }) => <Satir satir={item} />}
+        />
+      ) : (
+        <View style={styles.altlik}>
+          {/* ŞERİT F7: web'in `renderLists`/`renderListBlock` yüzeyi —
+              adlandırılmış listeler, evren anahtarı, ekle/çıkar/sil.
+              Aynı `sb:lists` kaydını yazıyor, ikinci kayıt açmıyor. */}
+          <ListelerKart />
 
-            {/* PROcess: evreni KURMA yüzeyi — serbest metinle tema
-                araması (`/api/theme`). Keşfet'teki kartın AYNISI, yeni
-                uç yok, ikinci istek deseni yok; buraya kondu çünkü
-                adayları listeye eklemek bu sekmenin işi. Kısayol
-                çipleri anket yanıtından geliyor; yanıt yoksa anketin
-                hazır çipleri basılıyor (kapalı küme değil, uç serbest
-                metin alıyor). */}
-            <TemaKart
-              cipler={profil.temalar.length ? profil.temalar : ANKET_TEMA_CIPLERI}
-              onSembol={(sym, pazar) => hisseAc(sym, pazar ?? null)}
-            />
+          {/* PROcess: evreni KURMA yüzeyi — serbest metinle tema
+              araması (`/api/theme`). Keşfet'teki kartın AYNISI, yeni
+              uç yok, ikinci istek deseni yok; buraya kondu çünkü
+              adayları listeye eklemek bu sekmenin işi. Kısayol
+              çipleri anket yanıtından geliyor; yanıt yoksa anketin
+              hazır çipleri basılıyor (kapalı küme değil, uç serbest
+              metin alıyor). */}
+          <TemaKart
+            cipler={profil.temalar.length ? profil.temalar : ANKET_TEMA_CIPLERI}
+            onSembol={(sym, pazar) => hisseAc(sym, pazar ?? null)}
+          />
 
-            {/* PROcess: 🌍 dünya gündemi anahtarı. Liste başına zil
-                bayrağından AYRI (o PUSH evrenini kuruyor); bu satır
-                hiçbir listeye bağlı değil. Ucun konu başına tercihi
-                OLMADIĞINI kart kendi içinde yazıyor. */}
-            <GundemKart />
+          {/* PROcess: 🌍 dünya gündemi anahtarı. Liste başına zil
+              bayrağından AYRI (o PUSH evrenini kuruyor); bu satır
+              hiçbir listeye bağlı değil. Ucun konu başına tercihi
+              OLMADIĞINI kart kendi içinde yazıyor. */}
+          <GundemKart />
 
-            {/* ŞERİT B: telefon bildiriminin CİHAZ yüzeyi. `SenkronKart`
-                LİSTELERİ buluta taşıyor (o kart `ListelerKart`ın en
-                altında duruyor, ölçüldü: ListelerKart.tsx:109), bu kart
-                ise CİHAZI bildirim kümesine kaydediyor — ikisi ayrı
-                ölçüm, biri ötekinin yerine geçmiyor. Bu yüzden hemen
-                `ListelerKart`ın ARDINA, yani senkron kartının yanına
-                kondu. YENİ SEKME AÇILMADI. */}
-            <BildirimKart />
+          {/* ŞERİT B: telefon bildiriminin CİHAZ yüzeyi. `SenkronKart`
+              LİSTELERİ buluta taşıyor (o kart `ListelerKart`ın en
+              altında duruyor, ölçüldü: ListelerKart.tsx:109), bu kart
+              ise CİHAZI bildirim kümesine kaydediyor — ikisi ayrı
+              ölçüm, biri ötekinin yerine geçmiyor. Bu yüzden hemen
+              `ListelerKart`ın ARDINA, yani senkron kartının yanına
+              kondu. YENİ SEKME AÇILMADI. */}
+          <BildirimKart />
 
-            {/* PROcess: hangi ayarın NEREDEN geldiği + anketi geri alma
-                yolu. Künye grubunda, saklama kartının yanında. */}
-            <ProfilKart />
+          {/* PROcess: hangi ayarın NEREDEN geldiği + anketi geri alma
+              yolu. Künye grubunda, saklama kartının yanında. */}
+          <ProfilKart />
 
-            <Card title="Liste nerede saklanıyor?">
-              <Text style={[type.small, { color: colors.textDim }]}>
-                {depoOk === null
-                  ? 'Yerel kayıt ölçülüyor…'
-                  : depoOk
-                    ? 'Bu cihazda saklanıyor: uygulamayı kapatıp açsan liste yerinde durur.'
-                    : 'Bu cihazda saklanamıyor (depoya yazılamadı): liste yalnız bu oturum boyunca durur.'}
-              </Text>
-              <Text style={[type.small, { color: colors.textDim }]}>
-                {senkron.ok ? 'Bulut senkronu yapılandırıldı.' : senkron.message}
-              </Text>
-            </Card>
-          </View>
-        }
-      />
+          <Card title="Liste nerede saklanıyor?">
+            <Text style={[type.small, { color: colors.textDim }]}>
+              {depoOk === null
+                ? 'Yerel kayıt ölçülüyor…'
+                : depoOk
+                  ? 'Bu cihazda saklanıyor: uygulamayı kapatıp açsan liste yerinde durur.'
+                  : 'Bu cihazda saklanamıyor (depoya yazılamadı): liste yalnız bu oturum boyunca durur.'}
+            </Text>
+            <Text style={[type.small, { color: colors.textDim }]}>
+              {senkron.ok ? 'Bulut senkronu yapılandırıldı.' : senkron.message}
+            </Text>
+          </Card>
+        </View>
+      )}
     </ScreenShell>
   );
 }

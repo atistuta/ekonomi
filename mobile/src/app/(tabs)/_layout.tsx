@@ -41,11 +41,11 @@
 // =====================================================================
 
 import { Tabs } from 'expo-router/js-tabs';
-import { type ColorValue } from 'react-native';
+import { StyleSheet, View, type ColorValue } from 'react-native';
 
 import { TabIkon, type TabIkonAd } from '@/components';
 import { metin, useDil } from '@/lib/dil';
-import { type, useTheme, weight } from '@/theme';
+import { useTheme, weight } from '@/theme';
 
 /**
  * Sekme ikonu — renk sekme durumundan gelir.
@@ -57,8 +57,20 @@ import { type, useTheme, weight } from '@/theme';
  * SVG `stroke` string istedigi icin burada tek yerde metne cevriliyor;
  * nesne gelirse tema altinina dusuyoruz (ikon KAYBOLMUYOR).
  */
-function ikonCiz(ad: TabIkonAd, color: ColorValue, yedek: string) {
-  return <TabIkon ad={ad} color={typeof color === 'string' ? color : yedek} />;
+function ikonCiz(
+  ad: TabIkonAd,
+  color: ColorValue,
+  yedek: string,
+  secili: boolean,
+  dawn: string,
+) {
+  // Önizleme `.tb .on::before`: seçili sekmenin üstünde 2px ŞAFAK çizgisi.
+  return (
+    <View style={styles.ikonKap}>
+      {secili ? <View style={[styles.gosterge, { backgroundColor: dawn }]} /> : null}
+      <TabIkon ad={ad} color={typeof color === 'string' ? color : yedek} />
+    </View>
+  );
 }
 
 export default function TabsLayout() {
@@ -75,47 +87,59 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.bg,
           borderTopColor: colors.border,
+          paddingTop: 8,
         },
+        // Önizleme `.tb`: 10px etiket, normal ağırlık.
         tabBarLabelStyle: {
-          fontSize: type.micro.fontSize,
-          fontWeight: weight.bold,
+          fontSize: 10,
+          fontWeight: weight.regular,
         },
       }}>
       <Tabs.Screen
         name="index"
         options={{
           title: metin(dil, 'sekme.listeler'),
-          tabBarIcon: ({ color }) => ikonCiz('listeler', color, colors.vurgu),
+          tabBarIcon: ({ color, focused }) =>
+            ikonCiz('listeler', color, colors.vurgu, focused, colors.dawn),
         }}
       />
       <Tabs.Screen
         name="bugun"
         options={{
           title: metin(dil, 'sekme.bugun'),
-          tabBarIcon: ({ color }) => ikonCiz('bugun', color, colors.vurgu),
+          tabBarIcon: ({ color, focused }) =>
+            ikonCiz('bugun', color, colors.vurgu, focused, colors.dawn),
         }}
       />
       <Tabs.Screen
         name="kesfet"
         options={{
           title: metin(dil, 'sekme.kesfet'),
-          tabBarIcon: ({ color }) => ikonCiz('kesfet', color, colors.vurgu),
+          tabBarIcon: ({ color, focused }) =>
+            ikonCiz('kesfet', color, colors.vurgu, focused, colors.dawn),
         }}
       />
       <Tabs.Screen
         name="analiz"
         options={{
           title: metin(dil, 'sekme.analiz'),
-          tabBarIcon: ({ color }) => ikonCiz('analiz', color, colors.vurgu),
+          tabBarIcon: ({ color, focused }) =>
+            ikonCiz('analiz', color, colors.vurgu, focused, colors.dawn),
         }}
       />
       <Tabs.Screen
         name="arama"
         options={{
           title: metin(dil, 'sekme.arama'),
-          tabBarIcon: ({ color }) => ikonCiz('arama', color, colors.vurgu),
+          tabBarIcon: ({ color, focused }) =>
+            ikonCiz('arama', color, colors.vurgu, focused, colors.dawn),
         }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  ikonKap: { alignItems: 'center', justifyContent: 'center' },
+  gosterge: { position: 'absolute', top: -10, width: 22, height: 2, borderRadius: 1 },
+});
