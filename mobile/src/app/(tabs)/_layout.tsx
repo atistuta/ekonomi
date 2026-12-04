@@ -16,6 +16,10 @@
 //  listeler olacak"). Rota adı (`index`) ve sekme sırası DOKUNULMADI —
 //  derin bağlantılar ve kas hafızası korunuyor.
 //
+//  İNGİLİZCE ETİKET (Konsept B, 2026-12-04, kullanıcı onayı): ad metni
+//  `lib/dil.ts` sözlüğünden gelir (Lists · Today · Discover · Analysis ·
+//  Search). Sıra, sayı, rota adları DEĞİŞMEDİ.
+//
 //  NEDEN `expo-router/js-tabs`: kökten `import { Tabs } from
 //  'expo-router'` bu sürümde KULLANIM DIŞI (ÖLÇÜLDÜ: exports.d.ts:41
 //  "@deprecated Use `import { Tabs } from 'expo-router/js-tabs'`").
@@ -40,6 +44,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { type ColorValue } from 'react-native';
 
 import { TabIkon, type TabIkonAd } from '@/components';
+import { metin, useDil } from '@/lib/dil';
 import { type, useTheme, weight } from '@/theme';
 
 /**
@@ -58,16 +63,17 @@ function ikonCiz(ad: TabIkonAd, color: ColorValue, yedek: string) {
 
 export default function TabsLayout() {
   const { colors } = useTheme();
+  const dil = useDil();
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: colors.bg },
-        tabBarActiveTintColor: colors.vurgu,
-        tabBarInactiveTintColor: colors.textDim,
+        tabBarActiveTintColor: colors.text,
+        tabBarInactiveTintColor: colors.textFaint,
         tabBarStyle: {
-          backgroundColor: colors.bgSoft,
+          backgroundColor: colors.bg,
           borderTopColor: colors.border,
         },
         tabBarLabelStyle: {
@@ -78,35 +84,35 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Evren',
+          title: metin(dil, 'sekme.listeler'),
           tabBarIcon: ({ color }) => ikonCiz('listeler', color, colors.vurgu),
         }}
       />
       <Tabs.Screen
         name="bugun"
         options={{
-          title: 'Bugün',
+          title: metin(dil, 'sekme.bugun'),
           tabBarIcon: ({ color }) => ikonCiz('bugun', color, colors.vurgu),
         }}
       />
       <Tabs.Screen
         name="kesfet"
         options={{
-          title: 'Keşfet',
+          title: metin(dil, 'sekme.kesfet'),
           tabBarIcon: ({ color }) => ikonCiz('kesfet', color, colors.vurgu),
         }}
       />
       <Tabs.Screen
         name="analiz"
         options={{
-          title: 'Analiz',
+          title: metin(dil, 'sekme.analiz'),
           tabBarIcon: ({ color }) => ikonCiz('analiz', color, colors.vurgu),
         }}
       />
       <Tabs.Screen
         name="arama"
         options={{
-          title: 'Arama',
+          title: metin(dil, 'sekme.arama'),
           tabBarIcon: ({ color }) => ikonCiz('arama', color, colors.vurgu),
         }}
       />

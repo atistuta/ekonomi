@@ -89,81 +89,84 @@ export type ColorTokens = {
   sector: readonly string[];
 };
 
-/** Koyu tema — BİRİNCİL. Ürün bu renklerle tasarlandı. */
+/**
+ * Koyu tema — Konsept B "gece". Değerler PROcess US önizlemesindeki
+ * TELEFON paletinden (`.phone[data-mode="dark"]`, --p-*) birebir.
+ * (İlk sürüm yanlışlıkla sayfa paletini almıştı; 2026-12-04 düzeltildi.)
+ */
 export const darkColors: ColorTokens = {
-  // Konsept B "gece" (docs/tanitim önizlemesi, 2026-12-03)
-  bg: '#0B0F17',
-  bgSoft: '#0F141E',
-  bgCard: '#121825',
-  bgElevated: '#172033',
-  bgPressed: '#1C2638',
+  bg: '#0C1019', // --p-bg
+  bgSoft: '#10151F',
+  bgCard: '#131A27', // --p-card
+  bgElevated: '#1A2232', // --p-chip
+  bgPressed: '#1F2839',
 
-  border: '#263044',
+  border: '#232C3D', // --p-line
   borderStrong: '#3A4660',
 
-  text: '#E9EEF6',
-  textDim: '#A3ADC0',
-  textFaint: '#6F7A90',
-  textOnAccent: '#0B0F17',
+  text: '#EEF2F8', // --p-text
+  textDim: '#8E98AD', // --p-dim
+  textFaint: '#5E6880', // --p-faint
+  textOnAccent: '#0C1019',
 
-  vurgu: '#8EA4FF',
-  vurguSoft: 'rgba(142, 164, 255, 0.16)',
+  vurgu: '#7B96FF', // --p-acc
+  vurguSoft: 'rgba(123, 150, 255, 0.16)',
 
-  dawn: '#F0B24A',
+  dawn: '#F0B24A', // --p-dawn
   dawnSoft: 'rgba(240, 178, 74, 0.16)',
 
-  positive: '#45C493',
+  positive: '#45C493', // --p-pos
   positiveSoft: 'rgba(69, 196, 147, 0.15)',
-  negative: '#F07A68',
+  negative: '#F07A68', // --p-neg
   negativeSoft: 'rgba(240, 122, 104, 0.15)',
-  neutral: '#A3ADC0',
-  neutralSoft: 'rgba(163, 173, 192, 0.14)',
-  info: '#8EA4FF',
-  infoSoft: 'rgba(142, 164, 255, 0.14)',
+  neutral: '#8E98AD',
+  neutralSoft: 'rgba(142, 152, 173, 0.14)',
+  info: '#7B96FF',
+  infoSoft: 'rgba(123, 150, 255, 0.14)',
 
-  skeleton: '#172033',
-  skeletonHighlight: '#212C42',
+  skeleton: '#1A2232',
+  skeletonHighlight: '#232C3D',
 
-  sector: ['#F0B24A', '#8EA4FF', '#45C493', '#B98BD9', '#E09A5F', '#6FA8B5'],
+  sector: ['#F0B24A', '#7B96FF', '#45C493', '#B98BD9', '#E09A5F', '#6FA8B5'],
 };
 
 /**
- * Açık tema — Konsept B "sabah". Değerler önizlemeden birebir; kontrast
- * oranları henüz cihazda ÖLÇÜLMEDİ.
+ * Açık tema — Konsept B "sabah". Telefon paleti
+ * (`.phone[data-mode="light"]`, --p-*) birebir. Kontrast oranları
+ * henüz cihazda ÖLÇÜLMEDİ.
  */
 export const lightColors: ColorTokens = {
-  // Konsept B "sabah" (docs/tanitim önizlemesi, 2026-12-03)
-  bg: '#E8EBEF',
-  bgSoft: '#EEF1F4',
-  bgCard: '#F4F6F8',
-  bgElevated: '#FFFFFF',
-  bgPressed: '#DDE2E9',
+  bg: '#F3F5F8', // --p-bg
+  bgSoft: '#EDF0F4',
+  bgCard: '#FFFFFF', // --p-card
+  bgElevated: '#E7EBF1', // --p-chip
+  bgPressed: '#DDE2EA',
 
-  border: '#C9CFD8',
+  border: '#DDE2EA', // --p-line
   borderStrong: '#A9B1BE',
 
-  text: '#10151F',
-  textDim: '#4F596B',
-  textFaint: '#7A8496',
+  text: '#0F1726', // --p-text
+  textDim: '#5A6478', // --p-dim
+  textFaint: '#8A93A5', // --p-faint
   textOnAccent: '#FFFFFF',
 
-  vurgu: '#2346D6',
+  vurgu: '#2346D6', // --p-acc
   vurguSoft: 'rgba(35, 70, 214, 0.12)',
 
-  dawn: '#B9740F',
-  dawnSoft: 'rgba(185, 116, 15, 0.12)',
+  dawn: '#C9821A', // --p-dawn
+  dawnSoft: 'rgba(201, 130, 26, 0.12)',
 
-  positive: '#0E7F55',
-  positiveSoft: 'rgba(14, 127, 85, 0.12)',
-  negative: '#B83A2A',
-  negativeSoft: 'rgba(184, 58, 42, 0.12)',
-  neutral: '#4F596B',
-  neutralSoft: 'rgba(79, 89, 107, 0.12)',
+  positive: '#0E8A5C', // --p-pos
+  positiveSoft: 'rgba(14, 138, 92, 0.12)',
+  negative: '#C23B2A', // --p-neg
+  negativeSoft: 'rgba(194, 59, 42, 0.12)',
+  neutral: '#5A6478',
+  neutralSoft: 'rgba(90, 100, 120, 0.12)',
   info: '#2346D6',
   infoSoft: 'rgba(35, 70, 214, 0.12)',
 
-  skeleton: '#DDE2E9',
-  skeletonHighlight: '#EEF1F4',
+  skeleton: '#E7EBF1',
+  skeletonHighlight: '#F3F5F8',
 
-  sector: ['#9C6F1E', '#2346D6', '#0E7F55', '#7B4FA8', '#A65A1E', '#3E7A86'],
+  sector: ['#9C6F1E', '#2346D6', '#0E8A5C', '#7B4FA8', '#A65A1E', '#3E7A86'],
 };

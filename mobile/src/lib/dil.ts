@@ -23,6 +23,11 @@ const SOZLUK: Record<string, { en: string; tr: string }> = {
   'seans.sonrasi': { en: 'After hours', tr: 'Seans sonrası' },
   'seans.tatil': { en: 'Market holiday', tr: 'Borsa tatili' },
   'seans.haftasonu': { en: 'Weekend', tr: 'Hafta sonu' },
+  'sekme.listeler': { en: 'Lists', tr: 'Listeler' },
+  'sekme.bugun': { en: 'Today', tr: 'Bugün' },
+  'sekme.kesfet': { en: 'Discover', tr: 'Keşfet' },
+  'sekme.analiz': { en: 'Analysis', tr: 'Analiz' },
+  'sekme.arama': { en: 'Search', tr: 'Arama' },
 };
 
 /** Yürürlükteki dil. Şimdilik sabit 'en' (bkz. başlık). */
