@@ -3,7 +3,8 @@
 // ---------------------------------------------------------------------
 //  NE: 04:00 → 20:00 ET ekseni; normal seans (9:30-16:00) kalın iz,
 //  "şimdi"ye kadar ŞAFAK (amber) dolgu ve nokta. Altında dört saat
-//  etiketi ve tek satır evre metni ("Market open · 10:45 ET").
+//  etiketi. Evre metni ("Market open · 10:45 ET") GÖRÜNMEZ — önizleme
+//  `.ufuk` yalnız şerit + saatler; metin erişilebilirlik etiketinde kalır.
 //
 //  NEDEN ŞAFAK RENGİ YALNIZ BURADA: Konsept B kuralı — amber yalnız
 //  ZAMANI anlatır. Fiyat yönü yeşil/kırmızı + ▲▼ ile kalır; ikisi
@@ -96,9 +97,6 @@ export function SeansUfku() {
           </Text>
         ))}
       </View>
-      <Text style={[styles.evre, { color: colors.textDim }]} numberOfLines={1}>
-        {satir}
-      </Text>
     </View>
   );
 }
@@ -121,13 +119,4 @@ const styles = StyleSheet.create({
   },
   etiketler: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 2 },
   etiket: { fontFamily: aile.mono, fontSize: 9, lineHeight: 12, ...numeric },
-  evre: {
-    fontFamily: aile.mono,
-    fontSize: 10,
-    lineHeight: 14,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
-    marginTop: space.xxs,
-    ...numeric,
-  },
 });

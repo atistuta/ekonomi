@@ -51,10 +51,9 @@
 // =====================================================================
 
 import { useCallback, useEffect, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import {
-  cikar,
   fetchRecommend,
   kayitBudandiMi,
   useHazir,
@@ -64,16 +63,7 @@ import {
 } from '@/api';
 import { profilVade, profilYukle, useProfil } from '@/api/depo';
 import { getSupabase } from '@/api/supabase';
-import {
-  Card,
-  Durum,
-  Dugme,
-  OlcumEksikRozet,
-  Pill,
-  ScreenShell,
-  TickerRow,
-  VeriYok,
-} from '@/components';
+import { Card, Durum, OlcumEksikRozet, ScreenShell, VeriYok } from '@/components';
 import { altSayfa, metin, useDil } from '@/lib/dil';
 import { ProfilKart } from '@/components/anket';
 import { TemaKart } from '@/components/kesfet';
@@ -82,14 +72,14 @@ import { ANKET_TEMA_CIPLERI } from '@/lib/anket';
 import { formatPrice, formatScore } from '@/lib/format';
 import { hisseAc } from '@/lib/gezinme';
 import { depoCalisiyorMu } from '@/lib/kalici';
-import { space, type, useTheme } from '@/theme';
+import { aile, numeric, space, type, useTheme } from '@/theme';
 
-/** Yakınlık durumunun Türkçe karşılığı. SABİT KÜME (motordan: api/_motor.js). */
+/** Yakınlık durumunun İngilizce karşılığı. SABİT KÜME (motordan: api/_motor.js). */
 const YAKINLIK_METIN: Record<string, string> = {
-  in: 'bandın içinde',
-  below: 'bandın altında',
-  near: 'banda yakın',
-  far: 'bandın uzağında',
+  in: 'in entry zone',
+  below: 'below entry zone',
+  near: 'near entry zone',
+  far: 'far from entry zone',
 };
 
 // Alt sayfalar — önizleme SUBS.lists.
@@ -138,7 +128,8 @@ export default function EvrenScreen() {
     etkin: hazir && liste.length > 0 && alt === 'universe',
   });
 
-  const satirlar: RecommendRow[] = veri?.sonuclar ?? [];
+  // ABD pivotu (2026-12-02): BIST gizli, silinmedi — motor yine ölçüyor.
+  const satirlar: RecommendRow[] = (veri?.sonuclar ?? []).filter((r) => r.market !== 'BIST');
 
   return (
     <ScreenShell
@@ -188,11 +179,11 @@ export default function EvrenScreen() {
                   <OlcumEksikRozet kaynak={veri} />
                   {veri.atlanan.length ? (
                     <Text style={[type.micro, { color: colors.vurgu }]}>
-                      {'Zaman bütçesi doldu, ölçülmeyenler: ' + veri.atlanan.join(', ')}
+                      {'Time budget ran out, not measured: ' + veri.atlanan.join(', ')}
                     </Text>
                   ) : null}
                   <Text style={[type.micro, { color: colors.textFaint }]}>
-                    {'Vade: ' + veri.vade + ' · motor ' + veri.surum.motor}
+                    {'Horizon: ' + veri.vade + ' · engine ' + veri.surum.motor}
                   </Text>
                 </View>
               ) : null}
@@ -200,7 +191,7 @@ export default function EvrenScreen() {
           }
           ListEmptyComponent={
             durum === 'veri' ? (
-              <VeriYok metin="Motor bu semboller için sonuç döndürmedi." />
+              <VeriYok metin="The engine returned no result for these symbols." />
             ) : null
           }
           renderItem={({ item }) => <Satir satir={item} />}
@@ -261,71 +252,63 @@ export default function EvrenScreen() {
   );
 }
 
-/** Tek satır. Gösterdiği HER değer uçtan gelen bir alan. */
+/**
+ * Tek satır — önizleme `.r` (sembol · bant · fiyat · skor), ince üst çizgi.
+ * Gösterdiği HER değer uçtan gelen bir alan; skor istemcide hesaplanmaz.
+ * Çıkarma Lists alt sayfasındaki `ListelerKart`ta (önizlemede satırda düğme yok).
+ */
 function Satir({ satir }: { satir: RecommendRow }) {
   const { colors } = useTheme();
   const fiyat = satir.plan?.seviye?.price ?? satir.fa.price;
   const skor = satir.composite.blendedShown;
   const bant = satir.composite.band;
   const yakinlik = satir.plan?.yakinlik?.state;
+  const alt = [bant, yakinlik ? (YAKINLIK_METIN[yakinlik] ?? yakinlik) : null]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
-    <View style={styles.satirKab}>
-      <TickerRow
-        symbol={satir.sym}
-        name={satir.market === 'BIST' ? 'Borsa İstanbul' : 'ABD'}
-        price={fiyat}
-        currency={satir.market === 'BIST' ? 'TRY' : null}
-        changePct={null}
-        style={styles.satirTicker}
-        // `pazar`: uc BIST sembolunu sonek SILEREK donduruyor; detay
-        // ekrani bu bilgiyle `.IS`'i geri kazaniyor (bkz. o ekran).
-        // TASARIM TURU 2: cagri bicimi `lib/gezinme.ts` kalibina alindi
-        // (ayni rotaya iki ayri bicimde gidiliyordu); params AYNI.
-        onPress={() => hisseAc(satir.sym, satir.market)}
-        right={
-          <View style={styles.sag}>
-            {/* NEDEN FIYAT BURADA: `right` verildiginde TickerRow kendi fiyat
-                blogunu basmiyor (bkz. TickerRow). Fiyat hala UCTAN gelen ham
-                sayi; yalniz tr-TR bicimlendirmesi istemcide. */}
-            <Text style={[type.bodyBold, { color: colors.text }]} numberOfLines={1}>
-              {formatPrice(fiyat, satir.market === 'BIST' ? 'TRY' : null)}
-            </Text>
-            <Pill
-              label={'Bileşke ' + formatScore(skor)}
-              tone={typeof skor === 'number' ? 'info' : 'neutral'}
-              glyph={null}
-              size="sm"
-            />
-            <Text style={[type.micro, { color: colors.textDim }]} numberOfLines={1}>
-              {bant ?? 'bant ölçülemedi'}
-            </Text>
-            {yakinlik ? (
-              <Text style={[type.micro, { color: colors.textFaint }]} numberOfLines={1}>
-                {YAKINLIK_METIN[yakinlik] ?? yakinlik}
-              </Text>
-            ) : null}
-          </View>
-        }
-      />
-      <Dugme
-        label="Çıkar"
-        size="sm"
-        variant="outline"
-        tone="neutral"
-        onPress={() => cikar(satir.sym)}
-      />
-    </View>
+    <Pressable
+      onPress={() => hisseAc(satir.sym, satir.market)}
+      accessibilityRole="button"
+      style={({ pressed }) => [
+        styles.r,
+        { borderTopColor: colors.border },
+        pressed && { backgroundColor: colors.bgPressed },
+      ]}>
+      <Text style={[styles.rS, { color: colors.text }]} numberOfLines={1}>
+        {satir.sym}
+      </Text>
+      <Text style={[styles.rNm, { color: colors.textDim }]} numberOfLines={1}>
+        {alt || '—'}
+      </Text>
+      <Text style={[styles.rP, { color: colors.text }]} numberOfLines={1}>
+        {formatPrice(fiyat, null)}
+      </Text>
+      <Text style={[styles.rSc, { color: colors.text }]} numberOfLines={1}>
+        {formatScore(skor)}
+      </Text>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   liste: { flex: 1 },
-  listeIc: { gap: space.sm, paddingBottom: space.md },
+  listeIc: { paddingBottom: space.md },
   basliklar: { gap: space.sm },
   altlik: { gap: space.sm, paddingTop: space.md },
   ozet: { gap: space.xs },
-  satirKab: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  satirTicker: { flex: 1 },
-  sag: { alignItems: 'flex-end', gap: 2 },
+  // Önizleme `.r`: padding 9 0, üst ince çizgi, aralık 8.
+  r: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9, borderTopWidth: 1 },
+  rS: { width: 48, fontFamily: aile.mono, fontSize: 13, fontWeight: '600' },
+  rNm: { flex: 1, minWidth: 0, fontSize: 12 },
+  rP: { fontFamily: aile.mono, fontSize: 12, textAlign: 'right', ...numeric },
+  rSc: {
+    width: 28,
+    fontFamily: aile.mono,
+    fontSize: 12,
+    fontWeight: '600',
+    textAlign: 'right',
+    ...numeric,
+  },
 });

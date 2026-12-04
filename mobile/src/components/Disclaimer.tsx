@@ -21,8 +21,12 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-na
 
 import { radius, space, type, useTheme } from '@/theme';
 
-/** Değişmez cümle. Hiçbir yerde yeniden yazılmaz, buradan okunur. */
-export const DISCLAIMER_TEXT = 'Bilgi amaçlıdır, yatırım tavsiyesi değildir.';
+/**
+ * Değişmez cümle. Hiçbir yerde yeniden yazılmaz, buradan okunur.
+ * İngilizce ana dil (önizleme `disc`); TR: "Bilgi amaçlıdır, yatırım
+ * tavsiyesi değildir." — dil seçimi gelince `useDil()` ile seçilecek.
+ */
+export const DISCLAIMER_TEXT = 'For informational purposes only. Not investment advice.';
 
 export type DisclaimerProps = {
   /**

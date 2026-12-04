@@ -21,8 +21,11 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-/** Ürün dili tek: Türkçe. Ondalık virgül, binlik nokta. */
-const LOCALE = 'tr-TR';
+/**
+ * ABD pivotu (2026-12-02): ana dil İngilizce, yalnız ABD borsaları →
+ * ondalık NOKTA, binlik virgül (önizleme `process-us.html` ile aynı).
+ */
+const LOCALE = 'en-US';
 
 /** Ölçülemeyen / gelmeyen değerin görünen hâli. */
 export const EMPTY = '—';
@@ -160,20 +163,20 @@ export function formatBandUzakligi(dAtr: number | null | undefined): string {
   return `tipik günlük salınımın ${formatOran(d, d < 3 ? 1 : 0)} katı kadar uzakta`;
 }
 
-/** Hacim / piyasa değeri gibi büyük sayılar: 1,2 Mr · 340 Mn · 12 B. */
+/** Hacim / piyasa değeri gibi büyük sayılar: 1.2B · 340M · 12K. */
 export function formatCompact(value: number | null | undefined): string {
   if (!isNum(value)) return EMPTY;
   const abs = Math.abs(value);
   const units: [number, string][] = [
-    [1e12, 'Tn'],
-    [1e9, 'Mr'],
-    [1e6, 'Mn'],
-    [1e3, 'B'],
+    [1e12, 'T'],
+    [1e9, 'B'],
+    [1e6, 'M'],
+    [1e3, 'K'],
   ];
   for (const [scale, suffix] of units) {
     if (abs >= scale) {
       const n = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 }).format(value / scale);
-      return `${n} ${suffix}`;
+      return `${n}${suffix}`;
     }
   }
   return new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 }).format(value);
