@@ -30,10 +30,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Disclaimer } from './Disclaimer';
 import { SeansUfku } from './SeansUfku';
-import { aile, gutter, maxContentWidth, space, type, useTheme, weight } from '@/theme';
+import { SubBar } from './SubBar';
+import { aile, gutter, maxContentWidth, space, useTheme, weight } from '@/theme';
 
-export type ScreenShellProps = {
-  /** Ekran başlığı — sekme adıyla aynı olmalı (web menüsüyle hizalı). */
+export type ScreenShellProps<K extends string = string> = {
+  /** Ekran başlığı — önizlemede alt sayfanın adı (`.ttl`). */
   title: string;
   /** Tek satır: ekranın NE yaptığı. Boş bırakılabilir. */
   subtitle?: string;
@@ -42,53 +43,75 @@ export type ScreenShellProps = {
   note?: string;
   /** Kendi kaydırmasını yönetecek ekranlar için (FAZ 2 listeleri). */
   scroll?: boolean;
+  /** Alt sayfalar (önizleme `.subbar`). Verilmezse çubuk çizilmez. */
+  subs?: readonly K[];
+  sub?: K;
+  subEtiket?: (k: K) => string;
+  onSub?: (k: K) => void;
 };
 
-export function ScreenShell({
+export function ScreenShell<K extends string = string>({
   title,
   subtitle,
   children,
   note,
   scroll = true,
-}: ScreenShellProps) {
+  subs,
+  sub,
+  subEtiket,
+  onSub,
+}: ScreenShellProps<K>) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
+  // Önizleme düzeni: seans ufku ve alt sekme çubuğu SABİT, yalnız gövde
+  // kayar (`.ufuk` + `.subbar` + `.body`).
+  const ust = (
+    <View style={{ paddingTop: insets.top + space.xs, paddingHorizontal: gutter }}>
+      <View style={styles.icerik}>
+        <SeansUfku />
+      </View>
+    </View>
+  );
+
+  const cubuk =
+    subs && subs.length && sub !== undefined && subEtiket && onSub ? (
+      <SubBar subs={subs} sub={sub} etiket={subEtiket} onSub={onSub} />
+    ) : null;
+
   const govde = (
-    // NEDEN `scroll=false` İKEN ESNEK: FAZ 2'de liste ekranı kendi
-    // sanallaştırılmış listesini (FlatList) taşıyor. O listenin yüksekliği
-    // olması için esneklik zincirinin kökten içeriğe KESİNTİSİZ inmesi
-    // gerekiyor; `flex` verilmezse liste 0 yükseklikte kalır ve ekran
-    // boş görünür (ÖLÇÜLDÜ: web lab'da boş sayfa).
+    // NEDEN `scroll=false` İKEN ESNEK: liste ekranı kendi sanallaştırılmış
+    // listesini (FlatList) taşıyor; esneklik zinciri kesilirse liste 0
+    // yükseklikte kalır (ÖLÇÜLDÜ: web lab'da boş sayfa).
     <View style={[styles.icerik, !scroll && styles.icerikEsnek]}>
-      {/* Konsept B: her ekranın tepesinde NYSE seans ufku (ET). */}
-      <SeansUfku />
       <Text style={[styles.baslik, { color: colors.text }]}>{title}</Text>
       {subtitle ? (
         <Text style={[styles.altBaslik, { color: colors.textDim }]}>{subtitle}</Text>
-      ) : null}
+      ) : (
+        <View style={styles.altBosluk} />
+      )}
       <View style={[styles.gorevler, !scroll && styles.gorevlerEsnek]}>{children}</View>
       <Disclaimer note={note} />
     </View>
   );
 
-  const dolgu = {
-    paddingTop: insets.top + space.md,
-    paddingBottom: space.xxxl,
-    paddingHorizontal: gutter,
-  };
-
-  if (!scroll) {
-    return <View style={[styles.kok, dolgu, { backgroundColor: colors.bg }]}>{govde}</View>;
-  }
+  const dolgu = { paddingTop: 14, paddingBottom: space.xl, paddingHorizontal: gutter };
 
   return (
-    <ScrollView
-      style={[styles.kok, { backgroundColor: colors.bg }]}
-      contentContainerStyle={dolgu}
-      keyboardShouldPersistTaps="handled">
-      {govde}
-    </ScrollView>
+    <View style={[styles.kok, { backgroundColor: colors.bg }]}>
+      {ust}
+      {cubuk}
+      {scroll ? (
+        <ScrollView
+          style={styles.kok}
+          contentContainerStyle={dolgu}
+          keyboardShouldPersistTaps="handled">
+          {govde}
+        </ScrollView>
+      ) : (
+        <View style={[styles.kok, dolgu]}>{govde}</View>
+      )}
+    </View>
   );
 }
 
@@ -96,15 +119,18 @@ const styles = StyleSheet.create({
   kok: { flex: 1 },
   // Geniş ekranda (web lab / tablet) satırlar okunmaz uzunluğa çıkmasın.
   icerik: { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center' },
-  // Konsept B: başlık serif, normal ağırlık (önizleme `.ttl`).
+  // Önizleme `.ttl`: serif 28, satır 1.05, normal ağırlık.
   baslik: {
-    ...type.display,
+    fontSize: 28,
+    lineHeight: 30,
     fontFamily: aile.serif,
     fontWeight: weight.regular,
     letterSpacing: -0.3,
   },
-  altBaslik: { ...type.small, marginTop: space.xs },
-  gorevler: { marginTop: space.lg, gap: space.md },
+  // Önizleme `.sub`: 12px, üst 6 alt 12.
+  altBaslik: { fontSize: 12, lineHeight: 17, marginTop: 6, marginBottom: 12 },
+  altBosluk: { height: 12 },
+  gorevler: { gap: space.lg },
   icerikEsnek: { flex: 1 },
   // `minHeight: 0`: iç liste dış kabı taşırmasın (web/flexbox davranışı).
   gorevlerEsnek: { flex: 1, minHeight: 0 },

@@ -64,7 +64,6 @@ import {
   type RecommendRow,
 } from '@/api';
 import {
-  BolumBasligi,
   Card,
   DISCLAIMER_TEXT,
   Durum,
@@ -76,8 +75,6 @@ import {
   DuyarlilikOzeti,
   FirsatlarKart,
   HaberSatiri,
-  KriptoKart,
-  MadenHaberKart,
   MomentumKart,
   NedenBesleyici,
   RadarKart,
@@ -85,79 +82,68 @@ import {
   TaramaKart,
   TemaKart,
 } from '@/components/kesfet';
+import { altSayfa, metin, useDil } from '@/lib/dil';
 import { hisseAc } from '@/lib/gezinme';
 import { radius, space, type, useTheme } from '@/theme';
+
+const ALT = ['opps', 'screener', 'momentum', 'sectors', 'radar'] as const;
+type Alt = (typeof ALT)[number];
 
 export default function KesfetScreen() {
   const liste = useListe();
   const hazir = useHazir();
+  const dil = useDil();
+  const [alt, setAlt] = useState<Alt>('opps');
+  const { ad, acik } = altSayfa(dil, alt);
 
+  // Recommend turunu yalnız onu okuyan iki alt sayfa (Fırsatlar,
+  // Momentum) açıkken atarız; diğerleri kendi uçlarına gidiyor.
+  const turGerekli = alt === 'opps' || alt === 'momentum';
   const cagri = useCallback(
     (signal: AbortSignal) => fetchRecommend(liste, { vade: 'orta', signal }),
     [liste],
   );
   const { durum, veri, hata, yenile } = useIstek(cagri, liste.join(','), {
     // `hazir`: depo okuması bitmeden motora gitmeyiz (bkz. api/liste.ts).
-    etkin: hazir && liste.length > 0,
+    etkin: hazir && liste.length > 0 && turGerekli,
   });
 
   const satirlar: RecommendRow[] = veri?.sonuclar ?? [];
 
-  // Satır dokunuşunun karşılığı SEKMENİN kararı (kartlar yönlendirme
-  // bilmiyor): hisse detay ekranı. `/analiz` değil — orada sembol
-  // karşılaştırması var, tek sembolün TA+FA+tez dökümü detayda.
-  //
-  // TASARIM TURU 2 — NEDEN GÖVDE `hisseAc`A DEVREDİLDİ: bu kapı eskiden
-  // yalnız `{ sembol }` gönderiyordu, oysa buradaki dört kartın satırı
-  // (Fırsatlar · Tarama · Sektör · Tema) uçtan `market` ALANIYLA geliyor.
-  // Pazar düşünce BIST sembolü `.IS` ekini alamıyor ve hisse ekranı onu
-  // ABD'de ölçüyor (ölçüm: `app/hisse/[sembol].tsx` başlığı). Kalıp
-  // `lib/gezinme.ts`de TEK yerde duruyor; buradaki köprü davranışı
-  // (hangi ekrana gidileceği) DEĞİŞMEDİ.
+  // Satır dokunuşu → hisse detay ekranı (pazar alanıyla; lib/gezinme.ts).
   const sembolAc = useCallback((sym: string, pazar?: string | null) => {
     hisseAc(sym, pazar);
   }, []);
 
-  return (
-    <ScreenShell
-      title="Keşfet"
-      subtitle="Motorun fırsat ve momentum kararları — eşikler motorda."
-      note="Radar · Tarama · Fırsatlar AYRI ölçümlerdir; tematik keşif Arama sekmesinde.">
-      {/* `sekil="sira"`: beklenen içerik sembol + rozet + iki künye
-          satırı; fiyat/değişim sütunlu liste satırı değil. */}
+  const turDurumu = turGerekli ? (
+    <>
       <Durum
         durum={durum}
         hata={hata}
         yenile={yenile}
         iskelet={2}
         sekil="sira"
-        bosMetin="Takip listesi boş. Arama sekmesinden sembol ekle."
+        bosMetin="Your watchlist is empty. Add a ticker from Search."
       />
-
-      {/* NEDEN AYRI BİR "HİÇ SONUÇ YOK" DALI: eskiden tur boş döndüğünde
-          iki kart birlikte "listede banda yakın sembol yok" + "momentumu
-          etkin sembol yok" diyordu. İkisi de doğruymuş gibi görünüyor ama
-          ima ettiği şey yanlıştı: semboller ölçüldü de hiçbiri bu
-          kategoriye girmedi. Oysa motor HİÇ satır döndürmemişti —
-          kategori boşluğu ile sonuç boşluğu aynı şey değil. */}
+      {/* Motor HİÇ satır döndürmediyse bunu ayrıca söyleriz: kategori
+          boşluğu ile sonuç boşluğu aynı şey değil. */}
       {durum === 'veri' && !satirlar.length ? (
-        <VeriYok metin="Motor bu semboller için sonuç döndürmedi; ayrıştırılacak satır yok." />
+        <VeriYok metin="The engine returned no results for these tickers." />
       ) : null}
+    </>
+  ) : null;
 
-      {/* ── SIRALAMA KURALI (TASARIM TURU 2) ──────────────────────────
-          1) Bu ekranın KENDİ turunun kararı (Fırsatlar)
-          2) Kendi ucuna gidip kullanıcının LİSTESİNİ ölçen kartlar
-          3) Sembol bağımsız sözlük / keşif yüzeyleri
-          4) "Ölçemedim" tanıları ve künye/manşet
-          Gerekçeler taşınan her kartın kendi yorumunda. */}
-      <BolumBasligi
-        baslik="Bu ekranın turu"
-        kunye="Girdisi takip listen; satırları yukarıdaki tek Durum anlatıyor."
-      />
-      {/* NEDEN YALNIZ `veri` DALINDA: Fırsatlar satırları PROP olarak
-          alıyor, yani ekranın turuna bağlı. Yükleniyor/hata/boş hâllerini
-          üstteki TEK `Durum` anlatıyor. */}
-      {durum === 'veri' && satirlar.length ? (
+  return (
+    <ScreenShell
+      title={ad}
+      subtitle={acik}
+      subs={ALT}
+      sub={alt}
+      subEtiket={(k) => metin(dil, `alt.${k}`)}
+      onSub={setAlt}>
+      {turDurumu}
+
+      {alt === 'opps' && durum === 'veri' && satirlar.length ? (
         <FirsatlarKart
           satirlar={satirlar}
           durum={durum}
@@ -168,12 +154,8 @@ export default function KesfetScreen() {
         />
       ) : null}
 
-      {/* ⚡ Momentum: AYNI turun AYNI satırları, başka bir süzgeçle.
-          İkinci istek ATILMIYOR — Fırsatlar ile tek `recommend` cevabını
-          paylaşıyor. Fırsatlar'ın HEMEN ARDINDA, çünkü ikisi de bu
-          ekranın kendi turundan besleniyor; kendi ucuna giden kartlar
-          aşağıdaki bölümde. */}
-      {durum === 'veri' && satirlar.length ? (
+      {/* Momentum: AYNI turun AYNI satırları, başka süzgeç; ikinci istek yok. */}
+      {alt === 'momentum' && durum === 'veri' && satirlar.length ? (
         <MomentumKart
           satirlar={satirlar}
           durum={durum}
@@ -184,86 +166,23 @@ export default function KesfetScreen() {
         />
       ) : null}
 
-      <BolumBasligi
-        baslik="Kendi ucuna giden ölçümler"
-        kunye="Her kart kendi isteğini atar; biri düşerken öteki durabilir."
-      />
-      {/* 🔎 Tarama KENDİ iki turunu atıyor (`/api/yfin` → `/api/tarama`):
-          girdisi takip listesi, recommend cevabı değil. */}
-      <TaramaKart liste={liste} onSembol={sembolAc} />
+      {/* Tarama KENDİ iki turunu atıyor (`/api/yfin` → `/api/tarama`). */}
+      {alt === 'screener' ? <TaramaKart liste={liste} onSembol={sembolAc} /> : null}
 
-      {/* Sektor dagilimi -- Tarama ile AYNI hat (yfin kunye -> POST),
-          ayni 12 sembol siniri. Yeni sekme ACILMADI. */}
-      <SektorKart liste={liste} onSembol={sembolAc} />
+      {/* Sektör dağılımı — Tarama ile aynı hat, aynı 12 sembol sınırı. */}
+      {alt === 'sectors' ? <SektorKart liste={liste} onSembol={sembolAc} /> : null}
 
-      <BolumBasligi
-        baslik="Sözlük ve keşif yüzeyleri"
-        kunye="Takip listenden türetilmez; sembol bağımsız okumalar."
-      />
-      {/* 🌍 Radar KENDİ ucuna gidiyor (`/api/radar`): recommend turundan
-          bağımsız, saf sözlük okuması. Bu yüzden recommend dalının
-          DIŞINDA — liste boşken bile sözlük okunabilir.
-
-          TASARIM TURU 2 — NEDEN AŞAĞI İNDİ: eskiden ekranın İLK kartıydı.
-          Sıralama kuralı (dosya başlığı) "ekranın kendi turu önce, sözlük
-          okuması sonra" diyor: Radar kullanıcının listesini HİÇ ölçmüyor,
-          motorun tema→sektör sözlüğünü yankılıyor. Listesi ölçülmüş
-          kullanıcı ilk ekranda kendi sembollerini değil sabit bir sözlüğü
-          görüyordu. Kart SİLİNMEDİ, yalnız keşif bölümüne taşındı.
-
-          `onSembol` İKİ PARAMETRELİ KALIBA GEÇMEDİ — bilerek: bu
-          bölümdeki semboller sözlükten ÇIPLAK dizgi olarak geliyor, uçta
-          o satır için pazar alanı YOK (`components/kesfet/RadarKart.tsx`).
-          Bilinmeyen pazarı uydurmak yerine hiç göndermiyoruz. */}
-      <RadarKart onSembol={sembolAc} />
-      {/* 🔭 Tema KENDİ ucuna gidiyor (`/api/theme`) ve girdisini KENDİ
-          topluyor: tema serbest metin, takip listesinden türetilemez.
-          Bu yüzden recommend dalının DIŞINDA — liste boşken de çalışır.
-
-          ⚠️ AYNI UÇ ARAMA SEKMESİNDE DE OKUNUYOR (ÖLÇÜLDÜ 2026-10-29:
-          arama.tsx:121) ve `?tema=` yol parametresi köprüsü Arama ↔ Bugün
-          arasında yaşıyor (arama.tsx:99 ↔ bugun.tsx:515). BU EKRAN O
-          PARAMETREYİ OKUMUYOR ve okutulmadı: üçüncü bir köprü ucu açmak
-          iki yönlü akışı tek taraflı bozardı. Kart kendi girdisini taşır.
-          Üst başlıktaki "tematik keşif Arama sekmesinde" notu bu yüzden
-          DEĞİŞTİRİLMEDİ: tema→haber akışı hâlâ orada; buradaki kart
-          tema→HİSSE ADAYI basıyor, ayrı bir okuma. */}
-      <TemaKart onSembol={sembolAc} />
-
-      {/* ₿ Kripto (`/api/kripto`) ve 🪙 Maden haberi (`/api/metal`):
-          ikisi de native'de BUGÜNE KADAR HİÇ çağrılmamış uçlar
-          (çekiciler 2026-11-03'te bağlandı). Recommend dalının
-          DIŞINDA: takip listesi boşken de çalışıyorlar, girdileri
-          listeden türetilmiyor.
-
-          ⚠️ `/api/metal` FİYAT UCU DEĞİL, haber ucu — kart adı bu
-          yüzden "Maden haberi". Ons altın FİYATI Bugün sekmesindeki
-          çok dönemli değişim kartında (`GC=F`) ölçülüyor. */}
-      <KriptoKart />
-      <MadenHaberKart />
-
-      <BolumBasligi
-        baslik="Ölçemediklerim ve manşetler"
-        kunye="Tanı ve künye bölümü; skora girdi vermez."
-      />
-      {/* 📉 Neden ARTIK BESLEYİCİYLE MONTE (2026-11-03). 2026-10-29
-          ölçümü "bu girdiyi ölçen bir uç YOK" diyordu; gündem yarısı için
-          o boşluk kapandı: `/api/gundem` (api/_gundem.js) konsept/sektör/
-          ısı/ton döndürüyor ve `NedenBesleyici` onu `gundemdenKonseptler`
-          ile `/api/causal` girdisine çeviriyor. Kartın PROP'u DEĞİŞMEDİ
-          — girdiyi hâlâ çağıran veriyor, kart üretmiyor.
-          ENDEKS HAREKETLERİ YARISI DA KAPANDI: "belirgin" eşiği
-          (`notable`) hiçbir uçtan gelmiyordu ve uç onu zorunlu
-          istiyordu; eşik motora taşındı (`INDEX_ESIK`) ve uç onu
-          kendisi okuyor, böylece besleyici yalnız ÖLÇÜLEN gün
-          değişimini (`/api/chart` ×4) yolluyor. İki yarı AYRI
-          düşüyor; kart hangisinin eksik olduğunu AYRI AYRI yazıyor. */}
-      <NedenBesleyici />
-
-      {/* Gündem kartı KENDİ isteğini yapıyor: recommend turundan bağımsız,
-          çünkü manşet ölçümü skor ölçümüne bağlı değil — biri düşerken
-          öteki durabilir ve ekranda ikisi AYRI anlatılmalı. */}
-      <GundemKarti />
+      {/* Radar: temalar → sektörler → evrende uyan hisseler. Tema keşfi,
+          nedensellik ve manşet de bu küresel okumanın parçası. Kripto ve
+          maden haberi kartları ABD pivotu gereği GİZLİ (dosyaları duruyor). */}
+      {alt === 'radar' ? (
+        <>
+          <RadarKart onSembol={sembolAc} />
+          <TemaKart onSembol={sembolAc} />
+          <NedenBesleyici />
+          <GundemKarti />
+        </>
+      ) : null}
     </ScreenShell>
   );
 }

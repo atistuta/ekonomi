@@ -13,80 +13,67 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { elevation, radius, space, type, useTheme } from '@/theme';
+import { aile, space, type, useTheme } from '@/theme';
 
 export type CardProps = {
-  /** Kart başlığı. Yoksa başlık şeridi hiç çizilmez. */
+  /** Blok başlığı. Yoksa başlık satırı hiç çizilmez. */
   title?: string;
   /** Başlığın altındaki açıklama — "ne + neden"in kullanıcı hâli. */
   subtitle?: string;
   /** Başlık satırının sağ ucu (Pill, sayı, buton). */
   right?: ReactNode;
   children?: ReactNode;
-  /** İç boşluğu kapat — tam genişlik liste taşıyan kartlar için. */
+  /** Geriye uyum: blokta zaten iç boşluk yok. */
   flush?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-export function Card({ title, subtitle, right, children, flush = false, style }: CardProps) {
+/**
+ * Konsept B blok (önizleme `.blk`): zemin, çerçeve ve köşe YOK. Başlık
+ * mono 10 büyük harf, soluk; içerik ekranın kendi hizasında akar.
+ * Satır ayrımı içerikteki ince çizgilerle yapılır, kutu ile değil.
+ */
+export function Card({ title, subtitle, right, children, style }: CardProps) {
   const { colors } = useTheme();
   const hasHeader = Boolean(title || subtitle || right);
 
   return (
-    <View
-      style={[
-        styles.card,
-        elevation.card,
-        { backgroundColor: colors.bgCard, borderColor: colors.border },
-        style,
-      ]}>
+    <View style={[styles.blk, style]}>
       {hasHeader ? (
-        <View style={[styles.header, flush && styles.headerFlush]}>
-          <View style={styles.headerText}>
-            {title ? <Text style={[type.heading, { color: colors.text }]}>{title}</Text> : null}
-            {subtitle ? (
-              <Text style={[type.small, styles.subtitle, { color: colors.textDim }]}>
-                {subtitle}
+        <View style={styles.header}>
+          <View style={styles.headerRow}>
+            {title ? (
+              <Text style={[styles.h4, { color: colors.textDim }]} numberOfLines={2}>
+                {title}
               </Text>
-            ) : null}
+            ) : (
+              <View style={styles.flex} />
+            )}
+            {right ? <View style={styles.right}>{right}</View> : null}
           </View>
-          {right ? <View style={styles.right}>{right}</View> : null}
+          {subtitle ? (
+            <Text style={[type.micro, { color: colors.textFaint }]}>{subtitle}</Text>
+          ) : null}
         </View>
       ) : null}
-      {children ? <View style={flush ? undefined : styles.body}>{children}</View> : null}
+      {children ? <View style={styles.body}>{children}</View> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.lg,
-    overflow: 'hidden',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: space.sm,
-    paddingHorizontal: space.lg,
-    paddingTop: space.lg,
-  },
-  headerFlush: {
-    paddingBottom: space.md,
-  },
-  headerText: {
+  blk: {},
+  header: { gap: space.xxs, marginBottom: 6 },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  h4: {
     flex: 1,
-    gap: space.xxs,
+    fontFamily: aile.mono,
+    fontSize: 10,
+    lineHeight: 14,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
   },
-  subtitle: {
-    // Başlıkla alt satır arasında hava: alt satır "açıklama", eş değil.
-    marginTop: space.xxs,
-  },
-  right: {
-    flexShrink: 0,
-  },
-  body: {
-    padding: space.lg,
-    gap: space.md,
-  },
+  flex: { flex: 1 },
+  right: { flexShrink: 0 },
+  body: { gap: space.md },
 });
