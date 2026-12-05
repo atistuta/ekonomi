@@ -211,7 +211,7 @@ export default function MetalDetayEkrani() {
     return (
       <MetalKabuk baslik="Maden" altyazi="Anahtar tanınmadı">
         <View style={styles.ustCubuk}>
-          <Dugme label="‹ Geri" onPress={geri} size="md" variant="outline" tone="neutral" />
+          <Dugme label="‹ Back" onPress={geri} size="md" variant="outline" tone="neutral" />
         </View>
         <Card title="Anahtar tanınmadı" subtitle="Tahmin yapılmıyor">
           <OlcemedimKutu
@@ -232,7 +232,7 @@ export default function MetalDetayEkrani() {
       altyazi={kayit.ad + ' — TL fiyatı, vadeli sözleşme künyesi, seri, teknik ve manşetler'}
     >
       <View style={styles.ustCubuk}>
-        <Dugme label="‹ Geri" onPress={geri} size="md" variant="outline" tone="neutral" />
+        <Dugme label="‹ Back" onPress={geri} size="md" variant="outline" tone="neutral" />
       </View>
 
       {/* Fiyat bloğu: iki uç TEK kartta yan yana, türetme yok. */}

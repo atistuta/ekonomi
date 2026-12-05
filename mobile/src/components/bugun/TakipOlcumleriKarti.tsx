@@ -44,22 +44,28 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
-import type { AnalyzeRow, ApiError, IstekDurum, Vade } from '@/api';
-import { Card, Durum, OlcumEksikRozet, Pill, VeriYok } from '@/components';
-import { formatBandUzakligi, formatOran, formatPrice, formatScore } from '@/lib/format';
-import { numeric, space, type, useTheme } from '@/theme';
+import type { AnalyzeRow, ApiError, IstekDurum, Vade } from "@/api";
+import { Card, Durum, OlcumEksikRozet, Pill, VeriYok } from "@/components";
+import {
+  formatBandUzakligi,
+  formatOran,
+  formatPrice,
+  formatScore,
+} from "@/lib/format";
+import { VADE_SOZLUK } from "@/lib/sozluk";
+import { numeric, space, type, useTheme } from "@/theme";
 
 /**
  * Fiyatın alım bandına göre yeri — SABİT KÜME (motorun `yakinlik.state`),
  * yalnız Türkçeye çevriliyor. Eşik burada yok: kararı uç verdi.
  */
 const YAKINLIK_METIN: Record<string, string> = {
-  in: 'alım bandının içinde',
-  below: 'bandın altında',
-  near: 'banda yakın',
-  far: 'bandın uzağında',
+  in: "inside the entry band",
+  below: "below the band",
+  near: "near the band",
+  far: "far from the band",
 };
 
 export type TakipOlcumleriKartiProps = {
@@ -81,9 +87,19 @@ export function TakipOlcumleriKarti({
 }: TakipOlcumleriKartiProps) {
   return (
     <Card
-      title="🧭 Takip ölçümleri"
-      subtitle="Aynı kıyas turunun sembol başına ham ölçümü — ikinci istek atılmıyor"
-      right={vade ? <Pill label={vade} tone="info" glyph={null} size="sm" /> : null}>
+      title="Watchlist Readings"
+      subtitle="Raw per-ticker readings from the same compare run — no extra request"
+      right={
+        vade ? (
+          <Pill
+            label={VADE_SOZLUK[vade] ?? vade}
+            tone="info"
+            glyph={null}
+            size="sm"
+          />
+        ) : null
+      }
+    >
       <Durum
         durum={durum}
         hata={hata}
@@ -91,19 +107,19 @@ export function TakipOlcumleriKarti({
         iskelet={Math.max(sonuclar.length, 2)}
         sekil="satir"
         kartsiz
-        bosMetin="Kıyas turu henüz istenmedi."
+        bosMetin="Not loaded yet."
       />
 
-      {durum === 'veri' ? (
+      {durum === "veri" ? (
         sonuclar.length ? (
           <ScrollView style={styles.kaydir} nestedScrollEnabled>
             {sonuclar.map((satir) => (
-              <OlcumSatiri key={satir.sym + ':' + satir.market} satir={satir} />
+              <OlcumSatiri key={satir.sym + ":" + satir.market} satir={satir} />
             ))}
           </ScrollView>
         ) : (
           // ÖLÇÜLDÜ, SONUÇ YOK: hata değil veri cevabı.
-          <VeriYok kartsiz metin="Kıyas turu hiçbir sembol için ölçüm döndürmedi." />
+          <VeriYok kartsiz metin="The compare run returned no readings." />
         )
       ) : null}
     </Card>
@@ -122,16 +138,19 @@ function OlcumSatiri({ satir }: { satir: AnalyzeRow }) {
   const butun = analiz?.butunculluk ?? null;
   const faKarar = analiz?.faKarar ?? null;
 
-  const kur = satir.market === 'BIST' ? 'TRY' : 'USD';
+  const kur = satir.market === "BIST" ? "TRY" : "USD";
 
   return (
     <View style={[styles.blok, { borderBottomColor: colors.border }]}>
       <View style={styles.ust}>
-        <Text style={[type.smallBold, { color: colors.text }]} numberOfLines={1}>
+        <Text
+          style={[type.smallBold, { color: colors.text }]}
+          numberOfLines={1}
+        >
           {satir.sym}
         </Text>
         <Pill
-          label={satir.market === 'BIST' ? 'Borsa İstanbul' : 'ABD piyasası'}
+          label={satir.market === "BIST" ? "Borsa Istanbul" : "US market"}
           tone="info"
           glyph={null}
           size="sm"
@@ -145,57 +164,69 @@ function OlcumSatiri({ satir }: { satir: AnalyzeRow }) {
       {/* ── TEKNİK ──────────────────────────────────────────────── */}
       <Text style={[type.micro, numeric, { color: colors.textDim }]}>
         {ta.score == null
-          ? 'Teknik skor ölçülemedi' + (ta.why ? ' — ' + ta.why : '.')
-          : 'Teknik skor ' +
+          ? "Technical score unavailable" + (ta.why ? " — " + ta.why : ".")
+          : "Technical score " +
             formatScore(ta.score) +
-            '/100' +
-            (ta.label ? ' · ' + ta.label : '') +
-            (ta.regime ? ' · rejim ' + ta.regime : '') +
-            (ta.adx == null ? '' : ' · ADX ' + formatOran(ta.adx, 1))}
+            "/100" +
+            (ta.label ? " · " + ta.label : "") +
+            (ta.regime ? " · regime " + ta.regime : "") +
+            (ta.adx == null ? "" : " · ADX " + formatOran(ta.adx, 1))}
       </Text>
 
       {/* ── TEMEL ───────────────────────────────────────────────── */}
       <Text style={[type.micro, numeric, { color: colors.textDim }]}>
         {fa.score == null
-          ? 'Temel skor ölçülemedi' + (fa.why ? ' — ' + fa.why : '.')
-          : 'Temel skor ' +
+          ? "Fundamental score unavailable" + (fa.why ? " — " + fa.why : ".")
+          : "Fundamental score " +
             formatScore(fa.score) +
-            '/100' +
+            "/100" +
             // Kapsama UÇTAN: dolan kriter ağırlığı / toplam ağırlık.
             (fa.present == null || fa.total == null
-              ? ''
-              : ' · kapsama ' + formatOran(fa.present, 0) + '/' + formatOran(fa.total, 0))}
+              ? ""
+              : " · coverage " +
+                formatOran(fa.present, 0) +
+                "/" +
+                formatOran(fa.total, 0))}
       </Text>
       <Text style={[type.micro, numeric, { color: colors.textFaint }]}>
-        {'Fiyat ' +
+        {"Price " +
           formatPrice(fa.price, kur) +
-          ' · F/K ' +
-          (fa.pe == null ? 'ölçülemedi' : formatOran(fa.pe)) +
-          ' · EPS ' +
-          (fa.eps == null ? 'ölçülemedi' : formatOran(fa.eps))}
+          " · P/E " +
+          (fa.pe == null ? "unavailable" : formatOran(fa.pe)) +
+          " · EPS " +
+          (fa.eps == null ? "unavailable" : formatOran(fa.eps))}
       </Text>
 
       {/* ── BÜTÜNCÜL ────────────────────────────────────────────── */}
       <Text style={[type.micro, numeric, { color: colors.textDim }]}>
         {bilesik.band == null
-          ? 'Bütüncül bant ölçülemedi' + (bilesik.why ? ' — ' + bilesik.why : '.')
-          : 'Bütüncül bant ' +
+          ? "Composite band unavailable" +
+            (bilesik.why ? " — " + bilesik.why : ".")
+          : "Composite band " +
             bilesik.band +
-            (bilesik.label ? ' · ' + bilesik.label : '') +
+            (bilesik.label ? " · " + bilesik.label : "") +
             (bilesik.blendedShown == null
-              ? ''
-              : ' · harman ' + formatScore(bilesik.blendedShown) + '/100')}
+              ? ""
+              : " · blended " + formatScore(bilesik.blendedShown) + "/100")}
       </Text>
       {butun ? (
         <Text style={[type.micro, numeric, { color: colors.textFaint }]}>
-          {'Bütüncül skor ' +
-            (butun.skor10 == null ? 'ölçülemedi' : formatScore(butun.skor10) + '/10') +
-            (butun.band ? ' · ' + butun.band.l : '') +
-            (faKarar ? ' · temel karar ' + faKarar.label + ' (' + faKarar.band + ')' : '')}
+          {"Composite score " +
+            (butun.skor10 == null
+              ? "unavailable"
+              : formatScore(butun.skor10) + "/10") +
+            (butun.band ? " · " + butun.band.l : "") +
+            (faKarar
+              ? " · fundamental view " +
+                faKarar.label +
+                " (" +
+                faKarar.band +
+                ")"
+              : "")}
         </Text>
       ) : (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          Bütüncül skor bu satır için gelmedi.
+          No composite score for this row.
         </Text>
       )}
 
@@ -203,31 +234,32 @@ function OlcumSatiri({ satir }: { satir: AnalyzeRow }) {
       {plan == null ? (
         // `plan: null` HATA DEĞİL: teknik analiz koşmadı (uç notu).
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          Plan üretilmedi — bu vade için teknik analiz koşmadı.
+          No plan — technical analysis did not run for this horizon.
         </Text>
       ) : (
         <>
           <Text style={[type.micro, numeric, { color: colors.textFaint }]}>
-            {'Plan — son fiyat ' +
+            {"Plan — last price " +
               formatPrice(plan.seviye?.price ?? null, kur) +
-              ' · hedef ' +
+              " · target " +
               formatPrice(plan.seviye?.target ?? null, kur) +
-              ' · stop ' +
+              " · stop " +
               formatPrice(plan.seviye?.stop ?? null, kur)}
           </Text>
           <Text style={[type.micro, numeric, { color: colors.textFaint }]}>
-            {'Risk-ödül mesafe oranı ' +
+            {"Risk/reward distance ratio " +
               (plan.riskOdul?.rrRatio == null
-                ? 'ölçülemedi'
+                ? "unavailable"
                 : formatOran(plan.riskOdul.rrRatio)) +
-              ' (yalnız mesafe oranı, olasılık değil — uç notu)'}
+              " (distance ratio only, not a probability)"}
           </Text>
           <Text style={[type.micro, { color: colors.textFaint }]}>
-            {'Fiyatın yeri: ' +
+            {"Price position: " +
               (plan.yakinlik == null
-                ? 'ölçülemedi'
-                : (YAKINLIK_METIN[plan.yakinlik.state] ?? 'motor kodu: ' + plan.yakinlik.state) +
-                  ' · ' +
+                ? "unavailable"
+                : (YAKINLIK_METIN[plan.yakinlik.state] ??
+                    "engine code: " + plan.yakinlik.state) +
+                  " · " +
                   formatBandUzakligi(plan.yakinlik.dAtr))}
           </Text>
         </>
@@ -243,5 +275,10 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  ust: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingBottom: space.xxs },
+  ust: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+    paddingBottom: space.xxs,
+  },
 });

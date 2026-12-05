@@ -29,10 +29,10 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { useCallback } from 'react';
+import { useCallback } from "react";
 
-import { fetchDegisim, useIstek, type DegisimSatir, type Market } from '@/api';
-import { Card, DonemSeridi, Durum, Pill, VeriYok } from '@/components';
+import { fetchDegisim, useIstek, type DegisimSatir, type Market } from "@/api";
+import { Card, DonemSeridi, Durum, Pill, VeriYok } from "@/components";
 
 export type DegisimKartProps = {
   /** Ekranın çözdüğü sembol — BIST'te `.IS` sonekiyle. */
@@ -47,53 +47,63 @@ export type DegisimKartProps = {
  * burada da üretmek gerekiyor.
  */
 function ucSembolu(sembol: string): string {
-  return sembol.endsWith('.IS') ? sembol.slice(0, -3) : sembol;
+  return sembol.endsWith(".IS") ? sembol.slice(0, -3) : sembol;
 }
 
 export function DegisimKart({ sembol, market }: DegisimKartProps) {
   const hedef = ucSembolu(sembol);
-  const pazar = market === 'BIST' ? 'BIST' : 'US';
+  const pazar = market === "BIST" ? "BIST" : "US";
 
   // Uca giden biçim `KOD:PAZAR` — `ListeBlogu` ile birebir aynı.
   const cagri = useCallback(
-    (signal: AbortSignal) => fetchDegisim([hedef + ':' + pazar], { signal }),
+    (signal: AbortSignal) => fetchDegisim([hedef + ":" + pazar], { signal }),
     [hedef, pazar],
   );
 
   // Anahtar DİZGİ ve PAZARI taşıyor: aynı kod iki pazarda olabilir.
-  const { durum, veri, hata, yenile } = useIstek(cagri, sembol + '|degisim|' + pazar, {
-    etkin: Boolean(sembol),
-  });
+  const { durum, veri, hata, yenile } = useIstek(
+    cagri,
+    sembol + "|degisim|" + pazar,
+    {
+      etkin: Boolean(sembol),
+    },
+  );
 
   // SEMBOL TEK BAŞINA YETMİYOR: uç kodu sonek silerek döndürüyor ve aynı
   // kod iki pazarda olabilir — bu yüzden `market` de karşılaştırılıyor.
   const satir: DegisimSatir | null =
-    (veri?.satirlar ?? []).find((s) => s.symbol === hedef && s.market === pazar) ?? null;
+    (veri?.satirlar ?? []).find(
+      (s) => s.symbol === hedef && s.market === pazar,
+    ) ?? null;
 
   return (
     <Card
-      title="📏 Dönem değişimleri"
-      subtitle="Gün içi · 1 · 7 · 30 · 182 · 365 gün — yüzde ve referans fiyat"
-      right={<Pill label="skora girmez" tone="info" glyph={null} size="sm" />}>
+      title="📏 Period changes"
+      subtitle="Intraday · 1D · 1W · 1M · 6M · 1Y — percent and reference price"
+      right={<Pill label="skora girmez" tone="info" glyph={null} size="sm" />}
+    >
       <Durum
         durum={durum}
         hata={hata}
         yenile={yenile}
         iskelet={2}
         sekil="satir"
-        bosMetin="Sembol bekleniyor."
+        bosMetin="Waiting for a ticker."
         kartsiz
       />
 
-      {durum === 'veri' && !satir ? (
-        <VeriYok kartsiz metin="Uç bu sembol için değişim satırı döndürmedi." />
+      {durum === "veri" && !satir ? (
+        <VeriYok kartsiz metin="No change row returned for this ticker." />
       ) : null}
 
-      {durum === 'veri' && satir ? (
+      {durum === "veri" && satir ? (
         satir.ok ? (
           <DonemSeridi satir={satir} />
         ) : (
-          <VeriYok kartsiz metin="Üst kaynak bu sembolün fiyat serisini vermedi." />
+          <VeriYok
+            kartsiz
+            metin="Upstream returned no price series for this ticker."
+          />
         )
       ) : null}
     </Card>

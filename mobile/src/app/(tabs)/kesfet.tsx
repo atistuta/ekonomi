@@ -63,14 +63,7 @@ import {
   type HaberPazar,
   type RecommendRow,
 } from '@/api';
-import {
-  Card,
-  DISCLAIMER_TEXT,
-  Durum,
-  OlcemedimKutu,
-  ScreenShell,
-  VeriYok,
-} from '@/components';
+import { Card, DISCLAIMER_TEXT, Durum, OlcemedimKutu, ScreenShell, VeriYok } from '@/components';
 import {
   DuyarlilikOzeti,
   FirsatlarKart,
@@ -271,8 +264,8 @@ function GundemKarti() {
 
   return (
     <Card
-      title="Gündem — manşetler"
-      subtitle={sorgu ? sorgu + ' · ' + pazar + ' beslemesi · motor ucu' : 'Takip listesi boş'}>
+      title="Headlines"
+      subtitle={sorgu ? sorgu + ' · ' + pazar + ' feed · engine endpoint' : 'Watchlist is empty'}>
       {liste.length > 1 ? (
         <View style={styles.cipler}>
           {liste.map((s) => (
@@ -284,11 +277,7 @@ function GundemKarti() {
       {/* TÜR SÜZGECİ — yalnız uç tür bildirdiğinde. */}
       {turBildirildi ? (
         <View style={styles.cipler}>
-          <Cip
-            etiket="Tümü"
-            aktif={tur === TUR_HEPSI}
-            onSec={() => setTur(TUR_HEPSI)}
-          />
+          <Cip etiket="All" aktif={tur === TUR_HEPSI} onSec={() => setTur(TUR_HEPSI)} />
           {HABER_TURLERI.map((t) => (
             <Cip key={t} etiket={t} aktif={tur === t} onSec={() => setTur(t)} />
           ))}
@@ -302,12 +291,12 @@ function GundemKarti() {
         kartsiz
         iskelet={3}
         sekil="metin"
-        bosMetin="Takip listesi boş. Arama sekmesinden sembol ekle."
+        bosMetin="Watchlist is empty. Add tickers from the Search tab."
       />
 
       {durum === 'veri' && eksik ? (
         <OlcemedimKutu
-          metin={'“' + sorgu + '” için haber beslemesi okunamadı — manşet var mı yok mu ÖLÇEMEDİM.'}
+          metin={'“' + sorgu + '”: news feed could not be read — UNAVAILABLE.'}
           yenile={yenile}
         />
       ) : null}
@@ -322,17 +311,14 @@ function GundemKarti() {
 
       {/* BOŞ LİSTE ARIZA DEĞİL (api/news.js): ölçüldü, sonuç yok. */}
       {durum === 'veri' && !eksik && !maddeler.length ? (
-        <VeriYok kartsiz metin={'“' + sorgu + '” için haber bulunamadı.'} />
+        <VeriYok kartsiz metin={'“' + sorgu + '”: no news found.'} />
       ) : null}
 
       {/* ÜÇÜNCÜ DAL: tur madde getirdi ama SÜZGEÇ eleyip bitirdi. Bu
           "haber yok" DEĞİL, "bu türde haber yok" — iki cümle ayrı,
           çünkü ima ettikleri şey ayrı. */}
       {durum === 'veri' && !eksik && maddeler.length && !suzulmus.length ? (
-        <VeriYok
-          kartsiz
-          metin={'Bu turda “' + tur + '” türünde madde gelmedi; süzgeci “Tümü”ye alın.'}
-        />
+        <VeriYok kartsiz metin={'No “' + tur + '” items this round; switch the filter to “All”.'} />
       ) : null}
 
       {durum === 'veri' && !eksik && suzulmus.length
@@ -355,15 +341,7 @@ function GundemKarti() {
  * (renk körü okunabilirliği) — davranış eski sembol çipinden AYNEN
  * taşındı, değiştirilmedi.
  */
-function Cip({
-  etiket,
-  aktif,
-  onSec,
-}: {
-  etiket: string;
-  aktif: boolean;
-  onSec: () => void;
-}) {
+function Cip({ etiket, aktif, onSec }: { etiket: string; aktif: boolean; onSec: () => void }) {
   const { colors } = useTheme();
   return (
     <Pressable

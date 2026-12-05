@@ -33,12 +33,12 @@ import { numeric, space, type, useTheme } from '@/theme';
 
 /** Dönemin ekranda görünen adı. Ad SÖZLÜK, eşik/ağırlık değil. */
 export const DONEM_ADI: Readonly<Record<DegisimDonem, string>> = {
-  saatlik: 'gün içi',
-  gunluk: '1 gün',
-  haftalik: '7 gün',
-  aylik: '30 gün',
-  alti: '182 gün',
-  yillik: '365 gün',
+  saatlik: 'Intraday',
+  gunluk: '1D',
+  haftalik: '1W',
+  aylik: '1M',
+  alti: '6M',
+  yillik: '1Y',
 };
 
 /** `DegisimSatir` alanından SAYI çıkarır; sayı değilse `null`. */
@@ -79,7 +79,7 @@ export function DonemCipi({ satir, donem }: { satir: DegisimSatir; donem: Degisi
   const ad = DONEM_ADI[donem];
 
   if (pct == null) {
-    return <Text style={[type.micro, { color: colors.textFaint }]}>{ad + ': ölçülemedi'}</Text>;
+    return <Text style={[type.micro, { color: colors.textFaint }]}>{ad + ': unavailable'}</Text>;
   }
 
   return (
@@ -95,7 +95,7 @@ export function DonemCipi({ satir, donem }: { satir: DegisimSatir; donem: Degisi
         {(pct > 0 ? '▲ ' : pct < 0 ? '▼ ' : '• ') + formatPercent(pct)}
       </Text>
       <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
-        {ref == null ? 'referans ölçülemedi' : 'ref ' + formatPrice(ref, satir.currency)}
+        {ref == null ? 'ref unavailable' : 'ref ' + formatPrice(ref, satir.currency)}
       </Text>
     </View>
   );

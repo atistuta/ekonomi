@@ -49,10 +49,13 @@ export type GostergeKartProps = Record<string, never>;
 
 export function GostergeKart() {
   const { colors } = useTheme();
-  const kayitlar = useGostergeler();
+  // ABD PİVOTU: BIST/kur/metal/kripto kayıtları SİLİNMEDİ, yalnız
+  // listeden gizli (şerit de onları ölçmüyor — `api/serit.ts`).
+  const kayitlar = useGostergeler().filter((g) => g.cls === 'us');
+  const siniflar = GOSTERGE_SINIF_SIRASI.filter((v) => v === 'us');
   const hazir = useTurHazir(gostergelerDepo);
 
-  const [cls, setCls] = useState<VarlikSinifi>('bist');
+  const [cls, setCls] = useState<VarlikSinifi>('us');
   const [sembol, setSembol] = useState('');
   // `null` = henüz yazma denenmedi; boş dizge BASILMAZ.
   const [bildirim, setBildirim] = useState<string | null>(null);
@@ -80,7 +83,7 @@ export function GostergeKart() {
       if (sonuc.ok) {
         setSembol('');
         setBildirim(null);
-        setTamam('"' + s + '" şeride iğnelendi. Fiyatı bu anda ölçülmedi.');
+        setTamam(s + ' pinned to the strip.');
       } else {
         setTamam(null);
         setBildirim(sonuc.mesaj);
@@ -92,7 +95,7 @@ export function GostergeKart() {
     void gostergeCikar(id).then((sonuc) => {
       if (sonuc.ok) {
         setBildirim(null);
-        setTamam('"' + etiket + '" şeritten kaldırıldı.');
+        setTamam(etiket + ' removed from the strip.');
       } else {
         setTamam(null);
         setBildirim(sonuc.mesaj);
@@ -102,35 +105,37 @@ export function GostergeKart() {
 
   return (
     <Card
-      title="Şeride gösterge iğnele"
+      title="Pin a ticker"
       subtitle={
         // Depo okuması asenkron: `hazir` olmadan basılan sayı ÖLÇÜM
         // değil, henüz okunmamış bir deponun boş hâli olurdu.
         !hazir
-          ? 'Cihazdaki gösterge kaydı henüz okunmadı.'
+          ? 'Loading…'
           : kayitlar.length === 0
-            ? 'İğnelenmiş özel gösterge yok.'
-            : kayitlar.length + '/' + AZAMI_GOSTERGE + ' özel gösterge iğnelenmiş.'
+            ? 'No tickers pinned yet.'
+            : kayitlar.length + '/' + AZAMI_GOSTERGE + ' pinned'
       }>
-      <Katlanir baslik="Yeni gösterge" ozet="sınıf · sembol">
+      <Katlanir baslik="Add ticker" ozet="symbol">
         <View style={styles.govde}>
           {/* SINIF SEÇİMİ: kapalı küme (`GOSTERGE_SINIF_SIRASI`), `Dugme`
               satırı — `SepetEkleKart` ile AYNI kalıp. */}
-          <View style={styles.satir}>
-            {GOSTERGE_SINIF_SIRASI.map((v) => (
-              <Dugme
-                key={v}
-                label={VARLIK_SINIFI_SOZLUK[v]}
-                size="sm"
-                variant={v === cls ? 'solid' : 'outline'}
-                tone={v === cls ? 'vurgu' : 'neutral'}
-                onPress={() => {
-                  setCls(v);
-                  temizle();
-                }}
-              />
-            ))}
-          </View>
+          {siniflar.length > 1 ? (
+            <View style={styles.satir}>
+              {siniflar.map((v) => (
+                <Dugme
+                  key={v}
+                  label={VARLIK_SINIFI_SOZLUK[v]}
+                  size="sm"
+                  variant={v === cls ? 'solid' : 'outline'}
+                  tone={v === cls ? 'vurgu' : 'neutral'}
+                  onPress={() => {
+                    setCls(v);
+                    temizle();
+                  }}
+                />
+              ))}
+            </View>
+          ) : null}
 
           <TextInput
             value={sembol}
@@ -138,22 +143,26 @@ export function GostergeKart() {
               setSembol(t);
               temizle();
             }}
-            placeholder={cls === 'us' ? 'ABD sembolü (ör. AAPL)' : 'BIST sembolü (ör. THYAO)'}
+            placeholder="US symbol (e.g. AAPL)"
             placeholderTextColor={colors.textFaint}
             autoCapitalize="characters"
             autoCorrect={false}
             maxLength={24}
             returnKeyType="done"
             onSubmitEditing={igne}
-            accessibilityLabel="Şeride iğnelenecek sembol"
+            accessibilityLabel="Symbol to pin"
             style={[
               styles.alan,
               type.body,
-              { color: colors.text, backgroundColor: colors.bgElevated, borderColor: colors.border },
+              {
+                color: colors.text,
+                backgroundColor: colors.bgElevated,
+                borderColor: colors.border,
+              },
             ]}
           />
 
-          <Dugme label="İğnele" size="sm" disabled={!sembol.trim()} onPress={igne} />
+          <Dugme label="Pin" size="sm" disabled={!sembol.trim()} onPress={igne} />
 
           {bildirim ? (
             <Text style={[type.small, { color: colors.negative }]}>{bildirim}</Text>
@@ -161,9 +170,8 @@ export function GostergeKart() {
           {tamam ? <Text style={[type.small, { color: colors.positive }]}>{tamam}</Text> : null}
 
           <Text style={[type.micro, { color: colors.textFaint }]}>
-            Gösterge bu cihazda saklanıyor, buluta GÖNDERİLMİYOR — webde iğnelediğin kayıt buraya
-            gelmez. Şerit fiyat basar, toplamaz; iğnelenen sembol teknik ya da temel skora GİRMEZ.
-            Bilgi amaçlıdır, yatırım tavsiyesi değildir.
+            Pins stay on this device and are not synced. Pinned tickers do not affect scores. For
+            informational purposes only. Not investment advice.
           </Text>
         </View>
       </Katlanir>
@@ -178,7 +186,7 @@ export function GostergeKart() {
                 {g.label + ' · ' + VARLIK_SINIFI_SOZLUK[g.cls]}
               </Text>
               <Dugme
-                label="Kaldır"
+                label="Remove"
                 size="sm"
                 variant="outline"
                 tone="neutral"

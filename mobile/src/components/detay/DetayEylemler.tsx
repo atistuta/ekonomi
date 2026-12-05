@@ -28,12 +28,19 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useCallback, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 
-import { AZAMI_KIYAS, ekle, kiyasaEkle, useKiyas, useListe, type Market } from '@/api';
-import { Dugme } from '@/components';
-import { space, type, useTheme } from '@/theme';
+import {
+  AZAMI_KIYAS,
+  ekle,
+  kiyasaEkle,
+  useKiyas,
+  useListe,
+  type Market,
+} from "@/api";
+import { Dugme } from "@/components";
+import { space, type, useTheme } from "@/theme";
 
 export type DetayEylemlerProps = {
   /** Ekranın çözdüğü sembol — BIST'te `.IS` sonekiyle. */
@@ -58,14 +65,14 @@ export function DetayEylemler({ sembol, market }: DetayEylemlerProps) {
 
   const listeyeEkleBas = useCallback(() => {
     const s = ekle(sembol);
-    setBildirim(s.ok ? sembol + ' listeye eklendi.' : s.mesaj);
+    setBildirim(s.ok ? sembol + " listeye eklendi." : s.mesaj);
   }, [sembol]);
 
   const kiyasaEkleBas = useCallback(() => {
     // Depo yazıcısı `async`: sonuç gelmeden cümle basmıyoruz, yoksa
     // yazılamayan bir eklemeyi "eklendi" diye duyurmuş olurduk.
     kiyasaEkle(sembol, market).then((s) => {
-      setBildirim(s.ok ? sembol + ' karşılaştırma setine eklendi.' : s.mesaj);
+      setBildirim(s.ok ? sembol + " added to compare set." : s.mesaj);
     });
   }, [sembol, market]);
 
@@ -73,7 +80,7 @@ export function DetayEylemler({ sembol, market }: DetayEylemlerProps) {
     <View style={styles.sar}>
       <View style={styles.sira}>
         <Dugme
-          label={listede ? 'Listede' : 'Listeye ekle'}
+          label={listede ? "In list" : "Add to list"}
           size="sm"
           variant="outline"
           tone="neutral"
@@ -81,7 +88,7 @@ export function DetayEylemler({ sembol, market }: DetayEylemlerProps) {
           onPress={listeyeEkleBas}
         />
         <Dugme
-          label={kiyasta ? 'Karşılaştırmada' : 'Karşılaştırmaya ekle'}
+          label={kiyasta ? "In compare" : "Add to compare"}
           size="sm"
           variant="outline"
           tone="neutral"
@@ -93,8 +100,14 @@ export function DetayEylemler({ sembol, market }: DetayEylemlerProps) {
       {/* SLOT SAYISI YAZILI: düğme kapalıysa NEDEN kapalı olduğu
           görünsün. Sınır depodan (`AZAMI_KIYAS`), burada eşik yok. */}
       <Text style={[type.micro, { color: colors.textFaint }]}>
-        {'Karşılaştırma seti: ' + kiyas.length + ' / ' + AZAMI_KIYAS + ' slot' +
-          (kiyasDolu && !kiyasta ? ' — dolu, önce Analiz sekmesinden birini çıkar.' : '')}
+        {"Compare set: " +
+          kiyas.length +
+          " / " +
+          AZAMI_KIYAS +
+          " slots" +
+          (kiyasDolu && !kiyasta
+            ? " — full; remove one from the Analysis tab first."
+            : "")}
       </Text>
 
       {bildirim ? (
@@ -107,5 +120,10 @@ export function DetayEylemler({ sembol, market }: DetayEylemlerProps) {
 const styles = StyleSheet.create({
   // SALT SUNUM ölçüleri — hesap yok.
   sar: { gap: space.xs },
-  sira: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
+  sira: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+    flexWrap: "wrap",
+  },
 });

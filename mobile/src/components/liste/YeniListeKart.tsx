@@ -42,7 +42,7 @@ export function YeniListeKart({ mevcutSayi }: YeniListeKartProps) {
       if (s.ok) {
         setAd('');
         setBildirim(null);
-        setTamam('"' + istenen + '" oluşturuldu.');
+        setTamam('"' + istenen + '" created.');
       } else {
         setTamam(null);
         setBildirim(s.mesaj);
@@ -52,14 +52,14 @@ export function YeniListeKart({ mevcutSayi }: YeniListeKartProps) {
 
   return (
     <Card
-      title="Yeni liste"
+      title="New list"
       subtitle={
         // `undefined` ("sormadım") ile 0 ("saydım, yok") ayrı cümleler.
         mevcutSayi === undefined
-          ? 'Kayıtlı liste sayısı okunmadı.'
+          ? 'List count not loaded yet.'
           : mevcutSayi === 0
-            ? 'Kayıtlı liste yok.'
-            : mevcutSayi + ' kayıtlı liste var.'
+            ? 'No lists yet.'
+            : mevcutSayi + (mevcutSayi === 1 ? ' list saved.' : ' lists saved.')
       }>
       <View style={styles.form}>
         <TextInput
@@ -69,25 +69,24 @@ export function YeniListeKart({ mevcutSayi }: YeniListeKartProps) {
             setBildirim(null);
             setTamam(null);
           }}
-          placeholder="Liste adı (ör. Bankalar)"
+          placeholder="List name (e.g. Banks)"
           placeholderTextColor={colors.textFaint}
           maxLength={40}
           returnKeyType="done"
           onSubmitEditing={olustur}
-          accessibilityLabel="Yeni listenin adı"
+          accessibilityLabel="New list name"
           style={[
             styles.alan,
             type.body,
             { color: colors.text, backgroundColor: colors.bgElevated, borderColor: colors.border },
           ]}
         />
-        <Dugme label="Oluştur" size="sm" disabled={!ad.trim()} onPress={olustur} />
+        <Dugme label="Create" size="sm" disabled={!ad.trim()} onPress={olustur} />
       </View>
       {bildirim ? <Text style={[type.small, { color: colors.negative }]}>{bildirim}</Text> : null}
       {tamam ? <Text style={[type.small, { color: colors.positive }]}>{tamam}</Text> : null}
       <Text style={[type.micro, { color: colors.textFaint }]}>
-        Listeler bu cihazda saklanıyor. Motor sözleşmesi tek turda en çok 8 sembol ölçüyor; her
-        listenin kendi 8 sembol sınırı var.
+        Lists are saved on this device. Each list holds up to 8 stocks.
       </Text>
     </Card>
   );

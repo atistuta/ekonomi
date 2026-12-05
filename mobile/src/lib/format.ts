@@ -96,9 +96,7 @@ export function formatScore(value: number | null | undefined): string {
  */
 export function formatImzaliSkor(value: number | null | undefined): string {
   if (!isNum(value)) return EMPTY;
-  const body = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 }).format(
-    Math.abs(value),
-  );
+  const body = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 }).format(Math.abs(value));
   const sign = value > 0 ? '+' : value < 0 ? '−' : '';
   return `${sign}${body}`;
 }
@@ -155,12 +153,12 @@ export function formatOran(value: number | null | undefined, digits = 2): string
  * YÜZDE UZAKLIK UÇTAN GELMİYOR; türetilmez (bkz. motor şeridi önerisi).
  */
 export function formatBandUzakligi(dAtr: number | null | undefined): string {
-  if (!isNum(dAtr)) return 'banda uzaklığı ölçülmedi';
+  if (!isNum(dAtr)) return 'distance to band unavailable';
   const d = Math.abs(dAtr);
-  if (d < 0.05) return 'bandın içinde ya da altında — uzaklık yok';
-  if (d >= 10) return 'tipik günlük salınımın 10 katından fazla uzakta';
+  if (d < 0.05) return 'inside or below the band — no distance';
+  if (d >= 10) return 'more than 10× the typical daily range away';
   // 3 katın altında ondalık: sıralamayı belirleyen ayrım ekranda kaybolmasın.
-  return `tipik günlük salınımın ${formatOran(d, d < 3 ? 1 : 0)} katı kadar uzakta`;
+  return `${formatOran(d, d < 3 ? 1 : 0)}× the typical daily range away`;
 }
 
 /** Hacim / piyasa değeri gibi büyük sayılar: 1.2B · 340M · 12K. */

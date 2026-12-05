@@ -69,9 +69,9 @@ import { hitSlopMin, numeric, radius, space, type, useTheme } from '@/theme';
 type PazarSuzgec = null | 'BIST' | 'US';
 
 const SUZGECLER: readonly { id: PazarSuzgec; etiket: string }[] = [
-  { id: null, etiket: 'Tümü' },
+  { id: null, etiket: 'All' },
   { id: 'BIST', etiket: 'BIST' },
-  { id: 'US', etiket: 'ABD' },
+  { id: 'US', etiket: 'US' },
 ];
 
 /** `.IS` eki BIST demek (`api/_motor.js` `yahooSymbol` aynı eki ekliyor). */
@@ -93,10 +93,7 @@ function pazarOf(sembol: string): 'BIST' | 'US' {
  * koymak satırı okunmaz yapardı): tam künye tek sembolde, hisse detay
  * ekranındaki `components/detay/TemettuKart` kartında.
  */
-const EKSIK_ALANLAR: readonly string[] = [
-  'Beyan (ilan) tarihi',
-  'Geçmiş temettü ödemeleri',
-];
+const EKSIK_ALANLAR: readonly string[] = ['Declaration date', 'Dividend payment history'];
 
 export type TemettuKartProps = {
   /** `fetchYfin(semboller)` gövdesi. */
@@ -144,11 +141,11 @@ export function TemettuKart({ veri, durum, hata, yenile, semboller = [] }: Temet
 
   return (
     <Card
-      title="💰 Temettü"
-      subtitle="Listede yalnız VERİM — tutar/tarih alanları hisse ekranında"
+      title="💰 Dividends"
+      subtitle="Yield only here — amounts/dates on the stock screen"
       right={
         durum === 'veri' && olculen.length ? (
-          <Pill label={olculen.length + ' sembol'} tone="info" glyph={null} size="sm" />
+          <Pill label={olculen.length + ' tickers'} tone="info" glyph={null} size="sm" />
         ) : null
       }>
       <Durum
@@ -158,7 +155,7 @@ export function TemettuKart({ veri, durum, hata, yenile, semboller = [] }: Temet
         iskelet={Math.max(1, semboller.length || 2)}
         sekil="satir"
         kartsiz
-        bosMetin="Bir sembol seç; temettü verimi o zaman istenecek."
+        bosMetin="Pick a ticker to load its dividend yield."
       />
 
       {durum === 'veri' ? (
@@ -166,7 +163,8 @@ export function TemettuKart({ veri, durum, hata, yenile, semboller = [] }: Temet
           <>
             {/* PAZAR ÇİPLERİ — seçim RENKLE DEĞİL: başta "•" ve ton. */}
             <View style={styles.cipler}>
-              {SUZGECLER.map((s) => {
+              {/* ABD PİVOTU: BIST çipi SİLİNMEDİ; yalnız ABD evreninde gizli. */}
+              {SUZGECLER.filter((s) => s.id !== 'BIST').map((s) => {
                 const aktif = suzgec === s.id;
                 const adet = s.id
                   ? sirali.filter((k) => pazarOf(k.symbol) === s.id).length
@@ -178,12 +176,12 @@ export function TemettuKart({ veri, durum, hata, yenile, semboller = [] }: Temet
                     accessibilityRole="button"
                     accessibilityState={{ selected: aktif }}
                     accessibilityLabel={
-                      'Pazar: ' +
+                      'Market: ' +
                       s.etiket +
                       ', ' +
                       String(adet) +
-                      ' sembol' +
-                      (aktif ? ' — seçili' : '')
+                      ' tickers' +
+                      (aktif ? ' — selected' : '')
                     }
                     hitSlop={space.sm}
                     style={({ pressed }) => [
@@ -205,20 +203,20 @@ export function TemettuKart({ veri, durum, hata, yenile, semboller = [] }: Temet
             {/* Sıranın NE OLDUĞU yazılı — gizli kural bırakmıyoruz. */}
             <Text style={[type.micro, styles.num, { color: colors.textDim }]}>
               {gorunen.length
-                ? 'Verime göre azalan sıralı; ölçülemeyenler en sonda.' +
-                  (suzulen > 0 ? ' Süzgeç ' + String(suzulen) + ' satırı gizliyor.' : '')
-                : 'Bu süzgeçte gösterilecek sembol yok.'}
+                ? 'Sorted by yield, descending; unavailable last.' +
+                  (suzulen > 0 ? ' Filter hides ' + String(suzulen) + ' rows.' : '')
+                : 'No tickers for this filter.'}
             </Text>
 
             {asim > 0 ? (
               <View style={styles.dipnot}>
-                <Pill label="sorulmadı" tone="vurgu" glyph={null} size="sm" />
+                <Pill label="not requested" tone="vurgu" glyph={null} size="sm" />
                 <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>
-                  {'Künye ucu en çok ' +
+                  {'The profile endpoint takes at most ' +
                     String(YFIN_AZAMI_SEMBOL) +
-                    ' sembol alıyor; ' +
+                    ' tickers; ' +
                     String(asim) +
-                    ' sembol hiç sorulmadı — eksikliği "temettü yok" diye okumayın.'}
+                    ' tickers were not requested — do not read the gap as "no dividend".'}
                 </Text>
               </View>
             ) : null}
@@ -228,14 +226,14 @@ export function TemettuKart({ veri, durum, hata, yenile, semboller = [] }: Temet
             ))}
 
             {!olculen.length ? (
-              <VeriYok kartsiz metin="Sorulan sembollerin hiçbirinin künyesi ölçülemedi." />
+              <VeriYok kartsiz metin="No profile could be loaded for any requested ticker." />
             ) : !gorunen.length ? (
               <VeriYok
                 kartsiz
                 metin={
-                  'Künye ölçüldü ama ' +
-                  (suzgec === 'BIST' ? 'BIST' : 'ABD') +
-                  ' tarafında sorulan sembol yok.'
+                  'Profiles loaded, but no ' +
+                  (suzgec === 'BIST' ? 'BIST' : 'US') +
+                  ' tickers were requested.'
                 }
               />
             ) : null}
@@ -247,9 +245,9 @@ export function TemettuKart({ veri, durum, hata, yenile, semboller = [] }: Temet
             <View style={[styles.uyari, { borderColor: colors.border }]}>
               <View style={styles.uyariIc}>
                 <View style={styles.uyariBas}>
-                  <Pill label="uçtan gelmiyor" tone="neutral" glyph={null} size="sm" />
+                  <Pill label="not provided" tone="neutral" glyph={null} size="sm" />
                   <Text style={[type.smallBold, { color: colors.text, flex: 1 }]}>
-                    Künye ucunda hiç olmayan alanlar
+                    Fields the profile endpoint lacks
                   </Text>
                 </View>
                 {/* MADDE MADDE: tek bir cümleye sıkıştırmak eksiğin
@@ -259,23 +257,23 @@ export function TemettuKart({ veri, durum, hata, yenile, semboller = [] }: Temet
                   <View key={alan} style={styles.eksikSatir}>
                     <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>{alan}</Text>
                     <Text style={[type.micro, numeric, { color: colors.textFaint }]}>
-                      ölçülmedi
+                      not measured
                     </Text>
                   </View>
                 ))}
                 <Text style={[type.micro, { color: colors.textFaint }]}>
-                  Bu iki alan künye cevabında HİÇ YOK (eksik ölçüm değil, alan yok); uydurma tarih
-                  basılmıyor. Tutar, dağıtım oranı ve kesinti/ödeme tarihleri uçtan GELİYOR — bu
-                  liste kartında değil, hisse detay ekranındaki temettü künyesinde.
+                  These two fields are absent from the profile response (not a failed measurement);
+                  no dates are invented. Amount, payout ratio and ex/pay dates ARE provided — on the
+                  dividend profile in the stock detail screen, not in this list card.
                 </Text>
               </View>
             </View>
 
             {olculemeyen.length ? (
               <View style={styles.dipnot}>
-                <Pill label="ölçemedim" tone="vurgu" glyph={null} size="sm" />
+                <Pill label="unavailable" tone="vurgu" glyph={null} size="sm" />
                 <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>
-                  {olculemeyen.join(', ') + ' — künye turu düştü, bu sembol ölçülemedi.'}
+                  {olculemeyen.join(', ') + ' — profile request failed; not measured.'}
                 </Text>
               </View>
             ) : null}
@@ -284,8 +282,8 @@ export function TemettuKart({ veri, durum, hata, yenile, semboller = [] }: Temet
           <VeriYok
             kartsiz
             metin={
-              (semboller.length ? semboller.join(', ') : 'Seçilen semboller') +
-              ' için künye ucu sonuç döndürmedi.'
+              (semboller.length ? semboller.join(', ') : 'Selected tickers') +
+              ': the profile endpoint returned nothing.'
             }
           />
         )
@@ -307,10 +305,10 @@ function VerimSatiri({ kunye }: { kunye: YfinKunye }) {
 
   const durumMetni =
     verim == null
-      ? 'verim ölçülemedi'
+      ? 'yield unavailable'
       : verim === 0
-        ? 'temettü ödemiyor (ölçülen verim 0)'
-        : 'oran, 0-1 ölçeğinde — motorun ham ölçeği';
+        ? 'pays no dividend (measured yield 0)'
+        : 'ratio on a 0–1 scale — engine’s raw scale';
 
   return (
     <View
@@ -320,10 +318,10 @@ function VerimSatiri({ kunye }: { kunye: YfinKunye }) {
         (kunye.name ?? kunye.symbol) +
         ', ' +
         (verim == null
-          ? 'temettü verimi ölçülemedi'
+          ? 'dividend yield unavailable'
           : verim === 0
-            ? 'temettü ödemiyor'
-            : 'temettü verim oranı ' + formatOran(verim, 4))
+            ? 'pays no dividend'
+            : 'dividend yield ratio ' + formatOran(verim, 4))
       }>
       <View style={styles.sol}>
         <Text style={[type.smallBold, { color: colors.text }]} numberOfLines={1}>
@@ -338,7 +336,7 @@ function VerimSatiri({ kunye }: { kunye: YfinKunye }) {
       </View>
       <View style={styles.sag}>
         {verim == null ? (
-          <Pill label="ölçülemedi" tone="vurgu" glyph={null} size="sm" />
+          <Pill label="unavailable" tone="vurgu" glyph={null} size="sm" />
         ) : (
           <Text style={[type.bodyBold, numeric, { color: colors.text }]}>
             {formatOran(verim, 4)}
@@ -348,7 +346,7 @@ function VerimSatiri({ kunye }: { kunye: YfinKunye }) {
             verimi ÇARPIP tutar üretmek bir TÜRETME olurdu — yapılmıyor.
             Fiyat yalnız yan yana duruyor. */}
         <Text style={[type.micro, numeric, { color: colors.textFaint }]}>
-          {'fiyat ' + formatPrice(kunye.price, kur)}
+          {'price ' + formatPrice(kunye.price, kur)}
         </Text>
       </View>
     </View>

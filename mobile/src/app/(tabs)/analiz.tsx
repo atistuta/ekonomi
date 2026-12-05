@@ -100,9 +100,9 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { useLocalSearchParams } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useLocalSearchParams } from "expo-router";
+import { useCallback, useMemo, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 
 import {
   AZAMI_SEMBOL,
@@ -119,7 +119,7 @@ import {
   type Direk,
   type PlanSeviye,
   type Vade,
-} from '@/api';
+} from "@/api";
 import {
   BolumBasligi,
   Card,
@@ -132,36 +132,47 @@ import {
   ScreenShell,
   VadeSecici,
   VeriYok,
-} from '@/components';
+} from "@/components";
 import {
   BilancoKart,
   KarsilastirKart,
   MaliTablolarKart,
   TemettuKart,
   TezDefteriKart,
-} from '@/components/analiz';
-import { TakvimKart } from '@/components/bugun';
-import { altSayfa, metin, useDil } from '@/lib/dil';
-import { formatOran, formatPercent, formatPrice, formatScore } from '@/lib/format';
-import { space, type, useTheme } from '@/theme';
+} from "@/components/analiz";
+import { TakvimKart } from "@/components/bugun";
+import { altSayfa, metin, useDil } from "@/lib/dil";
+import {
+  formatOran,
+  formatPercent,
+  formatPrice,
+  formatScore,
+} from "@/lib/format";
+import { space, type, useTheme } from "@/theme";
 
 /** Direk kodları — SABİT KÜME (motor). Yalnız etiket çevirisi. */
 const DIREK_METIN: Record<string, string> = {
-  value: 'Değer',
-  quality: 'Kalite',
-  growth: 'Büyüme',
-  momentum: 'Momentum',
-  risk: 'Risk',
+  value: "Value",
+  quality: "Quality",
+  growth: "Growth",
+  momentum: "Momentum",
+  risk: "Risk",
 };
 
 // Alt sayfalar — önizleme SUBS.analysis.
-const ALT = ['compare', 'thesis', 'technical', 'fundamental', 'calendar'] as const;
+const ALT = [
+  "compare",
+  "thesis",
+  "technical",
+  "fundamental",
+  "calendar",
+] as const;
 type Alt = (typeof ALT)[number];
 
 export default function AnalizScreen() {
   const { colors } = useTheme();
   const dil = useDil();
-  const [alt, setAlt] = useState<Alt>('compare');
+  const [alt, setAlt] = useState<Alt>("compare");
   const { ad, acik } = altSayfa(dil, alt);
   const liste = useListe();
   // KIYAS SETI (`sb:compare`): detay ekranindaki "Karsilastirmaya
@@ -173,7 +184,7 @@ export default function AnalizScreen() {
   const [secili, setSecili] = useState<string | null>(null);
 
   const sembol = useMemo(() => {
-    const p = typeof params.sym === 'string' ? params.sym.toUpperCase() : null;
+    const p = typeof params.sym === "string" ? params.sym.toUpperCase() : null;
     return secili ?? p ?? liste[0] ?? null;
   }, [secili, params.sym, liste]);
 
@@ -184,17 +195,22 @@ export default function AnalizScreen() {
   // TEK DURUM, İKİ TUR: analiz turu da kıyas turu da AYNI vadeyi
   // kullanıyor. İkisine ayrı seçici koymak, aynı ekranda iki farklı
   // pencereden gelen sayıları yan yana göstermek olurdu.
-  const [vade, setVade] = useState<Vade>('orta');
+  const [vade, setVade] = useState<Vade>("orta");
 
   const cagri = useCallback(
-    (signal: AbortSignal) => fetchAnalyze(sembol ? [sembol] : [], { vade, signal }),
+    (signal: AbortSignal) =>
+      fetchAnalyze(sembol ? [sembol] : [], { vade, signal }),
     [sembol, vade],
   );
   // ANAHTAR VADEYİ TAŞIYOR (zorunlu): çıplak `sembol` anahtarı vade
   // değiştiğinde önceki vadenin önbellekli satırını basardı.
-  const { durum, veri, hata, yenile } = useIstek(cagri, (sembol ?? '') + '|' + vade, {
-    etkin: Boolean(sembol) && alt === 'technical',
-  });
+  const { durum, veri, hata, yenile } = useIstek(
+    cagri,
+    (sembol ?? "") + "|" + vade,
+    {
+      etkin: Boolean(sembol) && alt === "technical",
+    },
+  );
 
   const satir: AnalyzeRow | null = veri?.sonuclar?.[0] ?? null;
 
@@ -204,14 +220,14 @@ export default function AnalizScreen() {
   // denemesin diye istek burada kapatılıyor — kırmızı kutu yerine hiç
   // sorulmamış grafik.
   const [aralik, setAralik] = useState<Aralik>(VARSAYILAN_ARALIK);
-  const grafiklenebilir = Boolean(sembol) && !(sembol ?? '').startsWith('^');
+  const grafiklenebilir = Boolean(sembol) && !(sembol ?? "").startsWith("^");
   const grafikCagri = useCallback(
     (signal: AbortSignal) =>
-      fetchChart(sembol ?? '', { range: aralik, interval: '1d', signal }),
+      fetchChart(sembol ?? "", { range: aralik, interval: "1d", signal }),
     [sembol, aralik],
   );
-  const grafik = useIstek(grafikCagri, (sembol ?? '') + '|' + aralik, {
-    etkin: grafiklenebilir && alt === 'technical',
+  const grafik = useIstek(grafikCagri, (sembol ?? "") + "|" + aralik, {
+    etkin: grafiklenebilir && alt === "technical",
   });
 
   // ── LİSTE KARTLARI: iki ayrı uç, ikisi de takip listesinin tamamı ──
@@ -222,9 +238,9 @@ export default function AnalizScreen() {
   // 🏭 SEKTÖR KÖPRÜSÜ: `kiyas` parametresi varsa kıyas turu O SEMBOLLERLE
   // koşuyor. Parametre YOKSA davranış eskisi gibi (takip listesi).
   const gelenKiyas = useMemo(() => {
-    const ham = typeof params.kiyas === 'string' ? params.kiyas : '';
+    const ham = typeof params.kiyas === "string" ? params.kiyas : "";
     return ham
-      .split(',')
+      .split(",")
       .map((x) => x.trim().toUpperCase())
       .filter(Boolean);
   }, [params.kiyas]);
@@ -238,17 +254,20 @@ export default function AnalizScreen() {
     return liste;
   }, [gelenKiyas, depoKiyas, liste]);
   // Kume NEREDEN geldi: cumleyi ekranda somut yapmak icin.
-  const kiyasKaynak: 'kopru' | 'set' | 'liste' = gelenKiyas.length
-    ? 'kopru'
+  const kiyasKaynak: "kopru" | "set" | "liste" = gelenKiyas.length
+    ? "kopru"
     : depoKiyas.length
-      ? 'set'
-      : 'liste';
+      ? "set"
+      : "liste";
   // Kırpılan sembol sayısı: GİZLENMİYOR, kartın üstünde yazıyor.
   // Kırpma HANGİ kaynaktan gelirse gelsin sayılıyor: kalıcı kıyas
   // seti de (8 slot) uç sınırının (AZAMI_SEMBOL) üstüne çıkabilir.
-  const kiyasHam = kiyasKaynak === 'kopru' ? gelenKiyas.length : depoKiyas.length;
+  const kiyasHam =
+    kiyasKaynak === "kopru" ? gelenKiyas.length : depoKiyas.length;
   const kiyasDisarida =
-    kiyasKaynak !== 'liste' && kiyasHam > AZAMI_SEMBOL ? kiyasHam - AZAMI_SEMBOL : 0;
+    kiyasKaynak !== "liste" && kiyasHam > AZAMI_SEMBOL
+      ? kiyasHam - AZAMI_SEMBOL
+      : 0;
 
   const karsilastirCagri = useCallback(
     (signal: AbortSignal) => fetchCompare(kiyasListesi, { vade, signal }),
@@ -256,8 +275,10 @@ export default function AnalizScreen() {
   );
   const karsilastir = useIstek(
     karsilastirCagri,
-    'compare:' + kiyasListesi.join(',') + '|' + vade,
-    { etkin: kiyasListesi.length > 0 && alt === 'compare' },
+    "compare:" + kiyasListesi.join(",") + "|" + vade,
+    {
+      etkin: kiyasListesi.length > 0 && alt === "compare",
+    },
   );
 
   // TEK yfin turu, İKİ kart: Bilanço `earnings`, Temettü `dividendYield`
@@ -266,10 +287,9 @@ export default function AnalizScreen() {
     (signal: AbortSignal) => fetchYfin(liste, { signal }),
     [liste],
   );
-  const kunye = useIstek(kunyeCagri, 'yfin:' + liste.join(','), {
-    etkin: liste.length > 0 && (alt === 'compare' || alt === 'fundamental'),
+  const kunye = useIstek(kunyeCagri, "yfin:" + liste.join(","), {
+    etkin: liste.length > 0 && (alt === "compare" || alt === "fundamental"),
   });
-
 
   return (
     <ScreenShell
@@ -278,266 +298,311 @@ export default function AnalizScreen() {
       subs={ALT}
       sub={alt}
       subEtiket={(k) => metin(dil, `alt.${k}`)}
-      onSub={setAlt}>
-      {alt === 'compare' ? (
+      onSub={setAlt}
+    >
+      {alt === "compare" ? (
         <>
-        {/* Liste kartları: derin dalışın DURUMUNA bağlı değil — kendi
+          {/* Liste kartları: derin dalışın DURUMUNA bağlı değil — kendi
             istekleri, kendi durum/hata kutuları. */}
-        {/* TAŞINAN KÜME EKRANDA YAZILI: kullanıcı kıyasın neyle koştuğunu
+          {/* TAŞINAN KÜME EKRANDA YAZILI: kullanıcı kıyasın neyle koştuğunu
             tahmin etmesin. Künye tablosunun daha geniş olabileceği de
             burada söyleniyor (künye turu takip listesiyle koşuyor). */}
-        {kiyasKaynak !== 'liste' ? (
-          <Text style={[type.micro, { color: colors.textDim }]}>
-            {(kiyasKaynak === 'kopru'
-              ? '⚖️ Kıyas 🏭 Sektör dağılımından taşınan '
-              : '⚖️ Kıyas, hisse sayfalarından kurduğun karşılaştırma setindeki ') +
-              kiyasListesi.length +
-              ' sembolle koşuyor: ' +
-              kiyasListesi.join(', ') +
-              (kiyasDisarida > 0
-                ? ' · ' +
-                  kiyasDisarida +
-                  ' sembol bu tura GİRMEDİ: kıyas ucu bir turda en çok ' +
-                  AZAMI_SEMBOL +
-                  ' sembol alıyor.'
-                : '') +
-              ' · Alttaki temel metrik tablosu TAKİP LİSTESİNİN künye turundan gelir, bu kümeden geniş olabilir.'}
-          </Text>
-        ) : null}
-        <KarsilastirKart
-          veri={karsilastir.veri}
-          durum={karsilastir.durum}
-          hata={karsilastir.hata}
-          yenile={karsilastir.yenile}
-          semboller={kiyasListesi}
-          /* Temel metrik tablosunun kaynağı — SIRALAMADAN AYRI UÇ. Aynı
+          {kiyasKaynak !== "liste" ? (
+            <Text style={[type.micro, { color: colors.textDim }]}>
+              {(kiyasKaynak === "kopru"
+                ? "⚖️ Compare runs with tickers carried from 🏭 Sector breakdown — "
+                : "⚖️ Compare runs with your compare set from stock pages — ") +
+                kiyasListesi.length +
+                " tickers: " +
+                kiyasListesi.join(", ") +
+                (kiyasDisarida > 0
+                  ? " · " +
+                    kiyasDisarida +
+                    " tickers NOT in this round: the compare endpoint takes at most " +
+                    AZAMI_SEMBOL +
+                    " tickers per round."
+                  : "") +
+                " · The fundamentals table below comes from the WATCHLIST profile round and may be wider than this set."}
+            </Text>
+          ) : null}
+          <KarsilastirKart
+            veri={karsilastir.veri}
+            durum={karsilastir.durum}
+            hata={karsilastir.hata}
+            yenile={karsilastir.yenile}
+            semboller={kiyasListesi}
+            /* Temel metrik tablosunun kaynağı — SIRALAMADAN AYRI UÇ. Aynı
              `kunye` turu Bilanço ve Temettü kartlarını da besliyor; ikinci
              bir tur açmak aynı veriyi iki kez sormak olurdu. */
-          kunye={kunye.veri}
-        />
+            kunye={kunye.veri}
+          />
         </>
       ) : null}
 
-      {alt === 'thesis' ? <TezDefteriKart onerilenSembol={sembol ?? undefined} /> : null}
+      {alt === "thesis" ? (
+        <TezDefteriKart onerilenSembol={sembol ?? undefined} />
+      ) : null}
 
-      {alt === 'technical' ? (
+      {alt === "technical" ? (
         <>
-        <Card title="Sembol" subtitle="Takip listesinden seç (serbest arama: Arama sekmesi)">
-          <View style={styles.secici}>
-            {liste.map((s) => (
-              <Dugme
-                key={s}
-                label={s}
-                size="sm"
-                variant={s === sembol ? 'solid' : 'outline'}
-                tone={s === sembol ? 'vurgu' : 'neutral'}
-                onPress={() => setSecili(s)}
-              />
-            ))}
-          </View>
-          {/* TASARIM TURU 2 — TEK GÖRSEL BİÇİM: bu cümle ham `<Text>`ti,
+          <Card
+            title="Ticker"
+            subtitle="Pick from your watchlist (free search: Search tab)"
+          >
+            <View style={styles.secici}>
+              {liste.map((s) => (
+                <Dugme
+                  key={s}
+                  label={s}
+                  size="sm"
+                  variant={s === sembol ? "solid" : "outline"}
+                  tone={s === sembol ? "vurgu" : "neutral"}
+                  onPress={() => setSecili(s)}
+                />
+              ))}
+            </View>
+            {/* TASARIM TURU 2 — TEK GÖRSEL BİÇİM: bu cümle ham `<Text>`ti,
               oysa AYNI cümle Bugün ve Keşfet'te `Durum`un `bosMetin`i
               olarak, yani `VeriYok` gövdesinde çiziliyor. Aynı bilgi iki
               ayrı görünümdeydi. `kartsiz`: gövde zaten bir `Card` içinde.
               ÜÇ DAL KARIŞTIRILMADI — bu dal "liste boş" (kullanıcı henüz
               sembol eklemedi); "uç göndermedi" ve "ölçülemedi" dalları
               aşağıdaki `Durum`/`VeriYok` çağrılarında AYRI duruyor. */}
-          {!liste.length ? (
-            <VeriYok metin="Takip listesi boş. Arama sekmesinden sembol ekle." kartsiz />
-          ) : null}
-        </Card>
+            {!liste.length ? (
+              <VeriYok
+                metin="Watchlist is empty. Add tickers from the Search tab."
+                kartsiz
+              />
+            ) : null}
+          </Card>
 
-        {/* VADE SEÇİCİ: sembol kartının HEMEN ALTINDA, çünkü ekranın iki
+          {/* VADE SEÇİCİ: sembol kartının HEMEN ALTINDA, çünkü ekranın iki
             girdisi var (hangi sembol · hangi pencere) ve ikisi de ölçüm
             başlamadan önce seçiliyor. Hem derin dalış hem kıyas turu bu
             seçimi kullanıyor. */}
-        <Card
-          title="Vade"
-          subtitle="Motorun hangi penceresi sorulacak — derin dalış ve ⚖️ Karşılaştır turu bu seçimle koşuyor.">
-          <VadeSecici deger={vade} onDegis={setVade} />
-        </Card>
+          <Card
+            title="Horizon"
+            subtitle="Which engine window to query — the deep dive and ⚖️ Compare run with this choice."
+          >
+            <VadeSecici deger={vade} onDegis={setVade} />
+          </Card>
 
-        <BolumBasligi
-          baslik="Seçilen sembolün ölçümü"
-          kunye="Grafik hızlı uçtan, skorlar yavaş turdan; ikisi AYRI ölçüm."
-        />
+          <BolumBasligi
+            baslik="Selected ticker"
+            kunye="Chart from the fast endpoint, scores from the slow round; two SEPARATE readings."
+          />
 
-        {/* NEDEN SKOR KARTLARINDAN ÖNCE: grafik ucu 262 ms, analiz turu
+          {/* NEDEN SKOR KARTLARINDAN ÖNCE: grafik ucu 262 ms, analiz turu
             45-55 sn. Grafiği aşağıya koymak, hızlı gelen veriyi yavaş
             olanın arkasında bekletmek olurdu. Sembol seçicinin hemen
             altında, çünkü seçilen sembolün ilk somut karşılığı bu. */}
-        {grafiklenebilir ? (
-          <FiyatGrafigi
-            sembol={sembol ?? ''}
-            market={satir?.market}
-            durum={grafik.durum}
-            veri={grafik.veri}
-            hata={grafik.hata}
-            yenile={grafik.yenile}
-            aralik={aralik}
-            onAralik={setAralik}
-            // MOTORUN BANDI, İSTEMCİNİN DEĞİL: `plan.seviye.buyZone` /
-            // `sellZone` sözleşmede VAR (api/types.ts:228-229, `PlanSeviye`)
-            // ve bu ekran onu ZATEN aynı turdan okuyor. Burada bir eşik
-            // hesaplanmıyor, alan OLDUĞU GİBİ geçiliyor; `plan.seviye`
-            // yoksa `null` gidiyor ve grafik şeridi HİÇ çizilmiyor —
-            // olmayan bandı çizmek uydurma olurdu.
-            bant={
-              satir?.plan?.seviye
-                ? {
-                    buyZone: satir.plan.seviye.buyZone,
-                    sellZone: satir.plan.seviye.sellZone,
-                  }
-                : null
-            }
-          />
-        ) : null}
+          {grafiklenebilir ? (
+            <FiyatGrafigi
+              sembol={sembol ?? ""}
+              market={satir?.market}
+              durum={grafik.durum}
+              veri={grafik.veri}
+              hata={grafik.hata}
+              yenile={grafik.yenile}
+              aralik={aralik}
+              onAralik={setAralik}
+              // MOTORUN BANDI, İSTEMCİNİN DEĞİL: `plan.seviye.buyZone` /
+              // `sellZone` sözleşmede VAR (api/types.ts:228-229, `PlanSeviye`)
+              // ve bu ekran onu ZATEN aynı turdan okuyor. Burada bir eşik
+              // hesaplanmıyor, alan OLDUĞU GİBİ geçiliyor; `plan.seviye`
+              // yoksa `null` gidiyor ve grafik şeridi HİÇ çizilmiyor —
+              // olmayan bandı çizmek uydurma olurdu.
+              bant={
+                satir?.plan?.seviye
+                  ? {
+                      buyZone: satir.plan.seviye.buyZone,
+                      sellZone: satir.plan.seviye.sellZone,
+                    }
+                  : null
+              }
+            />
+          ) : null}
 
-        {/* NEDEN `sekil="skor"`: bu ekranın beklediği içerik üç `ScoreGauge`
+          {/* NEDEN `sekil="skor"`: bu ekranın beklediği içerik üç `ScoreGauge`
             (sayı + bant + çubuk), liste satırı DEĞİL. Eskiden burada satır
             iskeleti vardı: iskelet "fiyat listesi gelecek" diyor, sonra
             skor kartı yerleşiyordu — hem söz yalan hem düzen sıçraması.
             Üç parça, kartın gerçek sayısı. */}
-        <Durum
-          durum={durum}
-          hata={hata}
-          yenile={yenile}
-          iskelet={3}
-          sekil="skor"
-          bosMetin="Bir sembol seç; ölçüm o zaman istenecek."
-        />
+          <Durum
+            durum={durum}
+            hata={hata}
+            yenile={yenile}
+            iskelet={3}
+            sekil="skor"
+            bosMetin="Pick a ticker to load its analysis."
+          />
 
-        {durum === 'veri' ? (
-          satir ? (
-            <>
-              <Card
-                title={satir.sym}
-                subtitle={satir.market === 'BIST' ? 'Borsa İstanbul' : 'ABD piyasası'}
-                right={
-                  <Pill
-                    label={formatPrice(
-                      satir.plan?.seviye?.price ?? satir.fa.price,
-                      satir.market === 'BIST' ? 'TRY' : null,
-                    )}
-                    tone="info"
-                    glyph={null}
-                    size="sm"
-                  />
-                }>
-                {/* Eksik ölçüm rozeti SKORLARIN ÜSTÜNDE: `tam:false` ile
+          {durum === "veri" ? (
+            satir ? (
+              <>
+                <Card
+                  title={satir.sym}
+                  subtitle={
+                    satir.market === "BIST" ? "Borsa Istanbul" : "US market"
+                  }
+                  right={
+                    <Pill
+                      label={formatPrice(
+                        satir.plan?.seviye?.price ?? satir.fa.price,
+                        satir.market === "BIST" ? "TRY" : null,
+                      )}
+                      tone="info"
+                      glyph={null}
+                      size="sm"
+                    />
+                  }
+                >
+                  {/* Eksik ölçüm rozeti SKORLARIN ÜSTÜNDE: `tam:false` ile
                     gelen bir skoru önce gösterip altına künye düşmek,
                     eksik ölçümü tam ölçüm gibi sunmaktı. */}
-                <OlcumEksikRozet kaynak={satir} />
-                <ScoreGauge
-                  score={satir.ta.score}
-                  caption="Teknik"
-                  band={satir.ta.label ?? undefined}
-                />
-                <ScoreGauge score={satir.fa.score} caption="Temel" />
-                <ScoreGauge
-                  score={satir.composite.blendedShown}
-                  caption="Bileşke"
-                  band={satir.composite.band ?? undefined}
-                />
-                {satir.ta.score === null && satir.ta.why ? (
-                  <Text style={[type.micro, { color: colors.textFaint }]}>
-                    {'Teknik ölçülemedi: ' + satir.ta.why}
-                  </Text>
-                ) : null}
-                {satir.fa.score === null && satir.fa.why ? (
-                  <Text style={[type.micro, { color: colors.textFaint }]}>
-                    {'Temel ölçülemedi: ' + satir.fa.why}
-                  </Text>
-                ) : null}
-              </Card>
-
-              <Card
-                title="Bütüncül skor"
-                subtitle="0-10 · motorun hesabı, istemci yeniden toplamaz"
-                right={
-                  satir.analiz?.faKarar ? (
-                    <Pill label={satir.analiz.faKarar.label} tone="vurgu" glyph={null} size="sm" />
-                  ) : null
-                }>
-                <Text style={[type.display, { color: colors.text }]}>
-                  {formatScore(satir.analiz?.butunculluk?.skor10) + ' / 10'}
-                </Text>
-                {satir.analiz?.butunculluk?.band ? (
-                  <Text style={[type.small, { color: colors.textDim }]}>
-                    {satir.analiz.butunculluk.band.l}
-                  </Text>
-                ) : (
-                  <Text style={[type.small, { color: colors.textDim }]}>Bant ölçülemedi.</Text>
-                )}
-                {(satir.analiz?.butunculluk?.direkler ?? []).map((d: Direk) => (
-                  <View key={d.k} style={styles.direk}>
-                    <Text style={[type.small, { color: colors.text }]}>{DIREK_METIN[d.k] ?? d.k}</Text>
-                    <Text style={[type.small, { color: colors.textDim }]}>
-                      {formatOran(d.v) +
-                        '  · ağırlık ' +
-                        formatOran(d.w) +
-                        (d.conf ? '' : '  (düşük güven)')}
+                  <OlcumEksikRozet kaynak={satir} />
+                  <ScoreGauge
+                    score={satir.ta.score}
+                    caption="Technical"
+                    band={satir.ta.label ?? undefined}
+                  />
+                  <ScoreGauge score={satir.fa.score} caption="Fundamental" />
+                  <ScoreGauge
+                    score={satir.composite.blendedShown}
+                    caption="Composite"
+                    band={satir.composite.band ?? undefined}
+                  />
+                  {satir.ta.score === null && satir.ta.why ? (
+                    <Text style={[type.micro, { color: colors.textFaint }]}>
+                      {"Technical unavailable: " + satir.ta.why}
                     </Text>
-                  </View>
-                ))}
-              </Card>
-
-              {satir.plan?.seviye ? <SeviyeKart seviye={satir.plan.seviye} satir={satir} /> : null}
-
-              {satir.plan?.riskOdul ? (
-                <Card title="Risk / ödül" subtitle="Yalnız mesafe oranı — OLASILIK DEĞİL">
-                  <Text style={[type.small, { color: colors.text }]}>
-                    {'▲ kâr-al mesafesi ' + formatPercent(satir.plan.riskOdul.sellUpPct)}
-                  </Text>
-                  <Text style={[type.small, { color: colors.text }]}>
-                    {'▼ kırılma mesafesi ' + formatPercent(satir.plan.riskOdul.brkPct)}
-                  </Text>
-                  <Text style={[type.small, { color: colors.textDim }]}>
-                    {'Oran: ' +
-                      (typeof satir.plan.riskOdul.rrRatio === 'number'
-                        ? satir.plan.riskOdul.rrRatio.toFixed(1) + '× (1 riske kaç ödül)'
-                        : 'ölçülemedi')}
-                  </Text>
+                  ) : null}
+                  {satir.fa.score === null && satir.fa.why ? (
+                    <Text style={[type.micro, { color: colors.textFaint }]}>
+                      {"Fundamental unavailable: " + satir.fa.why}
+                    </Text>
+                  ) : null}
                 </Card>
-              ) : null}
 
-              {satir.ta.breakdown?.length ? <TaDokum satir={satir} /> : null}
-            </>
-          ) : (
-            <VeriYok metin={(sembol ?? 'Sembol') + ' için motor sonuç döndürmedi.'} />
-          )
-        ) : null}
+                <Card
+                  title="Holistic score"
+                  subtitle="0-10 · computed by the engine, not re-summed here"
+                  right={
+                    satir.analiz?.faKarar ? (
+                      <Pill
+                        label={satir.analiz.faKarar.label}
+                        tone="vurgu"
+                        glyph={null}
+                        size="sm"
+                      />
+                    ) : null
+                  }
+                >
+                  <Text style={[type.display, { color: colors.text }]}>
+                    {formatScore(satir.analiz?.butunculluk?.skor10) + " / 10"}
+                  </Text>
+                  {satir.analiz?.butunculluk?.band ? (
+                    <Text style={[type.small, { color: colors.textDim }]}>
+                      {satir.analiz.butunculluk.band.l}
+                    </Text>
+                  ) : (
+                    <Text style={[type.small, { color: colors.textDim }]}>
+                      Band unavailable.
+                    </Text>
+                  )}
+                  {(satir.analiz?.butunculluk?.direkler ?? []).map(
+                    (d: Direk) => (
+                      <View key={d.k} style={styles.direk}>
+                        <Text style={[type.small, { color: colors.text }]}>
+                          {DIREK_METIN[d.k] ?? d.k}
+                        </Text>
+                        <Text style={[type.small, { color: colors.textDim }]}>
+                          {formatOran(d.v) +
+                            "  · weight " +
+                            formatOran(d.w) +
+                            (d.conf ? "" : "  (low confidence)")}
+                        </Text>
+                      </View>
+                    ),
+                  )}
+                </Card>
+
+                {satir.plan?.seviye ? (
+                  <SeviyeKart seviye={satir.plan.seviye} satir={satir} />
+                ) : null}
+
+                {satir.plan?.riskOdul ? (
+                  <Card
+                    title="Risk / reward"
+                    subtitle="Distance ratio only — NOT a probability"
+                  >
+                    <Text style={[type.small, { color: colors.text }]}>
+                      {"▲ kâr-al mesafesi " +
+                        formatPercent(satir.plan.riskOdul.sellUpPct)}
+                    </Text>
+                    <Text style={[type.small, { color: colors.text }]}>
+                      {"▼ distance to break " +
+                        formatPercent(satir.plan.riskOdul.brkPct)}
+                    </Text>
+                    <Text style={[type.small, { color: colors.textDim }]}>
+                      {"Oran: " +
+                        (typeof satir.plan.riskOdul.rrRatio === "number"
+                          ? satir.plan.riskOdul.rrRatio.toFixed(1) +
+                            "× (reward per 1 risk)"
+                          : "unavailable")}
+                    </Text>
+                  </Card>
+                ) : null}
+
+                {satir.ta.breakdown?.length ? <TaDokum satir={satir} /> : null}
+              </>
+            ) : (
+              <VeriYok
+                metin={
+                  "The engine returned no result for " +
+                  (sembol ?? "this ticker") +
+                  "."
+                }
+              />
+            )
+          ) : null}
         </>
       ) : null}
 
-      {alt === 'fundamental' ? (
+      {alt === "fundamental" ? (
         <>
-        <Card title="Sembol" subtitle="Takip listesinden seç (serbest arama: Arama sekmesi)">
-          <View style={styles.secici}>
-            {liste.map((s) => (
-              <Dugme
-                key={s}
-                label={s}
-                size="sm"
-                variant={s === sembol ? 'solid' : 'outline'}
-                tone={s === sembol ? 'vurgu' : 'neutral'}
-                onPress={() => setSecili(s)}
-              />
-            ))}
-          </View>
-          {/* TASARIM TURU 2 — TEK GÖRSEL BİÇİM: bu cümle ham `<Text>`ti,
+          <Card
+            title="Ticker"
+            subtitle="Pick from your watchlist (free search: Search tab)"
+          >
+            <View style={styles.secici}>
+              {liste.map((s) => (
+                <Dugme
+                  key={s}
+                  label={s}
+                  size="sm"
+                  variant={s === sembol ? "solid" : "outline"}
+                  tone={s === sembol ? "vurgu" : "neutral"}
+                  onPress={() => setSecili(s)}
+                />
+              ))}
+            </View>
+            {/* TASARIM TURU 2 — TEK GÖRSEL BİÇİM: bu cümle ham `<Text>`ti,
               oysa AYNI cümle Bugün ve Keşfet'te `Durum`un `bosMetin`i
               olarak, yani `VeriYok` gövdesinde çiziliyor. Aynı bilgi iki
               ayrı görünümdeydi. `kartsiz`: gövde zaten bir `Card` içinde.
               ÜÇ DAL KARIŞTIRILMADI — bu dal "liste boş" (kullanıcı henüz
               sembol eklemedi); "uç göndermedi" ve "ölçülemedi" dalları
               aşağıdaki `Durum`/`VeriYok` çağrılarında AYRI duruyor. */}
-          {!liste.length ? (
-            <VeriYok metin="Takip listesi boş. Arama sekmesinden sembol ekle." kartsiz />
-          ) : null}
-        </Card>
+            {!liste.length ? (
+              <VeriYok
+                metin="Watchlist is empty. Add tickers from the Search tab."
+                kartsiz
+              />
+            ) : null}
+          </Card>
 
-        {/* 📊 MALİ TABLOLAR — SEÇİLEN SEMBOLÜN ölçümü, bu yüzden liste
+          {/* 📊 MALİ TABLOLAR — SEÇİLEN SEMBOLÜN ölçümü, bu yüzden liste
             turlarının ÜSTÜNDE. Kendi isteğini kendi atıyor (kalıp:
             `detay/IceridenKart.tsx`); derin dalışın durumuna BAĞLI DEĞİL.
 
@@ -548,51 +613,65 @@ export default function AnalizScreen() {
 
             Kart TEMEL SKORA GİRMİYOR: ham kalem gösteriyor, marj/oran
             HESAPLAMIYOR. */}
-        {sembol ? (
-          <MaliTablolarKart
-            sembol={sembol}
-            pazar={sembol.toUpperCase().endsWith('.IS') ? 'BIST' : 'US'}
+          {sembol ? (
+            <MaliTablolarKart
+              sembol={sembol}
+              pazar={sembol.toUpperCase().endsWith(".IS") ? "BIST" : "US"}
+            />
+          ) : null}
+          <BilancoKart
+            veri={kunye.veri}
+            durum={kunye.durum}
+            hata={kunye.hata}
+            yenile={kunye.yenile}
+            semboller={liste}
           />
-        ) : null}
-        <BilancoKart
-          veri={kunye.veri}
-          durum={kunye.durum}
-          hata={kunye.hata}
-          yenile={kunye.yenile}
-          semboller={liste}
-        />
-        <TemettuKart
-          veri={kunye.veri}
-          durum={kunye.durum}
-          hata={kunye.hata}
-          yenile={kunye.yenile}
-          semboller={liste}
-        />
+          <TemettuKart
+            veri={kunye.veri}
+            durum={kunye.durum}
+            hata={kunye.hata}
+            yenile={kunye.yenile}
+            semboller={liste}
+          />
         </>
       ) : null}
 
-      {alt === 'calendar' ? <TakvimKart /> : null}
+      {alt === "calendar" ? <TakvimKart /> : null}
     </ScreenShell>
   );
 }
 
-function SeviyeKart({ seviye, satir }: { seviye: PlanSeviye; satir: AnalyzeRow }) {
+function SeviyeKart({
+  seviye,
+  satir,
+}: {
+  seviye: PlanSeviye;
+  satir: AnalyzeRow;
+}) {
   const { colors } = useTheme();
-  const kur = satir.market === 'BIST' ? 'TRY' : null;
+  const kur = satir.market === "BIST" ? "TRY" : null;
   const bant = (z: number[] | null) =>
-    z && z.length === 2 ? formatPrice(z[0], kur) + ' – ' + formatPrice(z[1], kur) : 'ölçülemedi';
+    z && z.length === 2
+      ? formatPrice(z[0], kur) + " – " + formatPrice(z[1], kur)
+      : "unavailable";
 
   const satirlar: [string, string][] = [
-    ['Uygun alım bandı', bant(seviye.buyZone as number[] | null)],
-    ['Kâr-al bandı', bant(seviye.sellZone as number[] | null)],
-    ['Hedef', formatPrice(seviye.target, kur)],
-    ['Zarar kes', formatPrice(seviye.stop, kur)],
-    ['SMA50 / SMA200', formatPrice(seviye.sma50, kur) + ' / ' + formatPrice(seviye.sma200, kur)],
-    ['ATR', formatPrice(seviye.atr, kur)],
+    ["Buy zone", bant(seviye.buyZone as number[] | null)],
+    ["Take-profit zone", bant(seviye.sellZone as number[] | null)],
+    ["Hedef", formatPrice(seviye.target, kur)],
+    ["Zarar kes", formatPrice(seviye.stop, kur)],
+    [
+      "SMA50 / SMA200",
+      formatPrice(seviye.sma50, kur) + " / " + formatPrice(seviye.sma200, kur),
+    ],
+    ["ATR", formatPrice(seviye.atr, kur)],
   ];
 
   return (
-    <Card title="Plan seviyeleri" subtitle="Bantları motor belirler; istemci eşik tutmaz">
+    <Card
+      title="Plan levels"
+      subtitle="Bands set by the engine; no thresholds in the app"
+    >
       {satirlar.map(([k, v]) => (
         <View key={k} style={styles.direk}>
           <Text style={[type.small, { color: colors.textDim }]}>{k}</Text>
@@ -609,29 +688,31 @@ function TaDokum({ satir }: { satir: AnalyzeRow }) {
 
   return (
     <Card
-      title="Teknik gösterge dökümü"
-      subtitle={'Rejim: ' + (satir.ta.regime ?? 'ölçülemedi')}
+      title="Technical indicator breakdown"
+      subtitle={"Regime: " + (satir.ta.regime ?? "unavailable")}
       right={
         <Dugme
-          label={acik ? 'Kapat' : 'Göster'}
+          label={acik ? "Hide" : "Show"}
           size="sm"
           variant="outline"
           tone="neutral"
           onPress={() => setAcik((o) => !o)}
         />
-      }>
+      }
+    >
       {acik ? (
         (satir.ta.breakdown ?? []).map((b) => (
           <View key={b.key} style={styles.direk}>
             <Text style={[type.small, { color: colors.textDim }]}>{b.key}</Text>
             <Text style={[type.small, { color: colors.text }]}>
-              {formatScore(b.score) + '  · ağırlık ' + formatScore(b.weight)}
+              {formatScore(b.score) + "  · weight " + formatScore(b.weight)}
             </Text>
           </View>
         ))
       ) : (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          {(satir.ta.breakdown?.length ?? 0) + ' gösterge ölçüldü. Ağırlıklar motorun.'}
+          {(satir.ta.breakdown?.length ?? 0) +
+            " indicators measured. Weights are the engine’s."}
         </Text>
       )}
     </Card>
@@ -639,10 +720,10 @@ function TaDokum({ satir }: { satir: AnalyzeRow }) {
 }
 
 const styles = StyleSheet.create({
-  secici: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  secici: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   direk: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     gap: space.md,
     paddingVertical: 4,
   },

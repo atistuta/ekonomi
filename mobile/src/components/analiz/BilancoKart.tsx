@@ -79,9 +79,9 @@ import { hitSlopMin, numeric, radius, space, type, useTheme } from '@/theme';
 type PazarSuzgec = null | 'BIST' | 'US';
 
 const SUZGECLER: readonly { id: PazarSuzgec; etiket: string }[] = [
-  { id: null, etiket: 'Tümü' },
+  { id: null, etiket: 'All' },
   { id: 'BIST', etiket: 'BIST' },
-  { id: 'US', etiket: 'ABD' },
+  { id: 'US', etiket: 'US' },
 ];
 
 /**
@@ -150,20 +150,19 @@ export function BilancoKart({ veri, durum, hata, yenile, semboller = [] }: Bilan
   const senaryoAlan = veri?.senaryo;
   let senaryoNotu: string | null = null;
   if (durum === 'veri' && takvimli.length) {
-    if (senaryoAlan === undefined)
-      senaryoNotu = 'Bilanco senaryosu bu surumde uctan gelmiyor.';
-    else if (senaryoAlan === null) senaryoNotu = 'Bilanco senaryosu ucta olculemedi.';
+    if (senaryoAlan === undefined) senaryoNotu = 'Earnings scenario not provided by this version.';
+    else if (senaryoAlan === null) senaryoNotu = 'Earnings scenario unavailable.';
     else if (!Object.keys(senaryoAlan).length)
-      senaryoNotu = 'Senaryo olculdu ama hicbir sembolde analist dagilimi cikmadi.';
+      senaryoNotu = 'Scenario measured, but no ticker had an analyst spread.';
   }
 
   return (
     <Card
-      title="📅 Bilanço"
-      subtitle="Yaklaşan kazanç tarihi + analist beklenti bandı — /api/yfin takvim alanları"
+      title="📅 Earnings"
+      subtitle="Upcoming earnings date + analyst estimate range"
       right={
         durum === 'veri' && takvimli.length ? (
-          <Pill label={takvimli.length + ' takvim'} tone="info" glyph={null} size="sm" />
+          <Pill label={takvimli.length + ' dates'} tone="info" glyph={null} size="sm" />
         ) : null
       }>
       <Durum
@@ -173,7 +172,7 @@ export function BilancoKart({ veri, durum, hata, yenile, semboller = [] }: Bilan
         iskelet={Math.max(1, semboller.length || 2)}
         sekil="satir"
         kartsiz
-        bosMetin="Bir sembol seç; bilanço takvimi o zaman istenecek."
+        bosMetin="Pick a ticker to load its earnings calendar."
       />
 
       {durum === 'veri' ? (
@@ -183,7 +182,8 @@ export function BilancoKart({ veri, durum, hata, yenile, semboller = [] }: Bilan
                 Seçim RENKLE DEĞİL: başta "•" ve ton değişiyor
                 (kesfet/TaramaKart.tsx:202 ile aynı kalıp). */}
             <View style={styles.cipler}>
-              {SUZGECLER.map((s) => {
+              {/* ABD PİVOTU: BIST çipi SİLİNMEDİ; yalnız ABD evreninde gizli. */}
+              {SUZGECLER.filter((s) => s.id !== 'BIST').map((s) => {
                 const aktif = suzgec === s.id;
                 const adet = s.id
                   ? sirali.filter((k) => pazarOf(k.symbol) === s.id).length
@@ -195,12 +195,12 @@ export function BilancoKart({ veri, durum, hata, yenile, semboller = [] }: Bilan
                     accessibilityRole="button"
                     accessibilityState={{ selected: aktif }}
                     accessibilityLabel={
-                      'Pazar: ' +
+                      'Market: ' +
                       s.etiket +
                       ', ' +
                       String(adet) +
-                      ' takvim' +
-                      (aktif ? ' — seçili' : '')
+                      ' dates' +
+                      (aktif ? ' — selected' : '')
                     }
                     hitSlop={space.sm}
                     style={({ pressed }) => [
@@ -223,20 +223,20 @@ export function BilancoKart({ veri, durum, hata, yenile, semboller = [] }: Bilan
                 nereden geldiğini bilmeden okumasın. */}
             <Text style={[type.micro, styles.num, { color: colors.textDim }]}>
               {gorunen.length
-                ? 'Yaklaşan bilanço tarihine göre sıralı (en yakın üstte).' +
-                  (suzulen > 0 ? ' Süzgeç ' + String(suzulen) + ' satırı gizliyor.' : '')
-                : 'Bu süzgeçte gösterilecek takvim yok.'}
+                ? 'Sorted by upcoming earnings date (nearest first).' +
+                  (suzulen > 0 ? ' Filter hides ' + String(suzulen) + ' rows.' : '')
+                : 'No dates for this filter.'}
             </Text>
 
             {asim > 0 ? (
               <View style={styles.dipnot}>
-                <Pill label="sorulmadı" tone="vurgu" glyph={null} size="sm" />
+                <Pill label="not requested" tone="vurgu" glyph={null} size="sm" />
                 <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>
-                  {'Künye ucu en çok ' +
+                  {'The profile endpoint takes at most ' +
                     String(YFIN_AZAMI_SEMBOL) +
-                    ' sembol alıyor; ' +
+                    ' tickers; ' +
                     String(asim) +
-                    ' sembol hiç sorulmadı — eksikliği "takvim yok" diye okumayın.'}
+                    ' tickers were not requested — do not read the gap as "no date".'}
                 </Text>
               </View>
             ) : null}
@@ -257,44 +257,42 @@ export function BilancoKart({ veri, durum, hata, yenile, semboller = [] }: Bilan
             {!takvimli.length ? (
               <VeriYok
                 kartsiz
-                metin="Sorulan sembollerin hiçbirinde yaklaşan bilanço tarihi yok."
+                metin="None of the requested tickers has an upcoming earnings date."
               />
             ) : !gorunen.length ? (
               // Takvim VAR ama bu pazarda yok. İki ayrı cümle.
               <VeriYok
                 kartsiz
                 metin={
-                  'Takvim ölçüldü ama ' +
-                  (suzgec === 'BIST' ? 'BIST' : 'ABD') +
-                  ' tarafında yaklaşan bilanço tarihi yok.'
+                  'Calendar loaded, but no ' +
+                  (suzgec === 'BIST' ? 'BIST' : 'US') +
+                  ' ticker has an upcoming earnings date.'
                 }
               />
             ) : null}
 
             {takvimsiz.length ? (
               <View style={styles.dipnot}>
-                <Pill label="takvim yok" tone="neutral" glyph={null} size="sm" />
+                <Pill label="no date" tone="neutral" glyph={null} size="sm" />
                 <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>
                   {takvimsiz.join(', ') +
-                    ' — künye geldi ama takvim alanı boş (veri cevabı, kesinti değil).'}
+                    ' — profile loaded but no calendar field (a data answer, not an outage).'}
                 </Text>
               </View>
             ) : null}
 
             {senaryoNotu ? (
               <View style={styles.dipnot}>
-                <Pill label="senaryo" tone="neutral" glyph={null} size="sm" />
-                <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>
-                  {senaryoNotu}
-                </Text>
+                <Pill label="scenario" tone="neutral" glyph={null} size="sm" />
+                <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>{senaryoNotu}</Text>
               </View>
             ) : null}
 
             {olculemeyen.length ? (
               <View style={styles.dipnot}>
-                <Pill label="ölçemedim" tone="vurgu" glyph={null} size="sm" />
+                <Pill label="unavailable" tone="vurgu" glyph={null} size="sm" />
                 <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>
-                  {olculemeyen.join(', ') + ' — künye turu düştü, bu sembol ölçülemedi.'}
+                  {olculemeyen.join(', ') + ' — profile request failed; not measured.'}
                 </Text>
               </View>
             ) : null}
@@ -303,8 +301,8 @@ export function BilancoKart({ veri, durum, hata, yenile, semboller = [] }: Bilan
           <VeriYok
             kartsiz
             metin={
-              (semboller.length ? semboller.join(', ') : 'Seçilen semboller') +
-              ' için künye ucu sonuç döndürmedi.'
+              (semboller.length ? semboller.join(', ') : 'Selected tickers') +
+              ': the profile endpoint returned nothing.'
             }
           />
         )
@@ -346,7 +344,7 @@ function TakvimSatiri({
   // TARİH ÖLÇÜLMEDİ ≠ TARİH YOK: `ts` boşsa çıplak tire basmak, beklenti
   // bandı ölçülmüş olduğu hâlde satırı "bozuk" gösterirdi. Cümle yazılır.
   const tarihVar = typeof e.ts === 'number' && Number.isFinite(e.ts);
-  const tarih = tarihVar ? formatGunAyYil(e.ts) : 'tarih ölçülmedi';
+  const tarih = tarihVar ? formatGunAyYil(e.ts) : 'date unavailable';
 
   // Beklenti BANDI tek satırda: düşük – ortalama – yüksek. Tek sayı
   // basmak, bandın genişliğini (yani belirsizliği) gizlerdi.
@@ -361,9 +359,9 @@ function TakvimSatiri({
       accessible
       accessibilityLabel={
         (kunye.name ?? kunye.symbol) +
-        (tarihVar ? ' bilanço tarihi ' + tarih : ' bilanço tarihi ölçülmedi') +
-        (tarihVar && e.estimate ? ', tarih kesinleşmedi' : '') +
-        (e.epsAvg != null ? ', beklenen hisse başı kâr ' + formatPrice(e.epsAvg, kur) : '')
+        (tarihVar ? ' earnings date ' + tarih : ' earnings date unavailable') +
+        (tarihVar && e.estimate ? ', date not confirmed' : '') +
+        (e.epsAvg != null ? ', expected EPS ' + formatPrice(e.epsAvg, kur) : '')
       }>
       <View style={styles.basliksatir}>
         <View style={styles.basliksol}>
@@ -389,42 +387,42 @@ function TakvimSatiri({
               GELMEDİĞİNİ, Yahoo'nun tahmini olduğunu söylüyor. Bunu
               yazmamak, tahmini kesin tarih gibi sunmak olurdu. */}
           {!tarihVar ? (
-            <Pill label="tarih yok" tone="neutral" glyph={null} size="sm" />
+            <Pill label="no date" tone="neutral" glyph={null} size="sm" />
           ) : e.estimate ? (
-            <Pill label="tarih tahmini" tone="vurgu" glyph={null} size="sm" />
+            <Pill label="estimated" tone="vurgu" glyph={null} size="sm" />
           ) : (
-            <Pill label="tarih kesin" tone="neutral" glyph={null} size="sm" />
+            <Pill label="confirmed" tone="neutral" glyph={null} size="sm" />
           )}
         </View>
       </View>
 
       <Olcum
-        etiket="Beklenen hisse başı kâr"
+        etiket="Expected EPS"
         deger={formatPrice(e.epsAvg, kur)}
-        alt={epsBandi ? 'bant: ' + epsBandi : null}
+        alt={epsBandi ? 'range: ' + epsBandi : null}
       />
       <Olcum
-        etiket="Beklenen gelir"
+        etiket="Expected revenue"
         deger={formatCompact(e.revAvg) + (kur ? ' ' + kur : '')}
         alt={
           e.revLow != null || e.revHigh != null
-            ? 'bant: ' + formatCompact(e.revLow) + ' – ' + formatCompact(e.revHigh)
+            ? 'range: ' + formatCompact(e.revLow) + ' – ' + formatCompact(e.revHigh)
             : null
         }
       />
       <Olcum
-        etiket="Beklenen kâr büyümesi"
+        etiket="Expected EPS growth"
         // KESİR — 100 ile çarpılmıyor (dosya başlığı). 0,07 = yedi yüzde.
         deger={formatOran(e.epsGrowth, 4)}
-        alt="kesir (0,07 ≈ yüzde yedi) — ölçek motorun"
+        alt="fraction (0.07 ≈ 7%) — engine scale"
       />
       <Olcum
-        etiket="Beklenen gelir büyümesi"
+        etiket="Expected revenue growth"
         deger={formatOran(e.revGrowth, 4)}
-        alt="kesir — ölçek motorun"
+        alt="fraction — engine scale"
       />
       <Olcum
-        etiket="Beklentiyi veren analist"
+        etiket="Analysts providing estimates"
         deger={e.numAnalysts != null ? String(e.numAnalysts) : '—'}
         alt={null}
       />
@@ -436,24 +434,24 @@ function TakvimSatiri({
           // MAKINE KODU `tight` — analistler tek noktada. Uc ozdes %0
           // kutusu cizmek "senaryo olctum" demek olurdu; cumle secilir.
           <Text style={[type.micro, { color: colors.textFaint }]}>
-            Senaryo bandi yok: analist beklentileri tek noktada toplanmis, dagilim sifir.
+            No scenario range: analyst estimates converge on one point, zero spread.
           </Text>
         ) : (
           <>
             <Olcum
-              etiket="Boga senaryosu"
+              etiket="Bull scenario"
               deger={formatPrice(senaryo.bull.px, kur) + '  ·  ' + formatOran(senaryo.bull.ret, 4)}
-              alt="ham fiyat · kesir — mekanik cerceve, tahmin degil"
+              alt="raw price · fraction — mechanical frame, not a forecast"
             />
             <Olcum
-              etiket="Baz senaryo"
+              etiket="Base scenario"
               deger={formatPrice(senaryo.base.px, kur) + '  ·  ' + formatOran(senaryo.base.ret, 4)}
-              alt="konsensus tutarsa"
+              alt="if consensus holds"
             />
             <Olcum
-              etiket="Ayi senaryosu"
+              etiket="Bear scenario"
               deger={formatPrice(senaryo.bear.px, kur) + '  ·  ' + formatOran(senaryo.bear.ret, 4)}
-              alt="ham fiyat · kesir"
+              alt="raw price · fraction"
             />
           </>
         )
@@ -463,15 +461,7 @@ function TakvimSatiri({
 }
 
 /** Etiket–değer satırı. Sayı sütunu `tabular-nums`, sağa dayalı. */
-function Olcum({
-  etiket,
-  deger,
-  alt,
-}: {
-  etiket: string;
-  deger: string;
-  alt: string | null;
-}) {
+function Olcum({ etiket, deger, alt }: { etiket: string; deger: string; alt: string | null }) {
   const { colors } = useTheme();
   return (
     <View style={styles.olcum}>

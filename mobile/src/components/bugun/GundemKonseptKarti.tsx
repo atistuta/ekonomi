@@ -59,19 +59,11 @@ import {
   fetchGundemKonsept,
   useIstek,
   GUNDEM_KAPSAMLAR,
-  VARSAYILAN_GUNDEM_KAPSAM,
   type GundemKapsam,
   type GundemKonsept,
   type GundemKonseptBesleme,
 } from '@/api';
-import {
-  Card,
-  Durum,
-  HaberOlcumEksikRozet,
-  OlcemedimKutu,
-  Pill,
-  VeriYok,
-} from '@/components';
+import { Card, Durum, HaberOlcumEksikRozet, OlcemedimKutu, Pill, VeriYok } from '@/components';
 import { formatHaberTarih, formatImzaliSkor, formatOran } from '@/lib/format';
 import {
   GUNDEM_EVREN_SOZLUK,
@@ -94,13 +86,21 @@ export type GundemKonseptKartiProps = {
 /** Kapsam çipinin kullanıcı metni. Uç kodu TR/US/HEPSI olarak kalıyor. */
 const KAPSAM_METIN: Record<string, string> = {
   TR: 'Türkiye',
-  US: 'ABD',
-  HEPSI: 'Hepsi',
+  US: 'US',
+  HEPSI: 'All',
 };
+
+// ABD PİVOTU: TR ve HEPSI kapsamları SİLİNMEDİ, yalnız seçicide gizli;
+// tek seçenek kalınca çip satırı hiç çizilmiyor.
+const ABD_KAPSAMLAR = GUNDEM_KAPSAMLAR.filter((k) => k === 'US');
+
+// ABD PİVOTU: kripto ve altın konseptleri SİLİNMEDİ (sözlükte duruyor),
+// yalnız ekranda basılmıyor.
+const GIZLI_KONSEPT: ReadonlySet<string> = new Set(['crypto', 'gold']);
 
 export function GundemKonseptKarti({ limit }: GundemKonseptKartiProps) {
   const { colors } = useTheme();
-  const [kapsam, setKapsam] = useState<GundemKapsam>(VARSAYILAN_GUNDEM_KAPSAM);
+  const [kapsam, setKapsam] = useState<GundemKapsam>('US');
 
   const cagri = useCallback(
     (signal: AbortSignal) => fetchGundemKonsept({ kapsam, signal }),
@@ -108,7 +108,9 @@ export function GundemKonseptKarti({ limit }: GundemKonseptKartiProps) {
   );
   const { durum, veri, hata, yenile } = useIstek(cagri, 'gundem-konsept:' + kapsam);
 
-  const konseptler: GundemKonsept[] = veri?.konseptler ?? [];
+  const konseptler: GundemKonsept[] = (veri?.konseptler ?? []).filter(
+    (k) => !GIZLI_KONSEPT.has(k.key),
+  );
   const besleme: GundemKonseptBesleme[] = veri?.besleme ?? [];
   const okunan = besleme.filter((b) => b.durum === 'ok').length;
   // KIRPMA EKRANDA, ÖLÇÜMDE DEĞİL: uç hepsini döndürüyor, kart `limit`
@@ -120,18 +122,20 @@ export function GundemKonseptKarti({ limit }: GundemKonseptKartiProps) {
 
   return (
     <Card
-      title="🧠 Gündem konseptleri"
-      subtitle="Yayıncı manşetlerinden motorun çıkardığı konsept ölçümü — sembole bağlı değil">
-      <View style={styles.cipler}>
-        {GUNDEM_KAPSAMLAR.map((k) => (
-          <KapsamCipi
-            key={k}
-            etiket={KAPSAM_METIN[k] ?? k}
-            aktif={k === kapsam}
-            onPress={() => setKapsam(k)}
-          />
-        ))}
-      </View>
+      title="Headline Themes"
+      subtitle="Themes the engine extracts from publisher headlines — not tied to symbols">
+      {ABD_KAPSAMLAR.length > 1 ? (
+        <View style={styles.cipler}>
+          {ABD_KAPSAMLAR.map((k) => (
+            <KapsamCipi
+              key={k}
+              etiket={KAPSAM_METIN[k] ?? k}
+              aktif={k === kapsam}
+              onPress={() => setKapsam(k)}
+            />
+          ))}
+        </View>
+      ) : null}
 
       <Durum durum={durum} hata={hata} yenile={yenile} kartsiz iskelet={3} sekil="metin" />
 
@@ -147,11 +151,11 @@ export function GundemKonseptKarti({ limit }: GundemKonseptKartiProps) {
       {durum === 'veri' && veri && veri.tam === false ? (
         <OlcemedimKutu
           metin={
-            'Ölçüm tamamlanmadı: ' +
+            'Incomplete reading: ' +
             String(besleme.length) +
-            ' beslemeden ' +
+            ' feeds, ' +
             String(okunan) +
-            ' tanesi okundu. Aşağıdaki konseptler OKUNABİLEN manşetlerden çıktı, gündemin tamamından DEĞİL — hangi kaynağın düştüğü "Kaynak başına ölçüm" satırlarında yazılı.'
+            ' read. The themes below come from READABLE headlines only, not the full news flow — see "Per-source status" for which feed dropped.'
           }
           yenile={yenile}
         />
@@ -161,54 +165,53 @@ export function GundemKonseptKarti({ limit }: GundemKonseptKartiProps) {
           ya da kod; ölçülmeyen satır HİÇ ÇİZİLMİYOR. */}
       {durum === 'veri' && ozet ? (
         <View style={styles.bolum}>
-          <Text style={[type.smallBold, { color: colors.text }]}>Gündem havası</Text>
+          <Text style={[type.smallBold, { color: colors.text }]}>Headline mood</Text>
           {hava ? (
             <Text style={[type.small, { color: colors.text }]}>{hava}</Text>
           ) : (
             <Text style={[type.small, { color: colors.textDim }]}>
-              {'Hava ölçülemedi (kod: ' + String(ozet.moodKod) + ').'}
+              {'Mood unavailable (code: ' + String(ozet.moodKod) + ').'}
             </Text>
           )}
           <Text style={[type.micro, styles.num, { color: colors.textDim }]}>
-            {'Risk alma yönünde anılan konsept: ' +
+            {'Risk-on themes: ' +
               String(ozet.riskOn) +
-              ' · riskten kaçınma yönünde: ' +
+              ' · risk-off themes: ' +
               String(ozet.riskOff) +
-              ' · konsepti besleyen manşet havuzu: ' +
+              ' · headline pool: ' +
               String(ozet.poolN)}
           </Text>
           <SektorSatiri
-            baslik="İlgi yönünde anılan sektörler"
+            baslik="Sectors in focus"
             kodlar={ozet.upSectors}
-            bosMetin="Bu turda ilgi yönünde eşiği geçen sektör çıkmadı."
+            bosMetin="No sector crossed the in-focus threshold this round."
           />
           <SektorSatiri
-            baslik="Baskı yönünde anılan sektörler"
+            baslik="Sectors under pressure"
             kodlar={ozet.downSectors}
-            bosMetin="Bu turda baskı yönünde eşiği geçen sektör çıkmadı."
+            bosMetin="No sector crossed the pressure threshold this round."
           />
 
           {/* ROTASYON: `null` ise ÖLÇÜLMEDİ — boş liste basılmıyor. */}
           <Text style={[type.smallBold, styles.ustBosluk, { color: colors.text }]}>
-            Sektör rotasyonu
+            Sector rotation
           </Text>
           {rotasyon ? (
             <>
               <Text style={[type.small, { color: colors.text }]}>
-                {(sozluktenSec(GUNDEM_ISI_SOZLUK, rotasyon.heat) ??
-                  'manşet akışı ölçülemedi') +
-                  ' · rotasyon manşeti: ' +
+                {(sozluktenSec(GUNDEM_ISI_SOZLUK, rotasyon.heat) ?? 'headline flow unavailable') +
+                  ' · rotation headlines: ' +
                   String(rotasyon.n)}
               </Text>
               {/* `hisseler` DAİMA boş; sebebini KOD söylüyor. */}
               <Text style={[type.micro, { color: colors.textFaint }]}>
                 {sozluktenSec(GUNDEM_EVREN_SOZLUK, rotasyon.hisseKod) ??
-                  'Hisse eşlemesi için gelen kod sözlükte yok: ' + String(rotasyon.hisseKod)}
+                  'Unknown stock-mapping code: ' + String(rotasyon.hisseKod)}
               </Text>
             </>
           ) : (
             <Text style={[type.small, { color: colors.textDim }]}>
-              Rotasyon ölçülmedi — bu turda uç rotasyon katmanı döndürmedi.
+              Rotation not measured — the endpoint returned no rotation layer this round.
             </Text>
           )}
         </View>
@@ -219,11 +222,11 @@ export function GundemKonseptKarti({ limit }: GundemKonseptKartiProps) {
           beslemeleri karışıyor, hangisi düştü görünmesi gerekiyor. */}
       {durum === 'veri' && besleme.length ? (
         <View style={styles.bolum}>
-          <Text style={[type.smallBold, { color: colors.text }]}>Kaynak başına ölçüm</Text>
+          <Text style={[type.smallBold, { color: colors.text }]}>Per-source status</Text>
           {besleme.map((b, i) => (
             <View key={b.ad + '#' + String(i)} style={styles.kaynakSatir}>
               <Pill
-                label={b.durum === 'ok' ? 'okundu' : 'ölçemedim'}
+                label={b.durum === 'ok' ? 'read' : 'unreadable'}
                 tone={b.durum === 'ok' ? 'neutral' : 'vurgu'}
                 glyph={null}
                 size="sm"
@@ -234,8 +237,8 @@ export function GundemKonseptKarti({ limit }: GundemKonseptKartiProps) {
               <View style={styles.bosluk} />
               <Text style={[type.micro, styles.num, { color: colors.textDim }]}>
                 {typeof b.adet === 'number' && Number.isFinite(b.adet)
-                  ? String(b.adet) + ' manşet'
-                  : '— manşet'}
+                  ? String(b.adet) + ' headlines'
+                  : '— headlines'}
               </Text>
             </View>
           ))}
@@ -247,7 +250,7 @@ export function GundemKonseptKarti({ limit }: GundemKonseptKartiProps) {
         <VeriYok
           metin={
             (KAPSAM_METIN[String(veri.kapsam)] ?? String(veri.kapsam)) +
-            ' kapsamında okunan manşetlerden hiçbir konsept eşiği geçmedi — bu da ÖLÇÜLMÜŞ bir cevap.'
+            ': no theme crossed the threshold in the headlines read — that is a measured answer.'
           }
           kartsiz
         />
@@ -255,9 +258,7 @@ export function GundemKonseptKarti({ limit }: GundemKonseptKartiProps) {
 
       {durum === 'veri' && basilan.length ? (
         <View style={styles.bolum}>
-          <Text style={[type.smallBold, { color: colors.text }]}>
-            Konseptler (sıra motorun)
-          </Text>
+          <Text style={[type.smallBold, { color: colors.text }]}>Themes (engine order)</Text>
           {basilan.map((k, i) => (
             <KonseptSatiri key={k.key + '#' + String(i)} konsept={k} />
           ))}
@@ -266,18 +267,18 @@ export function GundemKonseptKarti({ limit }: GundemKonseptKartiProps) {
 
       {durum === 'veri' && veri ? (
         <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
-          {'Basılan konsept: ' +
+          {'Themes shown: ' +
             String(basilan.length) +
             '/' +
             String(konseptler.length) +
-            ' · okunan kaynak: ' +
+            ' · sources read: ' +
             String(okunan) +
             '/' +
             String(besleme.length) +
-            ' · ölçüm süresi: ' +
+            ' · fetch time: ' +
             String(veri.ms) +
             ' ms' +
-            (veri.onbellek ? ' · önbellekten' : '')}
+            (veri.onbellek ? ' · cached' : '')}
         </Text>
       ) : null}
     </Card>
@@ -339,20 +340,18 @@ function KonseptSatiri({ konsept }: { konsept: GundemKonsept }) {
         <Text style={[type.bodyBold, { color: colors.text }]} numberOfLines={2}>
           {ad}
         </Text>
-        {k.yeni ? (
-          <Pill label="yeni" tone="info" glyph={null} variant="outline" size="sm" />
-        ) : null}
+        {k.yeni ? <Pill label="new" tone="info" glyph={null} variant="outline" size="sm" /> : null}
         <View style={styles.bosluk} />
         <Text style={[type.micro, styles.num, { color: colors.textDim }]}>
-          {String(k.n) + ' manşet'}
+          {String(k.n) + ' headlines'}
         </Text>
       </View>
 
       {/* HAM SAYILAR: `null` → "—" (ölçülemedi), ASLA 0. */}
       <Text style={[type.micro, styles.num, { color: colors.textDim }]}>
-        {'skor ' +
+        {'score ' +
           formatImzaliSkor(k.skor) +
-          ' · ton ' +
+          ' · tone ' +
           formatOran(k.tone) +
           (ton ? ' (' + ton + ')' : '')}
       </Text>
@@ -410,8 +409,8 @@ function BaslikSatiri({
   const kunye =
     formatHaberTarih(pubDate) +
     (typeof ageH === 'number' && Number.isFinite(ageH)
-      ? ' · ' + formatOran(ageH, 1) + ' saat önce'
-      : ' · yaş ölçülemedi');
+      ? ' · ' + formatOran(ageH, 1) + 'h ago'
+      : ' · age unavailable');
 
   const govde = (
     <>
@@ -430,7 +429,7 @@ function BaslikSatiri({
         void Linking.openURL(link).catch(() => {});
       }}
       accessibilityRole="link"
-      accessibilityLabel={'Manşeti tarayıcıda aç: ' + title}
+      accessibilityLabel={'Open headline in browser: ' + title}
       hitSlop={space.xs}
       style={({ pressed }) => [
         styles.baslik,
@@ -457,7 +456,7 @@ function KapsamCipi({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: aktif }}
-      accessibilityLabel={'Gündem kapsamı: ' + etiket + (aktif ? ' — seçili' : '')}
+      accessibilityLabel={'Headline scope: ' + etiket + (aktif ? ' — selected' : '')}
       hitSlop={space.sm}
       style={({ pressed }) => [
         styles.cipKabi,

@@ -42,27 +42,20 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import {
-  bildirimEvreni,
-  senkronDepo,
-  senkronZamanYaz,
-  type BildirimEvreni,
-} from './depo';
+import { bildirimEvreni, senkronDepo, senkronZamanYaz, type BildirimEvreni } from './depo';
 import { listeleriAktar, type ListeAktarSonuc } from './liste';
 import { fetchWatchlist, pushWatchlist } from './client';
 import type { WatchlistResponse, WatchlistYazResponse } from './types';
 
 /** Kod boşsa hiçbir istek atılmaz; "kapalı" ile "hata" AYRI hâller. */
-const KAPALI_MESAJ =
-  'Senkron kodu girilmedi — bu cihazdaki listeler buluta gönderilmiyor.';
+const KAPALI_MESAJ = 'No sync code entered — lists on this device are not sent to the cloud.';
 
 export type SenkronGonderSonuc =
   | { ok: true; evren: BildirimEvreni; yanit: WatchlistYazResponse }
   | { ok: false; sebep: 'kapali' | 'hata'; mesaj: string; evren: BildirimEvreni };
 
 export type SenkronCekSonuc =
-  | { ok: true; veri: WatchlistResponse }
-  | { ok: false; sebep: 'kapali' | 'hata'; mesaj: string };
+  { ok: true; veri: WatchlistResponse } | { ok: false; sebep: 'kapali' | 'hata'; mesaj: string };
 
 /**
  * Bildirim evrenini uca YAZAR. Başarıda ucun bildirdiği `updatedAt`
@@ -101,7 +94,6 @@ export async function senkronCek(signal?: AbortSignal): Promise<SenkronCekSonuc>
   if (!sonuc.ok) return { ok: false, sebep: 'hata', mesaj: sonuc.error.message };
   return { ok: true, veri: sonuc.data };
 }
-
 
 /**
  * Webin `ui` surumu: `SYNC_STATE_V` (`app.js:2309`). Surum eslesmezse

@@ -81,14 +81,14 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from "react-native";
 
-import { Satir } from './Satir';
-import type { AnalyzeRow, Market } from '@/api';
-import { Card, Pill, VeriYok } from '@/components';
-import { EMPTY, formatOran, formatPercent, formatPrice } from '@/lib/format';
-import { ATR_PLAN_SOZLUK, OYNAKLIK_SOZLUK, sozluktenSec } from '@/lib/sozluk';
-import { signalOf, space, toneColors, type, useTheme } from '@/theme';
+import { Satir } from "./Satir";
+import type { AnalyzeRow, Market } from "@/api";
+import { Card, Pill, VeriYok } from "@/components";
+import { EMPTY, formatOran, formatPercent, formatPrice } from "@/lib/format";
+import { ATR_PLAN_SOZLUK, OYNAKLIK_SOZLUK, sozluktenSec } from "@/lib/sozluk";
+import { signalOf, space, toneColors, type, useTheme } from "@/theme";
 
 /**
  * Alım bandına yakınlık durumu (motorun sabit kümesi: in | below | near |
@@ -96,21 +96,21 @@ import { signalOf, space, toneColors, type, useTheme } from '@/theme';
  * değerini ekrana basmak kullanıcıya İngilizce makine kodu göstermekti.
  */
 const YAKINLIK_METIN: Record<string, string> = {
-  in: 'bandın içinde',
-  below: 'bandın altında',
-  near: 'banda yakın',
-  far: 'bandın uzağında',
+  in: "inside band",
+  below: "below band",
+  near: "near band",
+  far: "far from band",
 };
 
 /** Kâr-al / kırılım kaynağı (sabit küme) → okunur ek. */
 const KAYNAK_ETIKET: Record<string, string> = {
-  target: 'hedef',
-  sellZone: 'satış bandı',
-  atr: 'ATR',
-  poc: 'hacim yoğunluğu',
-  sma50: 'SMA50',
-  sma200: 'SMA200',
-  high: 'zirve',
+  target: "target",
+  sellZone: "sell zone",
+  atr: "ATR",
+  poc: "volume POC",
+  sma50: "SMA50",
+  sma200: "SMA200",
+  high: "high",
 };
 
 /**
@@ -120,14 +120,16 @@ const KAYNAK_ETIKET: Record<string, string> = {
  */
 function sayiDizisi(v: unknown): number[] | null {
   if (!Array.isArray(v)) return null;
-  const sayilar = v.filter((x): x is number => typeof x === 'number' && Number.isFinite(x));
+  const sayilar = v.filter(
+    (x): x is number => typeof x === "number" && Number.isFinite(x),
+  );
   return sayilar.length >= 2 ? sayilar : null;
 }
 
 /** Üç dal: alan bildirilmemiş → '—'; `true`/`false` → Türkçesi. Yorum yok. */
 function evetHayir(v: unknown): string {
-  if (typeof v !== 'boolean') return EMPTY;
-  return v ? 'evet' : 'hayır';
+  if (typeof v !== "boolean") return EMPTY;
+  return v ? "yes" : "no";
 }
 
 export type RiskOdulKartProps = {
@@ -136,7 +138,7 @@ export type RiskOdulKartProps = {
 
 /** Pazar → para birimi. Bilinmeyen pazarda simge UYDURULMAZ. */
 function kurOf(market: Market): string | null {
-  return market === 'BIST' ? 'TRY' : null;
+  return market === "BIST" ? "TRY" : null;
 }
 
 export function RiskOdulKart({ satir }: RiskOdulKartProps) {
@@ -147,9 +149,12 @@ export function RiskOdulKart({ satir }: RiskOdulKartProps) {
   // TA KOŞMADI (başlıktaki gerekçe) — hata değil, veri cevabı.
   if (!plan) {
     return (
-      <Card title="⚖️ Risk / ödül" subtitle="Seviyeler teknik turda üretilir.">
+      <Card
+        title="⚖️ Risk / reward"
+        subtitle="Levels come from the technical run."
+      >
         <VeriYok
-          metin="Bu kayıt için teknik tur koşmadı (ör. gün içi vade); seviye ve risk/ödül üretilmedi."
+          metin="No technical run for this record (e.g. intraday horizon); no levels or risk/reward."
           kartsiz
         />
       </Card>
@@ -162,19 +167,19 @@ export function RiskOdulKart({ satir }: RiskOdulKartProps) {
   // Bant [alt, üst] olarak geliyor; ortası ALINMAZ, iki uç basılır.
   const bant = (dizi: number[] | null | undefined): string => {
     if (!dizi || dizi.length < 2) return EMPTY;
-    return formatPrice(dizi[0], kur) + ' – ' + formatPrice(dizi[1], kur);
+    return formatPrice(dizi[0], kur) + " – " + formatPrice(dizi[1], kur);
   };
 
   // Yüzde kalemi: işaret + ton TEK yerden (signalOf), eşik burada yok.
   const yuzde = (deger: number | null | undefined) => {
     const sinyal = signalOf(deger ?? null);
-    const varMi = typeof deger === 'number' && Number.isFinite(deger);
+    const varMi = typeof deger === "number" && Number.isFinite(deger);
     return {
       deger: formatPercent(deger),
       // Veri yoksa yön işareti BASILMAZ: '→' bile bir iddiadır.
       isaret: varMi ? sinyal.arrow : null,
       renk: varMi ? toneColors(colors, sinyal.tone).fg : undefined,
-      a11y: varMi ? sinyal.a11yLabel : 'veri yok',
+      a11y: varMi ? sinyal.a11yLabel : "no data",
     };
   };
 
@@ -193,9 +198,9 @@ export function RiskOdulKart({ satir }: RiskOdulKartProps) {
   // Notun SAYILARI uçtan (`stopKat`); burada çarpan yazılmıyor.
   const stopNot =
     vol?.stopKat && vol.stopKat.length >= 2
-      ? 'yaygın stop mesafesi: ATR × ' +
+      ? "typical stop distance: ATR × " +
         formatOran(vol.stopKat[0]) +
-        ' – ' +
+        " – " +
         formatOran(vol.stopKat[1])
       : undefined;
   // SESSİZ BANT: `kod === null` ise cümle YOK (web `fillCatalysts` ile
@@ -204,8 +209,8 @@ export function RiskOdulKart({ satir }: RiskOdulKartProps) {
 
   return (
     <Card
-      title="⚖️ Risk / ödül"
-      subtitle="Mesafe oranı OLASILIK DEĞİL — motorun ölçtüğü uzaklıklar."
+      title="⚖️ Risk / reward"
+      subtitle="Distance ratio is NOT a probability — distances measured by the engine."
       right={
         plan.yakinlik?.state ? (
           <Pill
@@ -215,20 +220,25 @@ export function RiskOdulKart({ satir }: RiskOdulKartProps) {
             size="sm"
           />
         ) : null
-      }>
+      }
+    >
       {s ? (
         <View style={styles.liste}>
-          <Satir etiket="Uygun alım bandı" deger={bant(s.buyZone)} />
-          <Satir etiket="Satış bandı" deger={bant(s.sellZone)} />
+          <Satir etiket="Buy zone" deger={bant(s.buyZone)} />
+          <Satir etiket="Sell zone" deger={bant(s.sellZone)} />
           <Satir
-            etiket="Hedef"
-            not={s.sellKind ? 'kaynak: ' + (KAYNAK_ETIKET[s.sellKind] ?? s.sellKind) : undefined}
+            etiket="Target"
+            not={
+              s.sellKind
+                ? "source: " + (KAYNAK_ETIKET[s.sellKind] ?? s.sellKind)
+                : undefined
+            }
             deger={formatPrice(s.target, kur)}
           />
           <Satir etiket="Stop" deger={formatPrice(s.stop, kur)} />
           <Satir
             etiket="R / R"
-            not="ödül-risk mesafe oranı — olasılık değil"
+            not="reward-to-risk distance ratio — not a probability"
             deger={formatOran(s.rr)}
           />
           <Satir etiket="SMA 50" deger={formatPrice(s.sma50, kur)} />
@@ -236,79 +246,109 @@ export function RiskOdulKart({ satir }: RiskOdulKartProps) {
           <Satir
             etiket="ATR"
             not={
-              typeof s.zMult === 'number' ? 'bant çarpanı ' + formatOran(s.zMult) : undefined
+              typeof s.zMult === "number"
+                ? "band multiplier " + formatOran(s.zMult)
+                : undefined
             }
             deger={formatOran(s.atr)}
           />
-          <Satir etiket="Hacim yoğunluğu (POC)" deger={formatPrice(s.poc, kur)} />
+          <Satir
+            etiket="Volume point of control (POC)"
+            deger={formatPrice(s.poc, kur)}
+          />
         </View>
       ) : (
-        <VeriYok metin="Seviye dökümü bu turda gelmedi." kartsiz />
+        <VeriYok metin="No level breakdown this round." kartsiz />
       )}
 
       {/* Çıpanın kaygan mı sabit mi olduğu motordan geliyor; yorum yok. */}
       {s?.anchorKind ? (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          {'Çıpa: ' + s.anchorKind}
+          {"Anchor: " + s.anchorKind}
         </Text>
       ) : null}
 
       {r ? (
         <View style={styles.liste}>
           <Satir
-            etiket="Hedefe uzaklık"
+            etiket="Distance to target"
             isaret={hedefUzak.isaret}
             renk={hedefUzak.renk}
             deger={hedefUzak.deger}
-            not={r.sellKind ? 'kaynak: ' + (KAYNAK_ETIKET[r.sellKind] ?? r.sellKind) : undefined}
-            erisimEtiketi={'Hedefe uzaklık ' + hedefUzak.deger + ', ' + hedefUzak.a11y}
+            not={
+              r.sellKind
+                ? "source: " + (KAYNAK_ETIKET[r.sellKind] ?? r.sellKind)
+                : undefined
+            }
+            erisimEtiketi={
+              "Distance to target " + hedefUzak.deger + ", " + hedefUzak.a11y
+            }
           />
           <Satir
-            etiket="Kırılım seviyesine uzaklık"
+            etiket="Distance to breakdown level"
             isaret={kirilim.isaret}
             renk={kirilim.renk}
             deger={kirilim.deger}
-            not={r.brkKind ? 'kaynak: ' + (KAYNAK_ETIKET[r.brkKind] ?? r.brkKind) : undefined}
-            erisimEtiketi={'Kırılım seviyesine uzaklık ' + kirilim.deger + ', ' + kirilim.a11y}
+            not={
+              r.brkKind
+                ? "source: " + (KAYNAK_ETIKET[r.brkKind] ?? r.brkKind)
+                : undefined
+            }
+            erisimEtiketi={
+              "Distance to breakdown level " +
+              kirilim.deger +
+              ", " +
+              kirilim.a11y
+            }
           />
-          <Satir etiket="Birincil kırılım" deger={formatPrice(r.brkPrimary, kur)} />
-          <Satir etiket="Ana kırılım" deger={formatPrice(r.brkMajor, kur)} />
+          <Satir
+            etiket="Primary breakdown"
+            deger={formatPrice(r.brkPrimary, kur)}
+          />
+          <Satir
+            etiket="Major breakdown"
+            deger={formatPrice(r.brkMajor, kur)}
+          />
           <Satir etiket="ATR stop" deger={formatPrice(r.atrStop, kur)} />
           <Satir
-            etiket="Mesafe oranı"
-            not="OLASILIK DEĞİL"
+            etiket="Distance ratio"
+            not="NOT A PROBABILITY"
             deger={formatOran(r.rrRatio)}
           />
         </View>
       ) : (
-        <VeriYok metin="Risk / ödül kalemleri bu turda gelmedi." kartsiz />
+        <VeriYok metin="No risk/reward items this round." kartsiz />
       )}
 
       {/* OYNAKLIK — başlıktaki gerekçe. Sınıf motordan, eşik burada yok.
           Alan HİÇ gelmediyse (eski uç sürümü) blok çizilmez: sorulmayan
           sorunun cevabı ekranda görünmez. */}
       {vol === undefined ? null : vol === null ? (
-        <VeriYok metin="Oynaklık sınıfı bu turda ölçülemedi." kartsiz />
+        <VeriYok metin="Volatility class unavailable this round." kartsiz />
       ) : (
         <View style={styles.liste}>
-          <Text style={[type.microBold, { color: colors.textDim }]}>Oynaklık (ATR / fiyat)</Text>
+          <Text style={[type.microBold, { color: colors.textDim }]}>
+            Volatility (ATR / price)
+          </Text>
           <Satir
-            etiket="ATR / fiyat"
-            not="günlük ortalama bar aralığının fiyata oranı"
+            etiket="ATR / price"
+            not="average daily bar range relative to price"
             deger={formatPercent(vol.atrPct)}
           />
           <Satir
-            etiket="Oynaklık bandı"
+            etiket="Volatility band"
             not={stopNot}
             deger={volCumle ?? EMPTY}
           />
           {/* İKİNCİ SORU: plan/stop bandı. Sessiz bantta HİÇBİR ŞEY. */}
           {plan.atrPlan === null ? (
             <Text style={[type.micro, { color: colors.textFaint }]}>
-              Plan bandı ölçülemedi.
+              Plan band unavailable.
             </Text>
           ) : bandCumle ? (
-            <Text style={[type.micro, { color: colors.textFaint }]}>{bandCumle}</Text>
+            <Text style={[type.micro, { color: colors.textFaint }]}>
+              {bandCumle}
+            </Text>
           ) : null}
         </View>
       )}
@@ -316,23 +356,27 @@ export function RiskOdulKart({ satir }: RiskOdulKartProps) {
       {/* MOMENTUM — başlıktaki gerekçe. Ham alanlar, eşik/çevrim yok. */}
       {mom ? (
         <View style={styles.liste}>
-          <Text style={[type.microBold, { color: colors.textDim }]}>Momentum rejimi</Text>
+          <Text style={[type.microBold, { color: colors.textDim }]}>
+            Momentum regime
+          </Text>
           <Satir
-            etiket="Rejim"
-            not="motorun kararı — eşik istemcide yok"
-            deger={mom.active ? 'açık' : 'kapalı'}
+            etiket="Regime"
+            not="engine decision — no thresholds in the app"
+            deger={mom.active ? "on" : "off"}
           />
-          <Satir etiket="Trend hizası" deger={evetHayir(mom.trendAligned)} />
+          <Satir etiket="Trend alignment" deger={evetHayir(mom.trendAligned)} />
           <Satir etiket="ADX" deger={formatOran(mom.adx, 1)} />
           <Satir
-            etiket="Banda boşluk"
-            not="KESİR — 0,0200 yüzde 2 demek; uç yüzdeye çevirmiyor"
+            etiket="Gap to band"
+            not="FRACTION — 0.0200 means 2%; not converted to percent"
             deger={formatOran(mom.gapPct, 4)}
           />
-          {momBant ? <Satir etiket="Momentum alım bandı" deger={bant(momBant)} /> : null}
+          {momBant ? (
+            <Satir etiket="Momentum buy zone" deger={bant(momBant)} />
+          ) : null}
         </View>
       ) : (
-        <VeriYok metin="Momentum rejimi bu turda ölçülmedi." kartsiz />
+        <VeriYok metin="Momentum regime not measured this round." kartsiz />
       )}
     </Card>
   );

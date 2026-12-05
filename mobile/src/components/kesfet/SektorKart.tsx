@@ -106,10 +106,10 @@ export type SektorKartProps = {
  * önce geldiğine uç karar veriyor (`sekSortGroups`).
  */
 const SIRA_METIN: Record<SiraKip, string> = {
-  cheap: 'medyan F/K düşükten',
-  growth: 'medyan büyüme yüksekten',
-  margin: 'medyan marj yüksekten',
-  count: 'hisse sayısı çoktan',
+  cheap: 'lowest median P/E',
+  growth: 'highest median growth',
+  margin: 'highest median margin',
+  count: 'most stocks',
 };
 
 /**
@@ -117,11 +117,11 @@ const SIRA_METIN: Record<SiraKip, string> = {
  * kademesini anlatıyor; `null` = hiçbir kademe tutmadı.
  */
 const BASIS_METIN: Record<string, string> = {
-  sector: 'Yahoo sektörü',
-  industry: 'Yahoo alt sektörü',
-  fund: 'fon/ETF etiketi',
-  tag: 'motor etiketi',
-  biz: 'faaliyet tanımı',
+  sector: 'Yahoo sector',
+  industry: 'Yahoo industry',
+  fund: 'fund/ETF tag',
+  tag: 'engine tag',
+  biz: 'business description',
 };
 
 /** Ölçülmemiş sayı `null` — 0 DEĞİL. */
@@ -216,8 +216,8 @@ export function SektorKart({ liste, onSembol }: SektorKartProps) {
 
   return (
     <Card
-      title="🏭 Sektör dağılımı"
-      subtitle="Takip listen sektör gruplarına bölünür — medyanları ve dizilimi motor hesaplar"
+      title="🏭 Sector breakdown"
+      subtitle="Your watchlist split into sector groups — medians and order come from the engine"
       right={
         durum === 'veri' && veri ? (
           <Pill label={String(veri.sira)} tone="info" glyph={null} size="sm" />
@@ -241,11 +241,11 @@ export function SektorKart({ liste, onSembol }: SektorKartProps) {
         kartsiz
         iskelet={3}
         sekil="sira"
-        bosMetin="Takip listesi boş. Arama sekmesinden sembol ekle."
+        bosMetin="Watchlist is empty. Add tickers from the Search tab."
       />
 
       {durum === 'veri' && veri && gruplar.length === 0 ? (
-        <VeriYok metin="Uç bu listeden hiçbir grup kuramadı — bu da ÖLÇÜLMÜŞ bir cevap." />
+        <VeriYok metin="No groups could be built from this list — that is a MEASURED answer too." />
       ) : null}
 
       {durum === 'veri' && gruplar.length ? (
@@ -260,28 +260,28 @@ export function SektorKart({ liste, onSembol }: SektorKartProps) {
       {durum === 'veri' && veri ? (
         <View style={styles.bolum}>
           <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
-            {'Değerlendirilen kayıt: ' +
+            {'Records evaluated: ' +
               (degerlendirilen != null ? String(degerlendirilen) : '—') +
-              ' · gruba giren: ' +
+              ' · grouped: ' +
               (siniflanan != null ? String(siniflanan) : '—') +
-              ' · grup: ' +
+              ' · groups: ' +
               String(gruplar.length) +
-              ' · ölçüm süresi: ' +
+              ' · took: ' +
               String(veri.ms) +
               ' ms'}
           </Text>
           {siniflanmayan != null && siniflanmayan > 0 ? (
             <Text style={[type.micro, { color: colors.textDim }]}>
               {String(siniflanmayan) +
-                ' kayıt hiçbir gruba GİRMEDİ (künyesi gelmeyen kayıt gruplanmıyor) — bu eksik ölçüm, sıfır değil.'}
+                ' records were NOT grouped (records without a profile are skipped) — missing data, not zero.'}
             </Text>
           ) : null}
           {disarida > 0 ? (
             <Text style={[type.micro, { color: colors.textDim }]}>
               {String(disarida) +
-                ' sembol bu turda GRUPLANMADI: künye ucu bir turda en çok ' +
+                ' tickers were NOT grouped this round: the profile endpoint takes at most ' +
                 String(YFIN_AZAMI_SEMBOL) +
-                ' sembol alıyor.'}
+                ' tickers per round.'}
             </Text>
           ) : null}
         </View>
@@ -307,7 +307,7 @@ function GrupSatiri({
   const { colors } = useTheme();
   // `_other` MOTOR SENTİNELİ, sektör adı değil: olduğu gibi basmak
   // kullanıcıya anlamsız gelir, bu yüzden ne olduğu YAZILIYOR.
-  const ad = grup.anahtar === '_other' ? 'Sınıflanamayan' : grup.anahtar;
+  const ad = grup.anahtar === '_other' ? 'Unclassified' : grup.anahtar;
   // Kıyasa taşınacak küme: SIRA UCUN, burada yeniden dizilmiyor; yalnız
   // ucun sözleşme sınırı kadarı alınıyor ve kalanı ekranda yazılıyor.
   const semboller = grup.hisseler.map((h) => h.sym);
@@ -329,20 +329,20 @@ function GrupSatiri({
           ve birim artık bölüm başlığında BİR kez, sayılar sağ sütunda
           hizalı ve birincil kademede. Hiçbir sayı/biçimleyici değişmedi
           (`oran` ve `yuzde` aynı). */}
-      <OlcumBaslik baslik="Grup medyanları" birim="F/K · ileri F/K · PEG çarpansız oran" />
-      <OlcumSatiri etiket="F/K" deger={oran(grup.medPe)} />
-      <OlcumSatiri etiket="İleri F/K" deger={oran(grup.medFpe)} />
+      <OlcumBaslik baslik="Group medians" birim="P/E · fwd P/E · PEG ratio" />
+      <OlcumSatiri etiket="P/E" deger={oran(grup.medPe)} />
+      <OlcumSatiri etiket="Forward P/E" deger={oran(grup.medFpe)} />
       <OlcumSatiri etiket="PEG" deger={oran(grup.medPeg)} />
-      <OlcumBaslik baslik="Grup medyanları" birim="yüzde" />
-      <OlcumSatiri etiket="Büyüme" deger={yuzde(grup.medGrowth)} />
-      <OlcumSatiri etiket="Marj" deger={yuzde(grup.medMargin)} />
+      <OlcumBaslik baslik="Group medians" birim="percent" />
+      <OlcumSatiri etiket="Growth" deger={yuzde(grup.medGrowth)} />
+      <OlcumSatiri etiket="Margin" deger={yuzde(grup.medMargin)} />
 
       {/* TASARIM TURU 1: hisse listesi VARSAYILAN KAPALI. Gerekçe: bir
           turda 12 sembol gruplara dağılıyor ve her hisse 4-6 satır
           basıyor; hepsi açıkken ekranda sektör AYRIMI kayboluyordu.
           Grubun adedi ("n hisse") artık üst satırda DEĞİL kapağın özet
           satırında — aynı sayı, aynı cümle, tek yerde. */}
-      <Katlanir baslik="Hisseler" ozet={String(grup.n) + ' hisse'}>
+      <Katlanir baslik="Stocks" ozet={String(grup.n) + ' stocks'}>
         {grup.hisseler.map((h) => (
           <HisseSatiri key={h.sym} hisse={h} onSembol={onSembol} />
         ))}
@@ -354,7 +354,7 @@ function GrupSatiri({
       {tasinan.length >= 2 ? (
         <>
           <Dugme
-            label={'⚖️ Analiz ▸ Karşılaştır (' + tasinan.length + ' sembol)'}
+            label={'⚖️ Analysis ▸ Compare (' + tasinan.length + ' tickers)'}
             variant="outline"
             tone="info"
             size="sm"
@@ -365,16 +365,16 @@ function GrupSatiri({
           {disarida > 0 ? (
             <Text style={[type.micro, { color: colors.textDim }]}>
               {String(disarida) +
-                ' sembol kıyasa TAŞINMIYOR: kıyas ucu bir turda en çok ' +
+                ' tickers NOT carried to Compare: the compare endpoint takes at most ' +
                 String(AZAMI_SEMBOL) +
-                ' sembol alıyor.'}
+                ' tickers per round.'}
             </Text>
           ) : null}
         </>
       ) : (
         // İKİ SEMBOLDEN AZ: kıyas kurulamaz, düğme UMUT VERMİYOR.
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          Bu grupta kıyaslanacak en az iki sembol yok.
+          This group has fewer than two tickers to compare.
         </Text>
       )}
     </View>
@@ -398,7 +398,7 @@ function HisseSatiri({
   const { colors } = useTheme();
   const basis = hisse.basis
     ? (BASIS_METIN[hisse.basis] ?? hisse.basis)
-    : 'kademe tutmadı — ÖLÇEMEDİM';
+    : 'no tier matched — UNAVAILABLE';
 
   // KİMLİK ALANLARI (uç bunları gruplandırmaya HİÇ sokmuyor, yalnız
   // yankılıyor). ÜÇ DAL AYRI: alan gövdede YOK (`undefined`) = uç
@@ -427,19 +427,19 @@ function HisseSatiri({
         </Text>
       ) : null}
       <Text style={[type.micro, styles.num, { color: colors.textDim }]}>
-        {'F/K ' +
+        {'P/E ' +
           oran(hisse.trailingPE) +
-          ' · ileri F/K ' +
+          ' · fwd P/E ' +
           oran(hisse.forwardPE) +
           ' · PEG ' +
           oran(hisse.peg)}
       </Text>
       <Text style={[type.micro, styles.num, { color: colors.textDim }]}>
-        {'büyüme ' +
+        {'growth ' +
           yuzde(hisse.revenueGrowth) +
-          ' · marj ' +
+          ' · margin ' +
           yuzde(hisse.profitMargin) +
-          ' · sınıflama: ' +
+          ' · classified by: ' +
           basis}
       </Text>
     </View>
@@ -453,7 +453,7 @@ function HisseSatiri({
   // gidebilirdi. Bu yüzden kapak kardeş düğüm. Kırpma notu SİLİNMEDİ:
   // kapalı hâlde özet satırında, açık hâlde tam cümle olarak duruyor.
   const tanimKapagi = isTanimi ? (
-    <Katlanir baslik="İş tanımı" ozet={kirpik ? 'uç 400 karakterde KIRPTI' : 'uç kırpmadı'}>
+    <Katlanir baslik="Business" ozet={kirpik ? 'truncated at 400 chars' : 'full text'}>
       {/* Metin ekranda ÜÇ SATIRA sığdırılıyor (sonunda "…" görünür) ve
           bunu alttaki not AÇIKÇA yazıyor — kırpmayı sessizce yapmak,
           kullanıcıya tam metin okuttuğunu söylemek olurdu. */}
@@ -462,8 +462,8 @@ function HisseSatiri({
       </Text>
       <Text style={[type.micro, { color: colors.textFaint }]}>
         {kirpik
-          ? 'İş tanımı: uç metni 400 karakterde KIRPTI; ekranda ayrıca 3 satıra sığdırıldı.'
-          : 'İş tanımı: uç metni kırpmadı; ekranda 3 satıra sığdırıldı.'}
+          ? 'Business: text TRUNCATED at 400 chars by the endpoint; shown in 3 lines.'
+          : 'Business: full text from the endpoint; shown in 3 lines.'}
       </Text>
     </Katlanir>
   ) : null;
@@ -481,7 +481,7 @@ function HisseSatiri({
       <Pressable
         onPress={() => onSembol(hisse.sym, hisse.market)}
         accessibilityRole="button"
-        accessibilityLabel={hisse.sym + ' — hisse sayfasına git'}
+        accessibilityLabel={hisse.sym + ' — open stock page'}
         style={({ pressed }) => (pressed ? { backgroundColor: colors.bgPressed } : null)}>
         {govde}
       </Pressable>
@@ -506,7 +506,7 @@ function SiraCipi({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: aktif }}
-      accessibilityLabel={'Sıralama: ' + etiket + (aktif ? ' — seçili' : '')}
+      accessibilityLabel={'Sort: ' + etiket + (aktif ? ' — selected' : '')}
       hitSlop={space.sm}
       style={({ pressed }) => [
         styles.cipKabi,

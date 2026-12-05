@@ -115,10 +115,10 @@ import { numeric, space, toneColors, type, useTheme } from '@/theme';
  * çevirisi var, eşik ya da yeniden sınıflama YOK.
  */
 const DURUM_METIN: Record<string, string> = {
-  in: 'bandın içinde',
-  below: 'bandın altında',
-  near: 'banda yakın',
-  far: 'bandan uzak',
+  in: 'inside band',
+  below: 'below band',
+  near: 'near band',
+  far: 'far from band',
 };
 
 /**
@@ -142,36 +142,36 @@ type MetrikSatir = {
  * okunuşu demek olurdu.
  */
 const METRIKLER: readonly MetrikSatir[] = [
-  { alan: 'sector', etiket: 'Sektör', bicim: 'metin' },
-  { alan: 'industry', etiket: 'Detay', bicim: 'metin', olcek: 'kaynağın sınıflandırması' },
+  { alan: 'sector', etiket: 'Sector', bicim: 'metin' },
+  { alan: 'industry', etiket: 'Industry', bicim: 'metin', olcek: 'source classification' },
   { alan: 'price', etiket: 'Fiyat', bicim: 'fiyat' },
-  { alan: 'marketCap', etiket: 'Piyasa Değeri', bicim: 'buyuk' },
+  { alan: 'marketCap', etiket: 'Market Cap', bicim: 'buyuk' },
   { alan: 'trailingPE', etiket: 'F/K', bicim: 'oran1' },
-  { alan: 'forwardPE', etiket: 'İleri F/K', bicim: 'oran1' },
+  { alan: 'forwardPE', etiket: 'Forward P/E', bicim: 'oran1' },
   { alan: 'peg', etiket: 'PEG', bicim: 'oran2' },
   { alan: 'priceToBook', etiket: 'PD/DD', bicim: 'oran1' },
-  { alan: 'priceToSales', etiket: 'F/S (Fiyat/Satış)', bicim: 'oran1' },
-  { alan: 'evEbitda', etiket: 'FD/FAVÖK', bicim: 'oran1' },
-  { alan: 'profitMargin', etiket: 'Net Kâr Marjı', bicim: 'oran4', olcek: 'oran, 0-1' },
+  { alan: 'priceToSales', etiket: 'P/S (Price/Sales)', bicim: 'oran1' },
+  { alan: 'evEbitda', etiket: 'EV/EBITDA', bicim: 'oran1' },
+  { alan: 'profitMargin', etiket: 'Net Profit Margin', bicim: 'oran4', olcek: 'ratio, 0-1' },
   {
     alan: 'returnOnEquity',
-    etiket: 'Özsermaye Kârlılığı',
+    etiket: 'Return on Equity',
     bicim: 'oran4',
-    olcek: 'oran, 0-1',
+    olcek: 'ratio, 0-1',
   },
   {
     alan: 'revenueGrowth',
-    etiket: 'Gelir Büyümesi (yıllık)',
+    etiket: 'Revenue Growth (YoY)',
     bicim: 'oran4',
-    olcek: 'oran, 0-1',
+    olcek: 'ratio, 0-1',
   },
   {
     alan: 'debtToEquity',
-    etiket: 'Borç/Özsermaye',
+    etiket: 'Debt/Equity',
     bicim: 'oran1',
-    olcek: 'yüzde puanı (150 = 1,50×)',
+    olcek: 'percent points (150 = 1.50×)',
   },
-  { alan: 'dividendYield', etiket: 'Temettü Verimi', bicim: 'oran4', olcek: 'oran, 0-1' },
+  { alan: 'dividendYield', etiket: 'Dividend Yield', bicim: 'oran4', olcek: 'ratio, 0-1' },
 ];
 
 /**
@@ -220,8 +220,8 @@ function imSec(
 ): EkstremIm | null {
   const satir = ekstrem ? ekstrem[alan as YfinEkstremAlan] : undefined;
   if (!satir) return null;
-  if (satir.eniyi === sembol) return { tone: 'positive', metin: '▲ en iyi' };
-  if (satir.enkotu === sembol) return { tone: 'negative', metin: '▼ en kötü' };
+  if (satir.eniyi === sembol) return { tone: 'positive', metin: '▲ best' };
+  if (satir.enkotu === sembol) return { tone: 'negative', metin: '▼ worst' };
   return null;
 }
 
@@ -275,17 +275,18 @@ export function KarsilastirKart({
   // olurdu; eski uçla çalışan istemci her tabloya yanlış bir eksiklik
   // notu basardı.
   const ekstrem = kunye?.ekstrem;
-  let imNotu = 'Satır bazlı en iyi/en kötü imi uçtan geliyor; kıyas kararı okuyucunun.';
-  if (ekstrem === undefined) imNotu = 'En iyi/en kötü imi bu sürümde uçtan gelmiyor.';
-  else if (ekstrem === null) imNotu = 'En iyi/en kötü imi uçta ölçülemedi.';
+  let imNotu = 'Per-row best/worst marks come from the engine; the comparison is yours to judge.';
+  if (ekstrem === undefined)
+    imNotu = 'Best/worst marks are not sent by the engine in this version.';
+  else if (ekstrem === null) imNotu = 'Best/worst marks could not be measured.';
 
   return (
     <Card
-      title="⚖️ Karşılaştır"
-      subtitle="Sıra motorun; istemci diziyi yeniden sıralamaz"
+      title="⚖️ Compare"
+      subtitle="Ranking comes from the engine; the app does not re-sort it"
       right={
         durum === 'veri' && sira.length ? (
-          <Pill label={sira.length + ' sembol'} tone="info" glyph={null} size="sm" />
+          <Pill label={sira.length + ' tickers'} tone="info" glyph={null} size="sm" />
         ) : null
       }>
       {/* `kartsiz`: zaten bir `Card`ın içindeyiz, iç içe iki kenar
@@ -298,7 +299,7 @@ export function KarsilastirKart({
         iskelet={Math.max(2, semboller.length || 3)}
         sekil="sira"
         kartsiz
-        bosMetin="En az iki sembol seç; kıyas o zaman istenecek."
+        bosMetin="Pick at least two tickers to compare."
       />
 
       {durum === 'veri' ? (
@@ -310,11 +311,11 @@ export function KarsilastirKart({
             <OlcumEksikRozet kaynak={veri} />
 
             <View style={[styles.baslik, { borderColor: colors.border }]}>
-              <Text style={[type.micro, styles.hSembol, { color: colors.textDim }]}>SEMBOL</Text>
-              <Text style={[type.micro, styles.hSayi, { color: colors.textDim }]}>BİLEŞKE</Text>
+              <Text style={[type.micro, styles.hSembol, { color: colors.textDim }]}>TICKER</Text>
+              <Text style={[type.micro, styles.hSayi, { color: colors.textDim }]}>COMPOSITE</Text>
               <Text style={[type.micro, styles.hSayi, { color: colors.textDim }]}>TA</Text>
               <Text style={[type.micro, styles.hSayi, { color: colors.textDim }]}>FA</Text>
-              <Text style={[type.micro, styles.hSira, { color: colors.textDim }]}>SIRA</Text>
+              <Text style={[type.micro, styles.hSira, { color: colors.textDim }]}>RANK</Text>
             </View>
 
             {sira.map((k) => (
@@ -328,10 +329,9 @@ export function KarsilastirKart({
                 kıyas gibi göstermek olurdu. */}
             {siralanamayan.length ? (
               <View style={styles.dipnot}>
-                <Pill label="sıralanamadı" tone="neutral" glyph={null} size="sm" />
+                <Pill label="not ranked" tone="neutral" glyph={null} size="sm" />
                 <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>
-                  {siralanamayan.join(', ') +
-                    ' — alım bandı ya da fiyatı ölçülemedi, sıraya girmedi.'}
+                  {siralanamayan.join(', ') + ' — buy zone or price unavailable; not ranked.'}
                 </Text>
               </View>
             ) : null}
@@ -343,10 +343,10 @@ export function KarsilastirKart({
                 karıştırmak olurdu. */}
             {(veri?.atlanan?.length ?? 0) > 0 ? (
               <View style={styles.dipnot}>
-                <Pill label="ölçülmedi" tone="vurgu" glyph={null} size="sm" />
+                <Pill label="not measured" tone="vurgu" glyph={null} size="sm" />
                 <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>
                   {(veri?.atlanan ?? []).join(', ') +
-                    ' — zaman bütçesi dolduğu için bu turda hiç ölçülmedi.'}
+                    ' — time budget ran out; not measured this round.'}
                 </Text>
               </View>
             ) : null}
@@ -355,8 +355,8 @@ export function KarsilastirKart({
           <VeriYok
             kartsiz
             metin={
-              (semboller.length ? semboller.join(', ') : 'Seçilen semboller') +
-              ' için motor sıralama döndürmedi.'
+              (semboller.length ? semboller.join(', ') : 'Selected tickers') +
+              ': engine returned no ranking.'
             }
           />
         )
@@ -370,10 +370,9 @@ export function KarsilastirKart({
           "ölçemedim" ayrı iki hâl. */}
       {kunyeSoruldu ? (
         <View style={[styles.bolum, { borderColor: colors.border }]}>
-          <Text style={[type.smallBold, { color: colors.text }]}>Temel metrikler</Text>
+          <Text style={[type.smallBold, { color: colors.text }]}>Key metrics</Text>
           <Text style={[type.micro, { color: colors.textFaint }]}>
-            {'Künye ucunun ham alanları — satır sırası web ile aynı. Ölçek değiştirilmiyor. ' +
-              imNotu}
+            {'Raw profile fields — row order matches web. Scale unchanged. ' + imNotu}
           </Text>
 
           {olculenKunye.length ? (
@@ -384,7 +383,7 @@ export function KarsilastirKart({
               <View>
                 <View style={[styles.mBaslik, { borderColor: colors.border }]}>
                   <Text style={[type.micro, styles.mEtiket, { color: colors.textDim }]}>
-                    METRİK
+                    METRIC
                   </Text>
                   {olculenKunye.map((k) => (
                     <Text
@@ -444,18 +443,18 @@ export function KarsilastirKart({
               kartsiz
               metin={
                 kunyeler.length
-                  ? 'Sorulan sembollerin hiçbirinin künyesi ölçülemedi.'
-                  : 'Künye ucu bu tur için sonuç döndürmedi.'
+                  ? 'No profile could be measured for any requested ticker.'
+                  : 'Profile endpoint returned nothing this round.'
               }
             />
           )}
 
           {olculemeyenKunye.length ? (
             <View style={styles.dipnot}>
-              <Pill label="ölçemedim" tone="vurgu" glyph={null} size="sm" />
+              <Pill label="unavailable" tone="vurgu" glyph={null} size="sm" />
               <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>
                 {olculemeyenKunye.join(', ') +
-                  ' — künye turu düştü, bu sembolün temel alanları ölçülemedi.'}
+                  ' — profile call failed; fundamentals unavailable for this ticker.'}
               </Text>
             </View>
           ) : null}
@@ -486,9 +485,9 @@ export function KarsilastirKart({
           <Text style={[type.micro, { color: colors.textFaint }]}>{GRAHAM_ALT_BASLIK}</Text>
 
           <View style={[styles.mBaslik, { borderColor: colors.border }]}>
-            <Text style={[type.micro, styles.gSembol, { color: colors.textDim }]}>SEMBOL</Text>
-            <Text style={[type.micro, styles.gDeger, { color: colors.textDim }]}>DEĞER</Text>
-            <Text style={[type.micro, styles.gKonum, { color: colors.textDim }]}>KONUM</Text>
+            <Text style={[type.micro, styles.gSembol, { color: colors.textDim }]}>TICKER</Text>
+            <Text style={[type.micro, styles.gDeger, { color: colors.textDim }]}>VALUE</Text>
+            <Text style={[type.micro, styles.gKonum, { color: colors.textDim }]}>POSITION</Text>
           </View>
 
           {sira.map((k) => {
@@ -567,11 +566,11 @@ function Satir({ kayit, skor }: { kayit: SiraKayit; skor: AnalyzeRow | null }) {
       accessible
       accessibilityLabel={
         kayit.sym +
-        ', sıra ' +
+        ', rank ' +
         kayit.sira +
-        ', bileşke ' +
+        ', composite ' +
         formatScore(bilesike) +
-        ', teknik ' +
+        ', technical ' +
         formatScore(taSkor) +
         ', temel ' +
         formatScore(faSkor) +
@@ -606,13 +605,13 @@ function Satir({ kayit, skor }: { kayit: SiraKayit; skor: AnalyzeRow | null }) {
           çünkü tablo sütunu olsalardı aynı ağırlıkta okunurlardı —
           `rrRatio` ise uç notunun açıkça "bilgi" dediği alan. */}
       <Text style={[type.micro, numeric, styles.kunye, { color: colors.textFaint }]}>
-        {'Alım bandına: ' +
+        {'To buy zone: ' +
           formatBandUzakligi(kayit.dAtr) +
-          '  ·  bütüncül ' +
+          '  ·  holistic ' +
           formatOran(kayit.skor10, 1) +
-          '/10  ·  R/Ö ' +
+          '/10  ·  R/R ' +
           (typeof kayit.rrRatio === 'number' ? kayit.rrRatio.toFixed(1) + '×' : '—') +
-          ' (bilgi, sıraya girmez)'}
+          ' (info only, not ranked)'}
       </Text>
     </View>
   );

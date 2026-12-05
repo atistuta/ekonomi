@@ -78,9 +78,9 @@ export type TaramaKartProps = {
  * (tavsiye dili taşıyorlardı) ad burada duruyor.
  */
 const PRESET_AD: Record<TaramaPreset, string> = {
-  value: 'ucuzluk ölçütleri',
-  growth: 'büyüme ölçütleri',
-  quality: 'kalite ölçütleri',
+  value: 'value criteria',
+  growth: 'growth criteria',
+  quality: 'quality criteria',
 };
 
 /**
@@ -88,23 +88,23 @@ const PRESET_AD: Record<TaramaPreset, string> = {
  * (api/types.ts `TARAMA_CLS`). Eşiği motor koydu; burada yalnız çeviri.
  */
 const CLS_AD: Record<string, string> = {
-  strong: 'ölçütlere güçlü uyum',
-  good: 'ölçütlere kısmi uyum',
-  weak: 'ölçütlere zayıf uyum',
+  strong: 'strong criteria fit',
+  good: 'partial criteria fit',
+  weak: 'weak criteria fit',
 };
 
 /** Atlanma gerekçesi — motorun `reason`ı (api/_kesif.js:334). */
 const NEDEN_AD: Record<string, string> = {
-  'no-data': 'temel veri gelmedi — ÖLÇEMEDİM',
-  'neg-earnings': 'kâr negatif olduğu için bu önayarla skorlanmadı',
+  'no-data': 'no fundamentals returned — UNAVAILABLE',
+  'neg-earnings': 'not scored by this preset: negative earnings',
 };
 
 /** Ölçüt rozetinin metni. `na` = ÖLÇÜLEMEDİ, "nötr" DEĞİL. */
 const OLCUT_CLS_AD: Record<string, string> = {
-  pass: 'karşılıyor',
-  mid: 'sınırda',
-  fail: 'karşılamıyor',
-  na: 'ölçülemedi',
+  pass: 'meets',
+  mid: 'borderline',
+  fail: 'fails',
+  na: 'unavailable',
 };
 
 /** Ölçülmemiş sayı `null` — 0 DEĞİL. */
@@ -174,8 +174,8 @@ export function TaramaKart({ liste, onSembol }: TaramaKartProps) {
 
   return (
     <Card
-      title="🔎 Tarama"
-      subtitle={'Takip listesi · ' + PRESET_AD[preset] + ' — al/sat işareti değil'}>
+      title="🔎 Screener"
+      subtitle={'Watchlist · ' + PRESET_AD[preset] + ' — not a buy/sell signal'}>
       <View style={styles.cipler}>
         {TARAMA_PRESETLER.map((p) => (
           <PresetCipi
@@ -188,7 +188,7 @@ export function TaramaKart({ liste, onSembol }: TaramaKartProps) {
       </View>
 
       {!liste.length ? (
-        <VeriYok kartsiz metin="Takip listesi boş — taranacak sembol yok." />
+        <VeriYok kartsiz metin="Watchlist is empty — nothing to screen." />
       ) : (
         <>
           <Durum
@@ -198,7 +198,7 @@ export function TaramaKart({ liste, onSembol }: TaramaKartProps) {
             kartsiz
             iskelet={3}
             sekil="sira"
-            bosMetin="Tarama henüz çalıştırılmadı."
+            bosMetin="Screener hasn't run yet."
           />
 
           {durum === 'veri' ? (
@@ -206,7 +206,7 @@ export function TaramaKart({ liste, onSembol }: TaramaKartProps) {
               {!sonuclar.length ? (
                 <VeriYok
                   kartsiz
-                  metin="Bu önayarla skorlanabilen sembol çıkmadı — aşağıdaki gerekçelere bakın."
+                  metin="No ticker could be scored with this preset — see the reasons below."
                 />
               ) : (
                 // Sıra SUNUCUDAN; burada yeniden sıralama yok.
@@ -219,7 +219,7 @@ export function TaramaKart({ liste, onSembol }: TaramaKartProps) {
               {atlanan.length ? (
                 <View style={styles.bolum}>
                   <Text style={[type.microBold, { color: colors.textDim }]}>
-                    {'Skorlanmayan ' + atlanan.length + ' sembol (sıfır skor DEĞİL):'}
+                    {'Not scored: ' + atlanan.length + ' tickers (NOT a zero score):'}
                   </Text>
                   {atlanan.map((a) => (
                     <Text
@@ -233,16 +233,18 @@ export function TaramaKart({ liste, onSembol }: TaramaKartProps) {
 
               {disarida > 0 ? (
                 <Text style={[type.micro, { color: colors.textFaint }]}>
-                  {'Listedeki ' +
+                  {'' +
                     disarida +
-                    ' sembol bu turda TARANMADI: tek turda en çok ' +
+                    ' tickers in the list were NOT screened this round: at most ' +
                     YFIN_AZAMI_SEMBOL +
-                    ' sembolün temel verisi çekilebiliyor.'}
+                    ' tickers can be fetched per round.'}
                 </Text>
               ) : null}
 
               <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
-                {(veri?.degerlendirilen ?? 0) + ' kayıt değerlendirildi · motor ' + (veri?.surum?.motor ?? '?')}
+                {(veri?.degerlendirilen ?? 0) +
+                  ' records evaluated · engine ' +
+                  (veri?.surum?.motor ?? '?')}
               </Text>
             </>
           ) : null}
@@ -282,7 +284,7 @@ function TaramaSatiri({
       </View>
 
       <Text style={[type.micro, { color: colors.textDim }]}>
-        {(clsMetni ? clsMetni + ' · ' : '') + sonuc.present + ' ölçüt ölçüldü'}
+        {(clsMetni ? clsMetni + ' · ' : '') + sonuc.present + ' criteria measured'}
       </Text>
 
       {sonuc.olcutler?.length ? (
@@ -300,7 +302,7 @@ function TaramaSatiri({
         </View>
       ) : (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          Motor bu kayıt için ölçüt dökümü döndürmedi.
+          The engine returned no criteria breakdown for this record.
         </Text>
       )}
     </View>
@@ -312,7 +314,7 @@ function TaramaSatiri({
     <Pressable
       onPress={() => onSembol(sonuc.sym, sonuc.market)}
       accessibilityRole="button"
-      accessibilityLabel={sonuc.sym + ' — hisse sayfasına git'}
+      accessibilityLabel={sonuc.sym + ' — open stock page'}
       style={({ pressed }) => (pressed ? { backgroundColor: colors.bgPressed } : null)}>
       {govde}
     </Pressable>
@@ -335,7 +337,7 @@ function PresetCipi({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: aktif }}
-      accessibilityLabel={'Önayar: ' + etiket + (aktif ? ' — seçili' : '')}
+      accessibilityLabel={'Preset: ' + etiket + (aktif ? ' — selected' : '')}
       hitSlop={space.sm}
       style={({ pressed }) => [
         styles.cipKabi,

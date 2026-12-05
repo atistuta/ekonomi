@@ -62,13 +62,19 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import type { ApiError, IstekDurum, Market, RecommendRow, Sayac } from '@/api';
-import { Card, Durum, OlcumEksikRozet, Pill, VeriYok } from '@/components';
-import { EMPTY, formatImzaliSkor, formatOran, formatPrice, formatScore } from '@/lib/format';
-import { FIRSAT_SOZLUK, sozluktenSec } from '@/lib/sozluk';
-import { hitSlopMin, numeric, radius, space, type, useTheme } from '@/theme';
+import type { ApiError, IstekDurum, Market, RecommendRow, Sayac } from "@/api";
+import { Card, Durum, OlcumEksikRozet, Pill, VeriYok } from "@/components";
+import {
+  EMPTY,
+  formatImzaliSkor,
+  formatOran,
+  formatPrice,
+  formatScore,
+} from "@/lib/format";
+import { FIRSAT_SOZLUK, sozluktenSec } from "@/lib/sozluk";
+import { hitSlopMin, numeric, radius, space, type, useTheme } from "@/theme";
 
 export type FirsatlarKartProps = {
   /** `/api/recommend` turunun satırları. Kart bunu KENDİ çekmiyor. */
@@ -101,7 +107,7 @@ export type FirsatlarKartProps = {
 
 /** Pazar → para birimi kodu. Eşleme, hesap değil (BIST ₺, ABD simgesiz). */
 function paraBirimi(market: Market): string | null {
-  return market === 'BIST' ? 'TRY' : null;
+  return market === "BIST" ? "TRY" : null;
 }
 
 /**
@@ -110,13 +116,13 @@ function paraBirimi(market: Market): string | null {
  */
 function rrDegeri(satir: RecommendRow): number | null {
   const v = satir.plan?.riskOdul?.rrRatio;
-  return typeof v === 'number' && Number.isFinite(v) ? v : null;
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
 }
 
 /** Boş/boşluk dizgiyi `null`a indirir: boş rozet basmamak için. */
 function metinVarsa(v: string | null | undefined): string | null {
-  const s = typeof v === 'string' ? v.trim() : '';
-  return s === '' ? null : s;
+  const s = typeof v === "string" ? v.trim() : "";
+  return s === "" ? null : s;
 }
 
 /**
@@ -149,13 +155,15 @@ export function FirsatlarKart({
     if (rb === null) return -1;
     return rb - ra;
   });
-  const gosterilen = typeof azami === 'number' && azami > 0 ? sirali.slice(0, azami) : sirali;
+  const gosterilen =
+    typeof azami === "number" && azami > 0 ? sirali.slice(0, azami) : sirali;
   const kesilen = sirali.length - gosterilen.length;
 
   return (
     <Card
-      title="🔥 Fırsatlar"
-      subtitle="Motorun risk/ödül oranına göre dizili plan satırları">
+      title="Opportunities"
+      subtitle="Plan rows ranked by the engine's reward/risk ratio"
+    >
       <Durum
         durum={durum}
         hata={hata}
@@ -163,18 +171,24 @@ export function FirsatlarKart({
         kartsiz
         iskelet={3}
         sekil="sira"
-        bosMetin="Takip listesi boş. Arama sekmesinden sembol ekle."
+        bosMetin="Your watchlist is empty. Add symbols from the Search tab."
       />
 
-      {durum === 'veri' ? (
+      {durum === "veri" ? (
         <>
           {/* UYARI SIRALAMANIN ÜSTÜNDE: ne sıralandığı, sıralama
               görülmeden okunuyor. */}
           <View style={[styles.uyari, { borderColor: colors.border }]}>
-            <Pill label="oran ≠ olasılık" tone="info" glyph={null} size="sm" />
+            <Pill
+              label="ratio ≠ probability"
+              tone="info"
+              glyph={null}
+              size="sm"
+            />
             <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>
-              `rr` YALNIZ mesafe oranıdır: hedefe uzaklığın stopa uzaklığa bölümü. Kazanma
-              olasılığı DEĞİLDİR ve üstteki satır “en iyi hisse” anlamına gelmez.
+              `rr` is ONLY a distance ratio: distance to target divided by
+              distance to stop. It is NOT a probability of winning, and the top
+              row does not mean “best stock”.
             </Text>
           </View>
 
@@ -183,7 +197,7 @@ export function FirsatlarKart({
           {!gosterilen.length ? (
             <VeriYok
               kartsiz
-              metin="Motor bu semboller için sonuç döndürmedi; sıralanacak plan satırı yok."
+              metin="The engine returned no results for these symbols; no plan rows to rank."
             />
           ) : (
             gosterilen.map((r) => (
@@ -193,7 +207,10 @@ export function FirsatlarKart({
 
           {kesilen > 0 ? (
             <Text style={[type.micro, { color: colors.textFaint }]}>
-              {kesilen + ' satır daha var; burada ilk ' + gosterilen.length + ' tanesi yazılı.'}
+              {kesilen +
+                " more rows; showing the first " +
+                gosterilen.length +
+                "."}
             </Text>
           ) : null}
         </>
@@ -247,7 +264,10 @@ function FirsatSatiri({
   const govde = (
     <>
       <View style={styles.ust}>
-        <Text style={[type.smallBold, { color: colors.text }]} numberOfLines={1}>
+        <Text
+          style={[type.smallBold, { color: colors.text }]}
+          numberOfLines={1}
+        >
           {satir.sym}
         </Text>
         {yk ? <Pill label={yk} tone="info" glyph={null} size="sm" /> : null}
@@ -255,7 +275,7 @@ function FirsatSatiri({
         {/* Oranın kendisi: etiket metinle yazılı ki rozet rengi tek
             taşıyıcı olmasın. */}
         <Text style={[type.smallBold, styles.num, { color: colors.vurgu }]}>
-          {'rr ' + (rr === null ? EMPTY : formatOran(rr))}
+          {"rr " + (rr === null ? EMPTY : formatOran(rr))}
         </Text>
       </View>
 
@@ -267,11 +287,19 @@ function FirsatSatiri({
       {bant || taBant ? (
         <View style={styles.bantlar}>
           {bant ? (
-            <Pill label={'bileşke: ' + bant} tone="neutral" variant="outline" glyph={null} size="sm" />
+            <Pill
+              label={"composite: " + bant}
+              tone="neutral"
+              variant="outline"
+              glyph={null}
+              size="sm"
+            />
           ) : null}
           {taBant ? (
             <Pill
-              label={'teknik: ' + taBant + (taSinif ? ' (' + taSinif + ')' : '')}
+              label={
+                "technical: " + taBant + (taSinif ? " (" + taSinif + ")" : "")
+              }
               tone="neutral"
               variant="outline"
               glyph={null}
@@ -290,43 +318,47 @@ function FirsatSatiri({
               için gizlenmez (`fiyatPuan` 0 = düzeltme sıfır çıktı). */}
       {fr === undefined ? null : fr === null ? (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          Fiyat uygunluğu ölçülemedi — bileşik skor üretilmedi.
+          Price fit unavailable — no composite score.
         </Text>
       ) : (
         <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
-          {'bileşik ' +
+          {"composite " +
             formatScore(fr.bilesik) +
-            '  ·  fiyat katkısı ' +
+            "  ·  price contribution " +
             formatImzaliSkor(fr.fiyatPuan) +
-            (frCumle ? '  ·  ' + frCumle : '')}
+            (frCumle ? "  ·  " + frCumle : "")}
         </Text>
       )}
 
       {/* KATKI DÖKÜMÜ — gösterge adı ve motorun verdiği skor, HAM. */}
       {dokumIlk.length ? (
         <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
-          {'katkı: ' +
-            dokumIlk.map((d) => d.key + ' ' + formatScore(d.score)).join('  ·  ') +
-            (dokumKalan > 0 ? '  ·  +' + String(dokumKalan) + ' gösterge daha' : '')}
+          {"contributions: " +
+            dokumIlk
+              .map((d) => d.key + " " + formatScore(d.score))
+              .join("  ·  ") +
+            (dokumKalan > 0
+              ? "  ·  +" + String(dokumKalan) + " more indicators"
+              : "")}
         </Text>
       ) : null}
 
       {sv ? (
         <>
           <Text style={[type.micro, styles.num, { color: colors.textDim }]}>
-            {'fiyat ' + formatPrice(sv.price, birim)}
+            {"price " + formatPrice(sv.price, birim)}
           </Text>
           <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
-            {'▲ hedef ' +
+            {"▲ target " +
               formatPrice(sv.target, birim) +
-              '   ▼ stop ' +
+              "   ▼ stop " +
               formatPrice(sv.stop, birim)}
           </Text>
         </>
       ) : (
         // `plan === null` → TA koşmadı. Seviye uydurulmuyor.
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          Bu satır için plan üretilmedi (teknik ayak koşmadı) — seviye ölçülemedi.
+          No plan for this row (technical leg did not run) — levels unavailable.
         </Text>
       )}
     </>
@@ -340,13 +372,14 @@ function FirsatSatiri({
     <Pressable
       onPress={() => onSembol(satir.sym, satir.market)}
       accessibilityRole="button"
-      accessibilityLabel={satir.sym + ' plan satırı — analize git'}
+      accessibilityLabel={satir.sym + " plan row — open analysis"}
       hitSlop={space.sm}
       style={({ pressed }) => [
         styles.satir,
         styles.basilabilir,
         pressed ? { backgroundColor: colors.bgPressed } : null,
-      ]}>
+      ]}
+    >
       {govde}
     </Pressable>
   );
@@ -357,16 +390,16 @@ const styles = StyleSheet.create({
   // Basılabilir satır dokunma hedefi alt sınırını tutar (layout.hitSlopMin).
   basilabilir: {
     minHeight: hitSlopMin,
-    justifyContent: 'center',
+    justifyContent: "center",
     borderRadius: radius.md,
     paddingHorizontal: space.sm,
   },
-  ust: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  bantlar: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  ust: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  bantlar: { flexDirection: "row", flexWrap: "wrap", gap: space.xs },
   bosluk: { flex: 1 },
   uyari: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: space.sm,
     paddingBottom: space.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,

@@ -61,7 +61,7 @@ type BulutCihaz = { sayi: number; guncel: number | null };
 
 /** `updatedAt` MİLİSANİYE, `formatGunAySaat` SANİYE ister: birim çevrimi, hesap değil. */
 function anMetni(ms: number | null): string {
-  return typeof ms === 'number' ? formatGunAySaat(Math.floor(ms / 1000)) : 'hiç';
+  return typeof ms === 'number' ? formatGunAySaat(Math.floor(ms / 1000)) : 'never';
 }
 
 /** ISO metni → okunur an. Çözülemezse `null` döner: uydurma an basılmaz. */
@@ -106,8 +106,8 @@ export function BildirimKart() {
 
   if (!pushHazir || !senkronHazir) {
     return (
-      <Card title="🔔 Telefon bildirimi">
-        <Text style={[type.small, { color: colors.textDim }]}>Cihazdaki kayıt okunuyor…</Text>
+      <Card title="Notifications">
+        <Text style={[type.small, { color: colors.textDim }]}>Reading saved data…</Text>
       </Card>
     );
   }
@@ -133,8 +133,8 @@ export function BildirimKart() {
       setBulutOlcumsuz(false);
       setTamam(
         s.saklandi
-          ? 'Bu cihaz bildirim kümesine kaydedildi.'
-          : 'Kayıt uca yazıldı ama cihaz deposuna yazılamadı — uygulama kapanınca bu bilgi kaybolur.',
+          ? 'This device is now registered for alerts.'
+          : 'Registered, but could not save on this device. This is lost when the app closes.',
       );
     });
   };
@@ -147,8 +147,7 @@ export function BildirimKart() {
       setMesgul(false);
       if (!s.ok) {
         const ek = arizaCumlesi(s.kod);
-        const temel =
-          s.sebep === 'kapali' ? PUSH_KUR_SOZLUK.kapali : PUSH_KUR_SOZLUK.uc_hatasi;
+        const temel = s.sebep === 'kapali' ? PUSH_KUR_SOZLUK.kapali : PUSH_KUR_SOZLUK.uc_hatasi;
         setBulut(null);
         setBulutOlcumsuz(s.sebep !== 'kapali');
         setUyari(ek ? temel + ' ' + ek : temel);
@@ -161,8 +160,8 @@ export function BildirimKart() {
 
   return (
     <Card
-      title="🔔 Telefon bildirimi"
-      subtitle="Bu cihazı bildirim kümesine kaydeder. Listeler ayrı kartta buluta yazılır."
+      title="Notifications"
+      subtitle="Registers this device for alerts. Lists sync in the card above."
       right={
         <Pill
           label={PUSH_IZIN_ROZET[push.izin]}
@@ -179,28 +178,23 @@ export function BildirimKart() {
         <Text style={[type.micro, { color: colors.textDim }]}>
           {cihazKayitli
             ? yazmaAni
-              ? 'Bu cihazın bildirim adresi kayıtlı. Son yazma: ' + yazmaAni + '.'
-              : 'Bu cihazın bildirim adresi kayıtlı; uca yazma anı ölçülemedi.'
-            : 'Bu cihaz bildirim kümesine henüz kaydedilmedi.'}
+              ? 'This device is registered. Last update: ' + yazmaAni + '.'
+              : 'This device is registered; last update time unknown.'
+            : 'This device is not registered yet.'}
         </Text>
 
         {/* ③ SENKRON KODU ÖN KOŞUL. */}
         {!kodVar ? (
           <Text style={[type.micro, { color: colors.vurgu }]}>
-            {'Önce ☁️ Bildirim senkronu kartından senkron kodunu girmen gerekiyor; ' +
-              'kod olmadan bu cihaz kaydedilemiyor.'}
+            {'Enter a sync code in the Sync card first. ' +
+              'This device cannot register without one.'}
           </Text>
         ) : null}
 
         <View style={styles.satir}>
+          <Dugme label="Turn on alerts" size="sm" disabled={!kodVar || mesgul} onPress={kur} />
           <Dugme
-            label="Bildirimleri aç"
-            size="sm"
-            disabled={!kodVar || mesgul}
-            onPress={kur}
-          />
-          <Dugme
-            label="Kaç cihaz kayıtlı?"
+            label="Count devices"
             size="sm"
             variant="outline"
             disabled={!kodVar || mesgul}
@@ -216,22 +210,21 @@ export function BildirimKart() {
             uç sıfır saydı → sıfır yazılır · dolu → sayı. */}
         {bulut ? (
           <Text style={[type.micro, { color: colors.textDim }]}>
-            {'Bu kodun altında ' +
-              bulut.sayi +
-              ' cihaz kayıtlı (uçta sayıldı). Son yazma: ' +
+            {bulut.sayi +
+              (bulut.sayi === 1 ? ' device' : ' devices') +
+              ' registered with this code. Last update: ' +
               anMetni(bulut.guncel) +
               '.'}
           </Text>
         ) : bulutOlcumsuz ? (
           <Text style={[type.micro, { color: colors.textDim }]}>
-            Kayıtlı cihaz sayısı ölçülemedi.
+            Could not count registered devices.
           </Text>
         ) : null}
 
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          {'Uç cihaz adreslerini geri döndürmüyor: hangi cihazların kayıtlı olduğunu ' +
-            'bu ekran listeleyemez, yalnız sayısını gösterir. Kod paylaşılan bir sırdır — ' +
-            'aynı kodu giren her cihaz aynı bildirim kümesine eklenir.'}
+          {'Only the device count is shown, not which devices. The code is a shared ' +
+            'secret: any device that enters it joins the same alerts.'}
         </Text>
 
         <Text style={[type.micro, { color: colors.textFaint }]}>{DISCLAIMER_TEXT}</Text>

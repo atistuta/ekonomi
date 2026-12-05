@@ -71,19 +71,11 @@ import {
   haberOlcumEksik,
   useIstek,
   GUNDEM_YERELLER,
-  VARSAYILAN_GUNDEM_YEREL,
   type GundemBesleme,
   type GundemMadde,
   type GundemYerel,
 } from '@/api';
-import {
-  Card,
-  Durum,
-  HaberOlcumEksikRozet,
-  OlcemedimKutu,
-  Pill,
-  VeriYok,
-} from '@/components';
+import { Card, Durum, HaberOlcumEksikRozet, OlcemedimKutu, Pill, VeriYok } from '@/components';
 import { DuyarlilikOzeti, HaberSatiri } from '@/components/kesfet';
 import { hitSlopMin, numeric, radius, space, type, useTheme } from '@/theme';
 
@@ -102,18 +94,22 @@ export type PiyasaGundemiKartiProps = {
  */
 const YEREL_METIN: Record<string, string> = {
   TR: 'Türkiye',
-  US: 'ABD',
+  US: 'US',
 };
+
+// ABD PİVOTU: TR gündemi SİLİNMEDİ (uç ve `GUNDEM_YERELLER` olduğu gibi);
+// ekran yalnız US yerelini istiyor. Tek yerel kalınca çip satırı çizilmez.
+const ABD_YERELLER = GUNDEM_YERELLER.filter((y) => y === 'US');
 
 /** Besleme durum kodu → Türkçe. `'bos'` iyimser yoruma ÇEVİRİLMEZ. */
 const DURUM_METIN: Record<string, string> = {
-  ok: 'okundu',
-  bos: 'okunamadı — ÖLÇEMEDİM',
+  ok: 'read',
+  bos: 'unreadable',
 };
 
 export function PiyasaGundemiKarti({ limit }: PiyasaGundemiKartiProps) {
   const { colors } = useTheme();
-  const [yerel, setYerel] = useState<GundemYerel>(VARSAYILAN_GUNDEM_YEREL);
+  const [yerel, setYerel] = useState<GundemYerel>('US');
 
   const cagri = useCallback(
     (signal: AbortSignal) => fetchGundem({ yerel, limit, signal }),
@@ -133,28 +129,21 @@ export function PiyasaGundemiKarti({ limit }: PiyasaGundemiKartiProps) {
   const tekrar = veri?.tekrar ?? null;
 
   return (
-    <Card
-      title="📰 Piyasa gündemi"
-      subtitle="Yayıncı beslemelerinden toplanmış manşetler — sembole bağlı değil">
-      <View style={styles.cipler}>
-        {GUNDEM_YERELLER.map((y) => (
-          <YerelCipi
-            key={y}
-            etiket={YEREL_METIN[y] ?? y}
-            aktif={y === yerel}
-            onPress={() => setYerel(y)}
-          />
-        ))}
-      </View>
+    <Card title="Market Headlines" subtitle="Headlines from publisher feeds — not tied to a ticker">
+      {ABD_YERELLER.length > 1 ? (
+        <View style={styles.cipler}>
+          {ABD_YERELLER.map((y) => (
+            <YerelCipi
+              key={y}
+              etiket={YEREL_METIN[y] ?? y}
+              aktif={y === yerel}
+              onPress={() => setYerel(y)}
+            />
+          ))}
+        </View>
+      ) : null}
 
-      <Durum
-        durum={durum}
-        hata={hata}
-        yenile={yenile}
-        kartsiz
-        iskelet={3}
-        sekil="metin"
-      />
+      <Durum durum={durum} hata={hata} yenile={yenile} kartsiz iskelet={3} sekil="metin" />
 
       {/* Rozet MANŞETLERİN ÜSTÜNDE: eksik taramayı başlıkları okuduktan
           SONRA öğrenmek, eksik ölçümü tam ölçüm gibi sunmak olurdu. */}
@@ -163,11 +152,11 @@ export function PiyasaGundemiKarti({ limit }: PiyasaGundemiKartiProps) {
       {durum === 'veri' && veri && eksik ? (
         <OlcemedimKutu
           metin={
-            'Beslemelerin bir kısmı okunamadı: ' +
+            'Some feeds could not be read: ' +
             String(besleme.length) +
-            ' kaynaktan ' +
+            ' sources, ' +
             String(okunan) +
-            " tanesi okundu. Aşağıdaki manşetler gündemin TAMAMI DEĞİL — hangi kaynağın düştüğü 'Kaynak başına ölçüm' satırlarında yazılı."
+            " read. The headlines below are NOT the full picture — see 'Per-source status' for which feed failed."
           }
           yenile={yenile}
         />
@@ -176,11 +165,11 @@ export function PiyasaGundemiKarti({ limit }: PiyasaGundemiKartiProps) {
       {/* KAYNAK BAŞINA ÖLÇÜM — düşen besleme SESSİZCE ATILMIYOR. */}
       {durum === 'veri' && besleme.length ? (
         <View style={styles.bolum}>
-          <Text style={[type.smallBold, { color: colors.text }]}>Kaynak başına ölçüm</Text>
+          <Text style={[type.smallBold, { color: colors.text }]}>Per-source status</Text>
           {besleme.map((b, i) => (
             <View key={b.ad + '#' + String(i)} style={styles.kaynakSatir}>
               <Pill
-                label={b.durum === 'ok' ? 'okundu' : 'ölçemedim'}
+                label={b.durum === 'ok' ? 'read' : 'unreadable'}
                 tone={b.durum === 'ok' ? 'neutral' : 'vurgu'}
                 glyph={null}
                 size="sm"
@@ -194,14 +183,14 @@ export function PiyasaGundemiKarti({ limit }: PiyasaGundemiKartiProps) {
                     (tekilleştirme ÖNCESİ). Ölçülmemiş sayı yerine 0
                     basmamak için `adet` sayı değilse "—" yazılıyor. */}
                 {typeof b.adet === 'number' && Number.isFinite(b.adet)
-                  ? String(b.adet) + ' madde'
-                  : '— madde'}
+                  ? String(b.adet) + ' items'
+                  : '— items'}
               </Text>
             </View>
           ))}
           <Text style={[type.micro, { color: colors.textFaint }]}>
             {(DURUM_METIN.bos ?? '') +
-              ': o kaynaktan madde gelmedi; "orada haber yok" ile ayırt edilemez, bu yüzden ölçüm sayılmıyor.'}
+              ': no items came from that source; this can’t be told apart from “no news”, so it is not counted.'}
           </Text>
         </View>
       ) : null}
@@ -218,7 +207,7 @@ export function PiyasaGundemiKarti({ limit }: PiyasaGundemiKartiProps) {
         <VeriYok
           metin={
             (YEREL_METIN[String(veri.market)] ?? String(veri.market)) +
-            ' gündeminde uç manşet bulamadı — bu da ÖLÇÜLMÜŞ bir cevap.'
+            ' feeds returned no headlines — that is a measured answer.'
           }
         />
       ) : null}
@@ -236,19 +225,17 @@ export function PiyasaGundemiKarti({ limit }: PiyasaGundemiKartiProps) {
           kaçı basıldı — üçü birlikte yazılı. */}
       {durum === 'veri' && veri ? (
         <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
-          {'Basılan manşet: ' +
+          {'Headlines shown: ' +
             String(veri.adet) +
-            ' (uç sınırı ' +
+            ' (limit ' +
             String(veri.limit) +
             ')' +
-            (tekrar != null
-              ? ' · aynı haber iki kaynakta çıktığı için düşen: ' + String(tekrar)
-              : '') +
-            ' · okunan kaynak: ' +
+            (tekrar != null ? ' · duplicates dropped: ' + String(tekrar) : '') +
+            ' · sources read: ' +
             String(okunan) +
             '/' +
             String(besleme.length) +
-            ' · ölçüm süresi: ' +
+            ' · fetch time: ' +
             String(veri.ms) +
             ' ms'}
         </Text>
@@ -273,7 +260,7 @@ function YerelCipi({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: aktif }}
-      accessibilityLabel={'Gündem yereli: ' + etiket + (aktif ? ' — seçili' : '')}
+      accessibilityLabel={'Headline region: ' + etiket + (aktif ? ' — selected' : '')}
       hitSlop={space.sm}
       style={({ pressed }) => [
         styles.cipKabi,

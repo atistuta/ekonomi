@@ -38,12 +38,7 @@
 
 import { sepetDepo, type SepetKalemi } from './depo';
 import { fetchDegisim, fetchKripto, fetchKur } from './client';
-import {
-  DEGISIM_AZAMI_SEMBOL,
-  KRIPTO_AZAMI_ID,
-  KUR_AZAMI_KOD,
-  KUR_KOD_BICIM,
-} from './types';
+import { DEGISIM_AZAMI_SEMBOL, KRIPTO_AZAMI_ID, KUR_AZAMI_KOD, KUR_KOD_BICIM } from './types';
 
 /**
  * Bir kalemin fiyatı. `kaynak` ekranda YAZILI: 'elle' kullanıcının
@@ -72,13 +67,11 @@ export type SepetFiyatSonuc = {
   hata: string | null;
 };
 
-const SEBEP_METAL =
-  'Metal kaydının sembolü kur ucunun kod biçimine uymuyor — sorulamadı.';
-const SEBEP_FX =
-  'Döviz kaydının sembolü kur ucunun kod biçimine uymuyor — sorulamadı.';
-const SEBEP_FON = 'TEFAS fiyat ucu yok; elle fiyat girilmemiş.';
-const SEBEP_SEMBOLSUZ = 'Kayıtta sembol yok — uca sorulacak bir şey yok.';
-const SEBEP_CGID = 'Kayıtta CoinGecko kimliği yok (sembol yetmiyor).';
+const SEBEP_METAL = 'Metal record symbol does not fit the FX code format — not requested.';
+const SEBEP_FX = 'FX record symbol does not fit the FX code format — not requested.';
+const SEBEP_FON = 'No fund price endpoint; no manual price entered.';
+const SEBEP_SEMBOLSUZ = 'Record has no ticker — nothing to request.';
+const SEBEP_CGID = 'Record has no CoinGecko ID (ticker is not enough).';
 
 /** `dilim` SESSİZ DEĞİL: her uç kendi tavanını 400 ile reddediyor. */
 function dilimle<T>(liste: T[], boy: number): T[][] {
@@ -93,9 +86,7 @@ function dilimle<T>(liste: T[], boy: number): T[][] {
  * Kayıtları KENDİ okur (`sepetDepo.al()`) — kart fiyat katmanına kayıt
  * listesi taşımıyor, iki yerde iki ayrı kopya olmasın.
  */
-export async function sepetFiyatlari(
-  signal?: AbortSignal,
-): Promise<SepetFiyatSonuc> {
+export async function sepetFiyatlari(signal?: AbortSignal): Promise<SepetFiyatSonuc> {
   const kalemler: SepetKalemi[] = sepetDepo.al();
   const fiyatlar: Record<string, SepetFiyat> = {};
   const olculemedi: string[] = [];
@@ -184,10 +175,7 @@ export async function sepetFiyatlari(
 
   if (degisimIstek.length) {
     // `price` her dönemde geliyor; en ucuz istek tek dönem (başlıkta).
-    const bulunan: Record<
-      string,
-      { fiyat: number | null; birim: string | null }
-    > = {};
+    const bulunan: Record<string, { fiyat: number | null; birim: string | null }> = {};
     for (const dilim of dilimle(degisimIstek, DEGISIM_AZAMI_SEMBOL)) {
       const sonuc = await fetchDegisim(dilim, { donemler: ['gunluk'], signal });
       if (!sonuc.ok) {

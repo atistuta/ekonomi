@@ -926,8 +926,12 @@ export type ChartResponse = {
 export const HABER_PAZARLAR = ['TR', 'US'] as const;
 export type HaberPazar = (typeof HABER_PAZARLAR)[number];
 
-/** Uç noktanın varsayılanı (api/news.js VARSAYILAN_PAZAR). */
-export const VARSAYILAN_HABER_PAZAR: HaberPazar = 'TR';
+/**
+ * İstemcinin varsayılan beslemesi. ABD PİVOTU: önceden uç varsayılanı
+ * (api/news.js VARSAYILAN_PAZAR = 'TR') aynalanıyordu; 'TR' SİLİNMEDİ,
+ * `HABER_PAZARLAR` içinde duruyor — istemci artık her istekte açıkça 'US' gönderiyor.
+ */
+export const VARSAYILAN_HABER_PAZAR: HaberPazar = 'US';
 
 /** api/_haber.js AZAMI_MADDE / VARSAYILAN_MADDE / AZAMI_HABER_SORGU. */
 export const AZAMI_MADDE = 25;
@@ -1009,13 +1013,7 @@ export type DuyarlilikCls = 'bull' | 'neutral' | 'bear';
  * birbirini götürdü. İkisi de `cls: 'neutral'`; AYNI cümleyle basmak
  * yalan olurdu.
  */
-export type DuyarlilikKod =
-  | 'pos_guclu'
-  | 'pos_hafif'
-  | 'notr'
-  | 'neg_hafif'
-  | 'neg_guclu'
-  | 'yok';
+export type DuyarlilikKod = 'pos_guclu' | 'pos_hafif' | 'notr' | 'neg_hafif' | 'neg_guclu' | 'yok';
 
 /**
  * Manşet BAŞINA ham kutupluluk. `sira` = `maddeler` dizisindeki indeks
@@ -2538,10 +2536,7 @@ export type GundemKonseptResponse = {
 
 /** Makine hata kodları (api/_gundem.js:217, 224, 230, 288, 321). */
 export type GundemKonseptErrorCode =
-  | 'method_not_allowed'
-  | 'motor_kurulamadi'
-  | 'bad_kapsam'
-  | 'gundem_alinamadi';
+  'method_not_allowed' | 'motor_kurulamadi' | 'bad_kapsam' | 'gundem_alinamadi';
 
 // =====================================================================
 //  /api/arama SÖZLEŞME TİPLERİ — ÇOK PAZARLI ADAY   (FAZ 3 / native)
@@ -2889,11 +2884,7 @@ export type KriptoResponse = {
 
 /** Makine hata kodları (api/_kripto.js sözleşme bloğu). */
 export type KriptoErrorCode =
-  | 'kripto_id_yok'
-  | 'cok_id'
-  | 'bad_id'
-  | 'method_not_allowed'
-  | 'kripto_alinamadi';
+  'kripto_id_yok' | 'cok_id' | 'bad_id' | 'method_not_allowed' | 'kripto_alinamadi';
 
 // ---------------------------------------------------------------------
 //  /api/metal — ÜÇ MADEN × TR/DÜNYA HABERİ  (FİYAT DEĞİL)
@@ -2947,11 +2938,7 @@ export type MetalResponse = {
 
 /** Makine hata kodları (api/_metal.js sözleşme bloğu). */
 export type MetalErrorCode =
-  | 'bad_maden'
-  | 'bad_kapsam'
-  | 'bad_limit'
-  | 'method_not_allowed'
-  | 'metal_alinamadi';
+  'bad_maden' | 'bad_kapsam' | 'bad_limit' | 'method_not_allowed' | 'metal_alinamadi';
 
 // ---------------------------------------------------------------------
 //  /api/kur — DÖVİZ / GRAM METAL KURU  (TRUNCGIL today.json)
@@ -3018,11 +3005,7 @@ export type KurResponse = {
 
 /** Makine hata kodları (api/_kur.js sözleşme bloğu). */
 export type KurErrorCode =
-  | 'kur_kod_yok'
-  | 'cok_kod'
-  | 'bad_kod'
-  | 'method_not_allowed'
-  | 'kur_alinamadi';
+  'kur_kod_yok' | 'cok_kod' | 'bad_kod' | 'method_not_allowed' | 'kur_alinamadi';
 
 // ---------------------------------------------------------------------
 //  /api/iceriden — İÇERİDEN İŞLEMLER (SEC Form 4 · KAP bildirimi)
@@ -3056,20 +3039,11 @@ export type IceridenSayac = FiyatSayac & { yok: number };
  *  - `bildirim_yok`    pencerede Form 4 / KAP maddesi yok
  *  - `acik_piyasa_yok` bildirim var ama açık piyasa alım/satımı yok
  */
-export type IceridenDurumKodu =
-  | 'ok'
-  | 'kayit_yok'
-  | 'bildirim_yok'
-  | 'acik_piyasa_yok';
+export type IceridenDurumKodu = 'ok' | 'kayit_yok' | 'bildirim_yok' | 'acik_piyasa_yok';
 
 /** Yön kodu — ESİK YOK, yalnız işaret karşılaştırması. `null` = açık
  *  piyasa işlemi hiç yok. */
-export type IceridenYonKodu =
-  | 'alim'
-  | 'satim'
-  | 'alim_agirlikli'
-  | 'satim_agirlikli'
-  | 'dengeli';
+export type IceridenYonKodu = 'alim' | 'satim' | 'alim_agirlikli' | 'satim_agirlikli' | 'dengeli';
 
 /** Bildirimi verenin şirketle ilişkisi. Türkçesi sözlükte. */
 export type IceridenIliskiKodu = 'yk' | 'yonetici' | 'ortak10';
@@ -3147,16 +3121,11 @@ export type IceridenOrtak = {
 };
 
 export type IceridenResponse =
-  | (IceridenUsGovde & IceridenOrtak)
-  | (IceridenBistGovde & IceridenOrtak);
+  (IceridenUsGovde & IceridenOrtak) | (IceridenBistGovde & IceridenOrtak);
 
 /** Makine hata kodları (api/_iceriden.js sözleşme bloğu). */
 export type IceridenErrorCode =
-  | 'sembol_yok'
-  | 'bad_sembol'
-  | 'bad_pazar'
-  | 'method_not_allowed'
-  | 'iceriden_alinamadi';
+  'sembol_yok' | 'bad_sembol' | 'bad_pazar' | 'method_not_allowed' | 'iceriden_alinamadi';
 
 // ---------------------------------------------------------------------
 //  /api/sahipler — KURUMSAL SAHİPLİK + İÇERİDEKİLER
@@ -3299,11 +3268,7 @@ export type SahiplerResponse = {
 };
 
 /** Makine hata kodları (api/_sahipler.js). İÇERİDEN UCUNDAN FARKLI. */
-export type SahiplerErrorCode =
-  | 'symbol_yok'
-  | 'bad_symbol'
-  | 'bad_market'
-  | 'method_not_allowed';
+export type SahiplerErrorCode = 'symbol_yok' | 'bad_symbol' | 'bad_market' | 'method_not_allowed';
 
 // ---------------------------------------------------------------------
 //  /api/neden — "NEDEN HAREKET EDİYOR?"
@@ -3335,12 +3300,7 @@ export type NedenYonKodu = 'olcum_yok' | 'yatay' | 'yukselis' | 'dusus';
 export type NedenHaberYonKodu = 'sinyal_yok' | 'notr' | 'pozitif' | 'negatif';
 
 /** Hareket ile haber akışının uzlaşması — kartın asıl cümlesi. */
-export type NedenUzlasmaKodu =
-  | 'olcum_yok'
-  | 'sakin'
-  | 'haber_uyumlu'
-  | 'celiski'
-  | 'haber_yok';
+export type NedenUzlasmaKodu = 'olcum_yok' | 'sakin' | 'haber_uyumlu' | 'celiski' | 'haber_yok';
 
 /** Tek manşetin kutbu. */
 export type NedenKutupKodu = 'notr' | 'pozitif' | 'negatif';
@@ -3624,11 +3584,7 @@ export type MaliResponse = {
 
 /** Makine hata kodları (api/_mali.js sözleşme bloğu). */
 export type MaliErrorCode =
-  | 'sembol_yok'
-  | 'bad_sembol'
-  | 'bad_pazar'
-  | 'method_not_allowed'
-  | 'mali_alinamadi';
+  'sembol_yok' | 'bad_sembol' | 'bad_pazar' | 'method_not_allowed' | 'mali_alinamadi';
 
 // ---------------------------------------------------------------------
 //  /api/hareket — ANİ HAREKET TARAMASI (gün içi mum ölçümü)
@@ -3789,9 +3745,4 @@ export type BildirimDurumResponse = {
 
 /** Makine hata kodları (`/api/bildirim` sözleşmesi). */
 export type BildirimErrorCode =
-  | 'kod_yok'
-  | 'jeton_yok'
-  | 'bad_jeton'
-  | 'method_not_allowed'
-  | 'rate_limited'
-  | 'kv_yok';
+  'kod_yok' | 'jeton_yok' | 'bad_jeton' | 'method_not_allowed' | 'rate_limited' | 'kv_yok';

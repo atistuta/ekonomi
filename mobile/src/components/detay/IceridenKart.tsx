@@ -37,8 +37,8 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { useCallback } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback } from "react";
+import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 
 import {
   fetchIceriden,
@@ -49,23 +49,23 @@ import {
   type IceridenPazar,
   type IceridenResponse,
   type IceridenUsGovde,
-} from '@/api';
-import { Card, Durum, Katlanir, Pill, VeriYok } from '@/components';
-import { EMPTY } from '@/lib/format';
+} from "@/api";
+import { Card, Durum, Katlanir, Pill, VeriYok } from "@/components";
+import { EMPTY } from "@/lib/format";
 import {
   ICERIDEN_DURUM_SOZLUK,
   ICERIDEN_ILISKI_SOZLUK,
   ICERIDEN_KAYNAK_SOZLUK,
   ICERIDEN_YON_ROZET,
   ICERIDEN_YON_SOZLUK,
-} from '@/lib/sozluk';
-import { space, type, useTheme } from '@/theme';
+} from "@/lib/sozluk";
+import { space, type, useTheme } from "@/theme";
 
 // `Satir` KOK BARREL'DA YOK (orada `OlcumSatiri` adiyla duruyor); bu
 // klasorun kendi yeniden-adlandirmasi kullaniliyor. Klasor girisinden
 // (`@/components/detay`) ALINMIYOR: o dosya BU karti da disa aciyor,
 // dongu olurdu.
-import { Satir } from './Satir';
+import { Satir } from "./Satir";
 
 export type IceridenKartProps = {
   /** Uca gidecek sembol — çağıranın yazımı. */
@@ -79,15 +79,17 @@ export type IceridenKartProps = {
  * dönüştürmüyor. Ölçülmeyen değer `EMPTY` — asla `0`.
  */
 function sayiMetni(n: number | null | undefined): string {
-  if (typeof n !== 'number' || !Number.isFinite(n)) return EMPTY;
-  return n.toLocaleString('tr-TR');
+  if (typeof n !== "number" || !Number.isFinite(n)) return EMPTY;
+  return n.toLocaleString("tr-TR");
 }
 
 /** `yonKod` → rozet tonu. Renk SEÇİMİ, eşik değil. */
-function yonTonu(kod: IceridenUsGovde['yonKod']): 'positive' | 'negative' | 'neutral' {
-  if (kod === 'alim' || kod === 'alim_agirlikli') return 'positive';
-  if (kod === 'satim' || kod === 'satim_agirlikli') return 'negative';
-  return 'neutral';
+function yonTonu(
+  kod: IceridenUsGovde["yonKod"],
+): "positive" | "negative" | "neutral" {
+  if (kod === "alim" || kod === "alim_agirlikli") return "positive";
+  if (kod === "satim" || kod === "satim_agirlikli") return "negative";
+  return "neutral";
 }
 
 export function IceridenKart({ sembol, pazar }: IceridenKartProps) {
@@ -98,21 +100,26 @@ export function IceridenKart({ sembol, pazar }: IceridenKartProps) {
 
   // Anahtar DİZGİ (`useIstek` nesne anahtarı kabul etmiyor) ve PAZARI
   // taşıyor: aynı sembolün iki pazarı aynı anahtara düşmesin.
-  const { durum, veri, hata, yenile } = useIstek(cagri, sembol + '|iceriden|' + pazar, {
-    etkin: Boolean(sembol),
-  });
+  const { durum, veri, hata, yenile } = useIstek(
+    cagri,
+    sembol + "|iceriden|" + pazar,
+    {
+      etkin: Boolean(sembol),
+    },
+  );
 
   const govde: IceridenResponse | null = veri ?? null;
 
   return (
     <Card
-      title="🕵️ İçeriden işlemler"
+      title="🕵️ Insider trades"
       subtitle={
-        pazar === 'US'
-          ? 'SEC Form 4 — yöneticilerin son 90 günde kendi hissesinde bildirdiği işlemler.'
-          : 'KAP bildirimleri — şirketin kendi bildirdiği içeriden işlem duyuruları.'
+        pazar === "US"
+          ? "SEC Form 4 — trades insiders reported in their own stock over the last 90 days."
+          : "Exchange filings — insider trade notices reported by the company."
       }
-      right={<Pill label="skora girmez" tone="info" glyph={null} size="sm" />}>
+      right={<Pill label="not scored" tone="info" glyph={null} size="sm" />}
+    >
       <Durum
         durum={durum}
         hata={hata}
@@ -123,8 +130,8 @@ export function IceridenKart({ sembol, pazar }: IceridenKartProps) {
         kartsiz
       />
 
-      {durum === 'veri' && govde ? (
-        govde.pazar === 'US' ? (
+      {durum === "veri" && govde ? (
+        govde.pazar === "US" ? (
           <UsGovde g={govde} />
         ) : (
           <BistGovde g={govde} />
@@ -164,37 +171,37 @@ function UsGovde({ g }: { g: IceridenUsGovde & IceridenOrtak }) {
       {/* SESSİZ KIRPMA YOK: iki sayı da ekranda. */}
       <Text style={[type.micro, { color: colors.textDim }]}>
         {g.pencereGun +
-          ' günlük pencere · ' +
+          "-day window · " +
           sayiMetni(g.bildirimSayisi) +
-          ' bildirim seçildi · ' +
+          " filings selected · " +
           sayiMetni(g.okunan) +
-          ' kayıt okundu'}
+          " records read"}
       </Text>
 
       {t ? (
         <>
           <Satir
-            etiket="Alım"
-            deger={sayiMetni(t.alisAdet) + ' adet'}
-            not={sayiMetni(t.alisTutar) + ' (üst kaynağın birimi)'}
+            etiket="Buys"
+            deger={sayiMetni(t.alisAdet) + " adet"}
+            not={sayiMetni(t.alisTutar) + " (upstream unit)"}
           />
           <Satir
-            etiket="Satım"
-            deger={sayiMetni(t.satisAdet) + ' adet'}
-            not={sayiMetni(t.satisTutar) + ' (üst kaynağın birimi)'}
+            etiket="Sells"
+            deger={sayiMetni(t.satisAdet) + " adet"}
+            not={sayiMetni(t.satisTutar) + " (upstream unit)"}
           />
           <Satir
-            etiket="Net tutar"
+            etiket="Net amount"
             deger={sayiMetni(t.netTutar)}
-            not="Alım tutarı eksi satım tutarı — uçta hesaplandı, para birimi çevrilmedi."
+            not="Buy amount minus sell amount — computed by the engine, currency not converted."
           />
           {t.digerAdet ? (
             // Hibe/opsiyon gibi AÇIK PİYASA DIŞI adetler ayrı: alım
             // sanılmasın diye tutarsız ve ayrı satırda.
             <Satir
-              etiket="Açık piyasa dışı"
-              deger={sayiMetni(t.digerAdet) + ' adet'}
-              not="Hibe, opsiyon kullanımı vb. — alım-satım değil, tutarı yok."
+              etiket="Non-open-market"
+              deger={sayiMetni(t.digerAdet) + " adet"}
+              not="Grants, option exercises etc. — not buys/sells, no amount."
             />
           ) : null}
         </>
@@ -202,36 +209,47 @@ function UsGovde({ g }: { g: IceridenUsGovde & IceridenOrtak }) {
 
       {g.kayitlar.length ? (
         <Katlanir
-          baslik="Bildirimleri tek tek gör"
-          ozet={sayiMetni(g.kayitlar.length) + ' kayıt'}>
+          baslik="See each filing"
+          ozet={sayiMetni(g.kayitlar.length) + " records"}
+        >
           <View style={styles.govde}>
             {g.kayitlar.map((k, i) => (
-              <KayitSatiri k={k} key={String(k.tarih) + '|' + String(k.sahip) + '|' + i} />
+              <KayitSatiri
+                k={k}
+                key={String(k.tarih) + "|" + String(k.sahip) + "|" + i}
+              />
             ))}
           </View>
         </Katlanir>
       ) : null}
 
-      <Kaynak adres={g.kaynakAdres} ad="SEC EDGAR" uyari={g.uyari} cik={g.cik} />
+      <Kaynak
+        adres={g.kaynakAdres}
+        ad="SEC EDGAR"
+        uyari={g.uyari}
+        cik={g.cik}
+      />
     </View>
   );
 }
 
 /** Tek Form 4 kaydı. Kişi adı ÜST KAYNAĞIN yazdığı gibi basılıyor. */
 function KayitSatiri({ k }: { k: IceridenKayit }) {
-  const iliski = k.iliskiKodlari.map((kod) => ICERIDEN_ILISKI_SOZLUK[kod]).join(' · ');
-  const alt = [k.tarih, iliski, k.unvan].filter(Boolean).join(' · ');
+  const iliski = k.iliskiKodlari
+    .map((kod) => ICERIDEN_ILISKI_SOZLUK[kod])
+    .join(" · ");
+  const alt = [k.tarih, iliski, k.unvan].filter(Boolean).join(" · ");
 
   // Yön SATIR BAZINDA: tek kayıtta hem alım hem satım olabilir.
   const parcalar: string[] = [];
-  if (k.alisAdet) parcalar.push('alım ' + sayiMetni(k.alisAdet));
-  if (k.satisAdet) parcalar.push('satım ' + sayiMetni(k.satisAdet));
-  if (k.digerAdet) parcalar.push('diğer ' + sayiMetni(k.digerAdet));
+  if (k.alisAdet) parcalar.push("buy " + sayiMetni(k.alisAdet));
+  if (k.satisAdet) parcalar.push("sell " + sayiMetni(k.satisAdet));
+  if (k.digerAdet) parcalar.push("other " + sayiMetni(k.digerAdet));
 
   return (
     <Satir
-      etiket={k.sahip ?? 'Adı bildirilmemiş'}
-      deger={parcalar.length ? parcalar.join(' · ') : EMPTY}
+      etiket={k.sahip ?? "Name not reported"}
+      deger={parcalar.length ? parcalar.join(" · ") : EMPTY}
       not={alt || undefined}
     />
   );
@@ -248,41 +266,52 @@ function BistGovde({ g }: { g: IceridenBistGovde & IceridenOrtak }) {
       </Text>
 
       <Text style={[type.micro, { color: colors.textDim }]}>
-        {'Kaynak: ' +
+        {"Source: " +
           ICERIDEN_KAYNAK_SOZLUK[g.kaynakKodu] +
-          ' · ' +
+          " · " +
           sayiMetni(g.bulunan) +
-          ' bildirim süzgeçten geçti · ' +
+          " filings passed filter · " +
           sayiMetni(g.maddeSayisi) +
-          ' tanesi ekranda'}
+          " shown"}
       </Text>
 
       {g.maddeler.length ? (
         g.maddeler.map((m, i) => (
           <Pressable
-            key={String(m.adres) + '|' + i}
+            key={String(m.adres) + "|" + i}
             disabled={!m.adres}
             onPress={() => {
               if (m.adres) void Linking.openURL(m.adres).catch(() => {});
             }}
-            hitSlop={6}>
-            <Text style={[type.body, { color: m.adres ? colors.info : colors.text }]}>
+            hitSlop={6}
+          >
+            <Text
+              style={[
+                type.body,
+                { color: m.adres ? colors.info : colors.text },
+              ]}
+            >
               {m.baslik}
             </Text>
             {m.tarih ? (
-              <Text style={[type.micro, { color: colors.textFaint }]}>{m.tarih}</Text>
+              <Text style={[type.micro, { color: colors.textFaint }]}>
+                {m.tarih}
+              </Text>
             ) : null}
           </Pressable>
         ))
       ) : (
-        <VeriYok kartsiz metin="Pencerede bu sembol için bildirim başlığı yok." />
+        <VeriYok
+          kartsiz
+          metin="No filing headlines for this ticker in the window."
+        />
       )}
 
       {/* BIST'TE SAYI YOK, BU EKRANDA YAZILI: boş adet/tutar basmak
           yerine neden basılmadığı söyleniyor. */}
       <Text style={[type.micro, { color: colors.textDim }]}>
-        {'KAP bildirimi adet ve tutarı YAPISAL olarak vermiyor — bu pazarda ' +
-          'alım/satım miktarı ölçülemiyor, bildirim başlığı basılıyor.'}
+        {"These filings do not carry share counts or amounts — in this market " +
+          "buy/sell size cannot be measured; headlines are shown."}
       </Text>
 
       <Kaynak adres={g.kaynakAdres} ad="KAP" uyari={g.uyari} cik={null} />
@@ -311,20 +340,25 @@ function Kaynak({
           onPress={() => {
             void Linking.openURL(adres).catch(() => {});
           }}
-          hitSlop={8}>
-          <Text style={[type.micro, { color: colors.info }]}>{ad + ' sayfasını aç ↗'}</Text>
+          hitSlop={8}
+        >
+          <Text style={[type.micro, { color: colors.info }]}>
+            {ad + " — open page ↗"}
+          </Text>
         </Pressable>
       ) : null}
 
       {/* Uçtan gelen uyarı METİN DEĞİŞTİRİLMEDEN basılıyor; boşsa satır
           hiç çıkmıyor (uydurma not yok). */}
-      {uyari ? <Text style={[type.micro, { color: colors.textDim }]}>{uyari}</Text> : null}
+      {uyari ? (
+        <Text style={[type.micro, { color: colors.textDim }]}>{uyari}</Text>
+      ) : null}
 
       <Text style={[type.micro, { color: colors.textFaint }]}>
-        {'Kaynak: ' +
+        {"Source: " +
           ad +
-          (cik ? ' (CIK ' + cik + ')' : '') +
-          ' — yalnız bilgi: teknik ya da temel skora GİRMEZ.'}
+          (cik ? " (CIK " + cik + ")" : "") +
+          " — info only: NOT part of the technical or fundamental score."}
       </Text>
     </View>
   );
@@ -334,9 +368,9 @@ const styles = StyleSheet.create({
   // SALT SUNUM ölçüleri — hesap yok.
   govde: { gap: space.xs },
   ustSatir: {
-    alignItems: 'center',
-    flexDirection: 'row',
+    alignItems: "center",
+    flexDirection: "row",
     gap: space.xs,
-    justifyContent: 'space-between',
+    justifyContent: "space-between",
   },
 });

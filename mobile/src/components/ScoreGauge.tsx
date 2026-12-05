@@ -87,7 +87,7 @@ export function ScoreGauge({ score, caption, band, tone, size = 'md', style }: S
           <Text
             style={[numberStyle, { color: measured ? colors.text : colors.textFaint }]}
             accessibilityLabel={
-              measured ? `${caption ?? 'Skor'} ${formatScore(score)} / 100` : 'Skor ölçülemedi'
+              measured ? `${caption ?? 'Score'} ${formatScore(score)} / 100` : 'Score unavailable'
             }>
             {formatScore(score)}
           </Text>
@@ -121,7 +121,7 @@ export function ScoreGauge({ score, caption, band, tone, size = 'md', style }: S
       {caption ? (
         <Text style={[type.micro, { color: colors.textDim }]}>
           {caption}
-          {measured ? '' : ' — ölçülemedi'}
+          {measured ? '' : ' — unavailable'}
         </Text>
       ) : null}
     </View>

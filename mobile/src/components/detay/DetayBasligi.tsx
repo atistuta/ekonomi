@@ -32,12 +32,12 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from "react-native";
 
-import type { AnalyzeRow } from '@/api';
-import { Card, OlcumEksikRozet, Pill, ScoreGauge } from '@/components';
-import { formatPrice } from '@/lib/format';
-import { space, type, useTheme } from '@/theme';
+import type { AnalyzeRow } from "@/api";
+import { Card, OlcumEksikRozet, Pill, ScoreGauge } from "@/components";
+import { formatPrice } from "@/lib/format";
+import { space, type, useTheme } from "@/theme";
 
 export type DetayBasligiProps = {
   satir: AnalyzeRow;
@@ -49,23 +49,29 @@ export function DetayBasligi({ satir }: DetayBasligiProps) {
   // '.IS' ekiyle ayırıyor ve fiyatı TRY döndürüyor; ABD tarafında simge
   // uydurmamak için `null` geçiyoruz (lib/format.ts: bilinmeyen para
   // biriminde yalnız sayı basılır).
-  const kur = satir.market === 'BIST' ? 'TRY' : null;
+  const kur = satir.market === "BIST" ? "TRY" : null;
   const fiyat = satir.plan?.seviye?.price ?? satir.fa.price;
 
   return (
     <Card
       title={satir.sym}
-      subtitle={satir.market === 'BIST' ? 'Borsa İstanbul' : 'ABD piyasası'}
+      subtitle={satir.market === "BIST" ? "Borsa İstanbul" : "US market"}
       right={
-        <Pill label={formatPrice(fiyat, kur)} tone="info" glyph={null} size="sm" />
-      }>
+        <Pill
+          label={formatPrice(fiyat, kur)}
+          tone="info"
+          glyph={null}
+          size="sm"
+        />
+      }
+    >
       {/* Rozet SKORUN ÜSTÜNDE: `tam:false` ile gelen bir skoru önce
           göstermek, eksik ölçümü tam ölçüm gibi sunmaktı. */}
       <OlcumEksikRozet kaynak={satir} />
 
       <ScoreGauge
         score={satir.composite.blendedShown}
-        caption="Bileşke skor"
+        caption="Composite score"
         band={satir.composite.band ?? undefined}
       />
 
@@ -74,16 +80,26 @@ export function DetayBasligi({ satir }: DetayBasligiProps) {
           söylediği somut sebebi çöpe atmak olurdu. */}
       {satir.composite.band === null && satir.composite.why ? (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          {'Bileşke bant yok: ' + satir.composite.why}
+          {"No composite band: " + satir.composite.why}
         </Text>
       ) : null}
 
       <View style={styles.bantlar}>
         {satir.composite.taBand ? (
-          <Pill label={'Teknik: ' + satir.composite.taBand} tone="neutral" glyph={null} size="sm" />
+          <Pill
+            label={"Technical: " + satir.composite.taBand}
+            tone="neutral"
+            glyph={null}
+            size="sm"
+          />
         ) : null}
         {satir.composite.faBand ? (
-          <Pill label={'Temel: ' + satir.composite.faBand} tone="neutral" glyph={null} size="sm" />
+          <Pill
+            label={"Fundamental: " + satir.composite.faBand}
+            tone="neutral"
+            glyph={null}
+            size="sm"
+          />
         ) : null}
       </View>
     </Card>
@@ -91,5 +107,5 @@ export function DetayBasligi({ satir }: DetayBasligiProps) {
 }
 
 const styles = StyleSheet.create({
-  bantlar: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  bantlar: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
 });

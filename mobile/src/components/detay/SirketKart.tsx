@@ -35,12 +35,12 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { useCallback } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback } from "react";
+import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 
-import { fetchYfin, useIstek, type YfinKunye } from '@/api';
-import { Card, Durum, Katlanir, Pill, VeriYok } from '@/components';
-import { space, type, useTheme } from '@/theme';
+import { fetchYfin, useIstek, type YfinKunye } from "@/api";
+import { Card, Durum, Katlanir, Pill, VeriYok } from "@/components";
+import { space, type, useTheme } from "@/theme";
 
 export type SirketKartProps = {
   /** Uca gidecek sembol — çağıranın yazımı (BIST'te `.IS` sonekli). */
@@ -69,7 +69,7 @@ export function SirketKart({ sembol }: SirketKartProps) {
 
   // Anahtar DİZGİ: `useIstek` nesne anahtarı kabul etmiyor (sonsuz tur).
   // `|sirket` eki, aynı sembolün temettü turuyla ÇAKIŞMASIN diye.
-  const { durum, veri, hata, yenile } = useIstek(cagri, sembol + '|sirket', {
+  const { durum, veri, hata, yenile } = useIstek(cagri, sembol + "|sirket", {
     etkin: Boolean(sembol),
   });
 
@@ -77,13 +77,14 @@ export function SirketKart({ sembol }: SirketKartProps) {
 
   return (
     <Card
-      title="🏢 Şirket ne yapıyor?"
-      subtitle="Yahoo şirket profili — sektör etiketinin ötesinde, şirketin kendi tarifi."
+      title="🏢 What the company does"
+      subtitle="Yahoo company profile — the business in its own words."
       right={
-        durum === 'veri' && kunye?.ok ? (
+        durum === "veri" && kunye?.ok ? (
           <Pill label="skora girmez" tone="info" glyph={null} size="sm" />
         ) : null
-      }>
+      }
+    >
       {/* Yükleniyor · boş · dört hata türü: tek gövde, kart içinde. */}
       <Durum
         durum={durum}
@@ -95,15 +96,15 @@ export function SirketKart({ sembol }: SirketKartProps) {
         kartsiz
       />
 
-      {durum === 'veri' ? (
+      {durum === "veri" ? (
         !kunye ? (
           // Tur koştu, kayıt gelmedi: hata değil, veri cevabı.
-          <VeriYok kartsiz metin={sembol + ' için künye ucu kayıt döndürmedi.'} />
+          <VeriYok kartsiz metin={sembol + " — no profile record returned."} />
         ) : !kunye.ok ? (
           // `ok:false` → SEMBOL DIŞINDA HİÇBİR ALAN YOK (yfin.ts ölçümü).
           <VeriYok
             kartsiz
-            metin={sembol + ' künyesi ölçülemedi (Yahoo turu düştü) — şirket profili yok.'}
+            metin={sembol + " profile unavailable (Yahoo request failed)."}
           />
         ) : (
           <SirketGovde kunye={kunye} sembol={sembol} />
@@ -127,14 +128,16 @@ export function SirketKart({ sembol }: SirketKartProps) {
 function SirketGovde({ kunye, sembol }: { kunye: YfinKunye; sembol: string }) {
   const { colors } = useTheme();
 
-  const metin = typeof kunye.bizSummary === 'string' ? kunye.bizSummary.trim() : '';
-  const sektor = typeof kunye.sector === 'string' ? kunye.sector.trim() : '';
-  const sanayi = typeof kunye.industry === 'string' ? kunye.industry.trim() : '';
-  const site = typeof kunye.website === 'string' ? kunye.website.trim() : '';
-  const etiket = [sektor, sanayi].filter(Boolean).join(' · ');
+  const metin =
+    typeof kunye.bizSummary === "string" ? kunye.bizSummary.trim() : "";
+  const sektor = typeof kunye.sector === "string" ? kunye.sector.trim() : "";
+  const sanayi =
+    typeof kunye.industry === "string" ? kunye.industry.trim() : "";
+  const site = typeof kunye.website === "string" ? kunye.website.trim() : "";
+  const etiket = [sektor, sanayi].filter(Boolean).join(" · ");
 
-  const bir = metin ? ilkCumle(metin) : '';
-  const kalan = metin.length > bir.length ? metin.slice(bir.length).trim() : '';
+  const bir = metin ? ilkCumle(metin) : "";
+  const kalan = metin.length > bir.length ? metin.slice(bir.length).trim() : "";
 
   return (
     <View style={styles.govde}>
@@ -142,12 +145,17 @@ function SirketGovde({ kunye, sembol }: { kunye: YfinKunye; sembol: string }) {
         <>
           <Text style={[type.body, { color: colors.text }]}>{bir}</Text>
           {etiket ? (
-            <Text style={[type.micro, { color: colors.textDim }]}>{etiket}</Text>
+            <Text style={[type.micro, { color: colors.textDim }]}>
+              {etiket}
+            </Text>
           ) : null}
           {kalan ? (
             // Tam metin KIRPILMIYOR, katlanıyor: uzun profil ekranı
             // boğmasın ama hiçbir cümle sessizce atılmasın.
-            <Katlanir baslik="Tam profili oku" ozet="Yahoo profilinin kalanı (İngilizce)">
+            <Katlanir
+              baslik="Read full profile"
+              ozet="Rest of the Yahoo profile"
+            >
               <Text style={[type.body, { color: colors.text }]}>{kalan}</Text>
             </Katlanir>
           ) : null}
@@ -156,13 +164,17 @@ function SirketGovde({ kunye, sembol }: { kunye: YfinKunye; sembol: string }) {
         <>
           <Text style={[type.body, { color: colors.text }]}>{etiket}</Text>
           <Text style={[type.micro, { color: colors.textDim }]}>
-            {'Şirketin kendi tarifi (profil metni) bu künyede YOK — yukarıdaki yalnız sektör/sanayi etiketi.'}
+            {
+              "No business description in this profile — only the sector/industry label above."
+            }
           </Text>
         </>
       ) : (
         <VeriYok
           kartsiz
-          metin={sembol + ' künyesi geldi ama şirket profili ve sektör etiketi boş.'}
+          metin={
+            sembol + " profile returned, but description and sector are empty."
+          }
         />
       )}
 
@@ -173,16 +185,19 @@ function SirketGovde({ kunye, sembol }: { kunye: YfinKunye; sembol: string }) {
             // ucun verdiği metin, burada doğrulanmıyor.
             void Linking.openURL(site).catch(() => {});
           }}
-          hitSlop={8}>
-          <Text style={[type.micro, { color: colors.info }]}>{'Şirket sitesi ↗'}</Text>
+          hitSlop={8}
+        >
+          <Text style={[type.micro, { color: colors.info }]}>
+            {"Company website ↗"}
+          </Text>
         </Pressable>
       ) : null}
 
       {/* KAYNAK VE ÇERÇEVE EKRANDA YAZILI: metin İngilizce ve çeviri
           YAPILMIYOR; profil hiçbir skora girdi değil. */}
       <Text style={[type.micro, { color: colors.textFaint }]}>
-        {'Kaynak: Yahoo Finance şirket profili — İngilizce gelir, çevrilmez. ' +
-          'Yalnız bilgi: teknik ya da temel skora GİRMEZ.'}
+        {"Source: Yahoo Finance company profile. " +
+          "Information only: NOT part of the technical or fundamental score."}
       </Text>
     </View>
   );

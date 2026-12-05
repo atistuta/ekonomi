@@ -354,8 +354,7 @@ export type YfinSenaryoKutu = {
  *    değil mekanik çerçeve.
  */
 export type YfinSenaryo =
-  | { tight: true }
-  | { bull: YfinSenaryoKutu; base: YfinSenaryoKutu; bear: YfinSenaryoKutu };
+  { tight: true } | { bull: YfinSenaryoKutu; base: YfinSenaryoKutu; bear: YfinSenaryoKutu };
 
 export type YfinResponse = {
   results: YfinKunye[];
@@ -426,11 +425,11 @@ export async function fetchYfin(
       error: {
         kind: 'bad-request',
         message:
-          'En çok ' +
+          'At most ' +
           YFIN_AZAMI_SEMBOL +
-          ' sembolün künyesi sorulabilir (' +
+          ' ticker profiles can be requested (' +
           liste.length +
-          ' istendi).',
+          ' requested).',
         endpoint: path,
         code: 'cok_sembol',
       },
@@ -593,7 +592,7 @@ export async function fetchYfinArama(
       ok: false,
       error: {
         kind: 'bad-request',
-        message: 'Aranacak yazı verilmedi.',
+        message: 'No search text given.',
         endpoint: path,
         code: 'search_yok',
       },

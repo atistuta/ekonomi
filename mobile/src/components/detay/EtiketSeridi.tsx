@@ -41,13 +41,13 @@
 //  Bilgi amaclidir, yatirim tavsiyesi degildir.
 // =====================================================================
 
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from "react-native";
 
-import type { AnalyzeRow } from '@/api';
-import { Pill } from '@/components';
-import { formatScore } from '@/lib/format';
-import { FIRSAT_ROZET } from '@/lib/sozluk';
-import { space } from '@/theme';
+import type { AnalyzeRow } from "@/api";
+import { Pill } from "@/components";
+import { formatScore } from "@/lib/format";
+import { FIRSAT_ROZET } from "@/lib/sozluk";
+import { space } from "@/theme";
 
 export type EtiketSeridiProps = {
   /** Ekranin elinde duran kayit. Serit BUNDAN BASKA hicbir kaynak okumuyor. */
@@ -64,16 +64,20 @@ export function EtiketSeridi({ satir }: EtiketSeridiProps) {
   //    Sayfanin baska hicbir yerinde basilmiyor (basliktaki gerekce).
   const cls = satir.firsat?.cls ?? null;
   if (cls && FIRSAT_ROZET[cls]) {
-    etiketler.push({ anahtar: 'firsat', metin: 'Fırsat: ' + FIRSAT_ROZET[cls], vurgulu: true });
+    etiketler.push({
+      anahtar: "firsat",
+      metin: "Opportunity: " + FIRSAT_ROZET[cls],
+      vurgulu: true,
+    });
   }
 
   // ② BILESIK SKOR — `teknik skor + fiyatPuan`, KIRPMASI MOTORDA
   //    (2..99). Burada toplama YAPILMIYOR: uc hazir sayiyi gonderiyor.
   const bilesik = satir.firsat?.bilesik ?? null;
-  if (typeof bilesik === 'number' && Number.isFinite(bilesik)) {
+  if (typeof bilesik === "number" && Number.isFinite(bilesik)) {
     etiketler.push({
-      anahtar: 'bilesik',
-      metin: 'Bileşik ' + formatScore(bilesik) + '/100',
+      anahtar: "bilesik",
+      metin: "Composite " + formatScore(bilesik) + "/100",
       vurgulu: false,
     });
   }
@@ -82,21 +86,25 @@ export function EtiketSeridi({ satir }: EtiketSeridiProps) {
   //    Teknik kartin kose rozetiyle AYNI metin; serit onu yukari
   //    tasiyor, yeni bir sey SOYLEMIYOR.
   if (satir.ta?.regime) {
-    etiketler.push({ anahtar: 'rejim', metin: satir.ta.regime, vurgulu: false });
+    etiketler.push({
+      anahtar: "rejim",
+      metin: satir.ta.regime,
+      vurgulu: false,
+    });
   }
 
   // ④ TEMEL KARARI — `analiz.faKarar.label`; 6 degerli kapali kume,
   //    metin MOTORDAN. Istemci bu etiketi secmiyor, tasiyor.
   const faLabel = satir.analiz?.faKarar?.label ?? null;
   if (faLabel) {
-    etiketler.push({ anahtar: 'fakarar', metin: faLabel, vurgulu: false });
+    etiketler.push({ anahtar: "fakarar", metin: faLabel, vurgulu: false });
   }
 
   // ⑤ BUTUNCUL BANT — `butunculluk.band.l`; 0-10 skorun bandi. SAYI
   //    BASILMIYOR (o TezKart'ta duruyor), yalniz bandin ADI.
   const btnBant = satir.analiz?.butunculluk?.band?.l ?? null;
   if (btnBant) {
-    etiketler.push({ anahtar: 'butuncul', metin: btnBant, vurgulu: false });
+    etiketler.push({ anahtar: "butuncul", metin: btnBant, vurgulu: false });
   }
 
   // Tek rozet bile cikmadiysa serit CIZILMIYOR (basliktaki gerekce).
@@ -108,7 +116,7 @@ export function EtiketSeridi({ satir }: EtiketSeridiProps) {
         <Pill
           key={e.anahtar}
           label={e.metin}
-          tone={e.vurgulu ? 'vurgu' : 'neutral'}
+          tone={e.vurgulu ? "vurgu" : "neutral"}
           glyph={null}
           size="sm"
         />
@@ -119,7 +127,12 @@ export function EtiketSeridi({ satir }: EtiketSeridiProps) {
 
 const styles = StyleSheet.create({
   // SALT SUNUM: sarmalanan tek satir. Hesap yok.
-  serit: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
+  serit: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: space.sm,
+  },
 });
 
 // Bilgi amaclidir, yatirim tavsiyesi degildir.

@@ -70,10 +70,19 @@ export type SeritSonuc = {
   hata: string | null;
 };
 
-const SEBEP_UC_SUSTU = 'Uç cevap verdi ama bu kalem için fiyat dönmedi.';
-const SEBEP_FON = 'TEFAS fiyat ucu yok; elle fiyat girilmemiş.';
-const SEBEP_SEMBOLSUZ = 'Kayıtta sembol yok — uca sorulacak bir şey yok.';
-const SEBEP_CGID = 'Kayıtta CoinGecko kimliği yok (sembol yetmiyor).';
+const SEBEP_UC_SUSTU = 'The source responded but returned no price for this item.';
+const SEBEP_FON = 'No fund price source; no manual price entered.';
+const SEBEP_SEMBOLSUZ = 'No symbol saved — nothing to look up.';
+const SEBEP_CGID = 'No CoinGecko id saved (symbol alone is not enough).';
+
+/**
+ * ABD PİVOTU (2026-12-02): uygulama yalnız ABD borsalarını gösteriyor.
+ * Gram altın · TRY kurları · kripto yerleşikleri ve özel metal/döviz/
+ * kripto/fon/BIST kalemleri SİLİNMEDİ, yalnız şeritten GİZLENDİ.
+ * Geri açmak için bu iki kümeyi boşaltmak yeter.
+ */
+const ABD_PIVOT_GIZLI_YERLESIK = new Set(['gram', 'usd', 'eur', 'gbp', 'btc', 'eth']);
+const ABD_PIVOT_GIZLI_SINIF = new Set(['metal', 'fx', 'crypto', 'fund', 'bist']);
 
 /**
  * Web'in yerleşik altı kalemi — `app.js:2528 TICKER_BUILTIN_META`
@@ -131,7 +140,7 @@ function ozelEtiket(g: Gosterge): string {
  */
 export async function seritFiyatlari(signal?: AbortSignal): Promise<SeritSonuc> {
   const gizli = new Set(gizliGostergelerDepo.al());
-  const ozeller = gostergelerDepo.al();
+  const ozeller = gostergelerDepo.al().filter((g) => !ABD_PIVOT_GIZLI_SINIF.has(String(g.cls)));
   const uyarilar: string[] = [];
   let hata: string | null = null;
 
@@ -140,7 +149,9 @@ export async function seritFiyatlari(signal?: AbortSignal): Promise<SeritSonuc> 
   const kriptoIdler: string[] = [];
   const degisimIstek: string[] = [];
 
-  const gorunurYerlesik = YERLESIK.filter((y) => !gizli.has(y.id));
+  const gorunurYerlesik = YERLESIK.filter(
+    (y) => !gizli.has(y.id) && !ABD_PIVOT_GIZLI_YERLESIK.has(y.id),
+  );
   for (const y of gorunurYerlesik) {
     if (y.kod && !kurKodlar.includes(y.kod)) kurKodlar.push(y.kod);
     if (y.yedekKod && !kurKodlar.includes(y.yedekKod)) kurKodlar.push(y.yedekKod);
@@ -321,8 +332,7 @@ export async function seritFiyatlari(signal?: AbortSignal): Promise<SeritSonuc> 
       });
       continue;
     }
-    const tablo =
-      p.uc === 'kur' ? kurBulunan : p.uc === 'kripto' ? kriptoBulunan : degisimBulunan;
+    const tablo = p.uc === 'kur' ? kurBulunan : p.uc === 'kripto' ? kriptoBulunan : degisimBulunan;
     const olcum = tablo[p.anahtar];
     const fiyat = olcum && typeof olcum.fiyat === 'number' ? olcum.fiyat : null;
     kalemler.push({

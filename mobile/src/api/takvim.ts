@@ -78,13 +78,7 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import {
-  apiGet,
-  ENDPOINTS,
-  type ApiResult,
-  type HaberSayac,
-  type RequestOptions,
-} from './client';
+import { apiGet, ENDPOINTS, type ApiResult, type HaberSayac, type RequestOptions } from './client';
 
 /**
  * Kapsam beyaz listesi — UCUN KENDİ kümesinin kopyası
@@ -434,10 +428,7 @@ export type TakvimResponse = {
 
 /** Ucun makine hata kodları (`takvimHandler` + taşıyıcı). */
 export type TakvimErrorCode =
-  | 'bad_kapsam'
-  | 'bad_limit'
-  | 'method_not_allowed'
-  | 'takvim_alinamadi';
+  'bad_kapsam' | 'bad_limit' | 'method_not_allowed' | 'takvim_alinamadi';
 
 /**
  * Ucun bütçesi. ÖLÇÜLDÜ: `api/proxy.js` `maxDuration: 30` ve
@@ -491,22 +482,13 @@ function takvimKapi<T>(code: TakvimErrorCode, message: string): ApiResult<T> {
  * ("okudum, duyuru yok"). `null` ayrı dal: "istedim, okuyamadım".
  * Ayrımı ekran yapar; bu işlev ikisini de `ok: true` geçirir.
  */
-export async function fetchTakvim(
-  options: TakvimOptions = {},
-): Promise<ApiResult<TakvimResponse>> {
-  const {
-    kapsam,
-    kapAdet,
-    temettuAdet,
-    abdAdet,
-    timeoutMs = TAKVIM_TIMEOUT_MS,
-    signal,
-  } = options;
+export async function fetchTakvim(options: TakvimOptions = {}): Promise<ApiResult<TakvimResponse>> {
+  const { kapsam, kapAdet, temettuAdet, abdAdet, timeoutMs = TAKVIM_TIMEOUT_MS, signal } = options;
 
   if (kapsam !== undefined && !(TAKVIM_KAPSAMLAR as readonly string[]).includes(kapsam)) {
     return takvimKapi<TakvimResponse>(
       'bad_kapsam',
-      'Takvim kapsamı şunlardan biri olmalı: ' + TAKVIM_KAPSAMLAR.join(', ') + '.',
+      'Calendar scope must be one of: ' + TAKVIM_KAPSAMLAR.join(', ') + '.',
     );
   }
   if (
@@ -515,7 +497,7 @@ export async function fetchTakvim(
   ) {
     return takvimKapi<TakvimResponse>(
       'bad_limit',
-      'KAP duyuru adedi 1 ile ' + TAKVIM_AZAMI_KAP + ' arasında olmalı.',
+      'KAP filing count must be between 1 and ' + TAKVIM_AZAMI_KAP + '.',
     );
   }
   if (
@@ -524,7 +506,7 @@ export async function fetchTakvim(
   ) {
     return takvimKapi<TakvimResponse>(
       'bad_limit',
-      'Temettü satırı adedi 1 ile ' + TAKVIM_AZAMI_TEMETTU + ' arasında olmalı.',
+      'Dividend row count must be between 1 and ' + TAKVIM_AZAMI_TEMETTU + '.',
     );
   }
   if (
@@ -533,7 +515,7 @@ export async function fetchTakvim(
   ) {
     return takvimKapi<TakvimResponse>(
       'bad_limit',
-      'ABD olay adedi 1 ile ' + TAKVIM_AZAMI_ABD + ' arasında olmalı.',
+      'US event count must be between 1 and ' + TAKVIM_AZAMI_ABD + '.',
     );
   }
 

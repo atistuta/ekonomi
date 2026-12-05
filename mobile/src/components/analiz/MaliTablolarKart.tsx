@@ -59,7 +59,7 @@ export type MaliTablolarKartProps = {
 
 /** Bölüm sırası — `MALI_GRUP_SOZLUK`un üç etiketinin GÖSTERİM sırası.
  *  Sıra bir hüküm değil, okuma kolaylığı. */
-const GRUP_SIRASI = ['Gelir tablosu', 'Nakit akışı', 'Bilanço'] as const;
+const GRUP_SIRASI = ['Income statement', 'Cash flow', 'Balance sheet'] as const;
 
 export function MaliTablolarKart({ sembol, pazar }: MaliTablolarKartProps) {
   const cagri = useCallback(
@@ -77,20 +77,20 @@ export function MaliTablolarKart({ sembol, pazar }: MaliTablolarKartProps) {
 
   return (
     <Card
-      title="📊 Mali tablolar"
+      title="📊 Financial statements"
       subtitle={
         pazar === 'US'
-          ? 'SEC XBRL — son yıllık dönemlerde bildirilen ham bilanço ve gelir tablosu kalemleri.'
-          : 'İş Yatırım mali tablo — son yıllık dönemlerde bildirilen ham kalemler.'
+          ? 'SEC XBRL — raw balance sheet and income statement items from recent annual periods.'
+          : 'Exchange filings — raw items from recent annual periods.'
       }
-      right={<Pill label="skora girmez" tone="info" glyph={null} size="sm" />}>
+      right={<Pill label="not scored" tone="info" glyph={null} size="sm" />}>
       <Durum
         durum={durum}
         hata={hata}
         yenile={yenile}
         iskelet={4}
         sekil="satir"
-        bosMetin="Sembol bekleniyor."
+        bosMetin="Waiting for a ticker."
         kartsiz
       />
 
@@ -120,25 +120,25 @@ function Govde({ g }: { g: MaliResponse }) {
 
       {/* SESSİZ KIRPMA YOK: istenen ve gelen dönem sayısı da ekranda. */}
       <Text style={[type.micro, { color: colors.textDim }]}>
-        {'Yıllık dönem · ' +
+        {'Annual periods · ' +
           String(g.donemIstenen) +
-          ' istendi · ' +
+          ' requested · ' +
           String(g.donemler.length) +
-          ' ölçüldü' +
-          (g.birim ? ' · birim: ' + g.birim : ' · birim ölçülemedi')}
+          ' measured' +
+          (g.birim ? ' · unit: ' + g.birim : ' · unit unavailable')}
       </Text>
 
       {!g.tam ? (
         <Text style={[type.micro, { color: colors.vurgu }]}>
-          {'Üst kaynak EKSİK okundu — ' +
+          {'Source read INCOMPLETE — ' +
             String(g.sayac.hata) +
-            ' hata · ' +
+            ' errors · ' +
             String(g.sayac.zamanAsimi) +
-            ' zaman aşımı · ' +
+            ' timeouts · ' +
             String(g.sayac.yok) +
-            ' kalem kaynakta yok. Ölçülemeyen kalemler aşağıda ' +
+            ' items missing at source. Unavailable items show as ' +
             EMPTY +
-            ' olarak duruyor.'}
+            ' below.'}
         </Text>
       ) : null}
 
@@ -148,7 +148,7 @@ function Govde({ g }: { g: MaliResponse }) {
             <OlcumBaslik
               baslik={o.grup}
               birim={g.birim}
-              not={enYeni ? 'en güncel dönem: ' + enYeni : 'dönem ölçülemedi'}
+              not={enYeni ? 'latest period: ' + enYeni : 'period unavailable'}
             />
             {o.kalemler.map((k) => (
               <KalemSatiri k={k} key={k.kod} />
@@ -156,11 +156,11 @@ function Govde({ g }: { g: MaliResponse }) {
           </View>
         ))
       ) : (
-        <VeriYok kartsiz metin="Bu sembol için taşınacak kalem ölçülemedi." />
+        <VeriYok kartsiz metin="No statement items available for this ticker." />
       )}
 
       {g.donemler.length > 1 && g.kalemler.length ? (
-        <Katlanir baslik="Dönemleri tek tek gör" ozet={String(g.donemler.length) + ' dönem'}>
+        <Katlanir baslik="See each period" ozet={String(g.donemler.length) + ' periods'}>
           <View style={styles.govde}>
             {g.kalemler.map((k) => (
               <DonemSatiri donemler={g.donemler} k={k} key={k.kod} />
@@ -177,7 +177,7 @@ function Govde({ g }: { g: MaliResponse }) {
           }}
           hitSlop={8}>
           <Text style={[type.micro, { color: colors.info }]}>
-            {(g.pazar === 'US' ? 'SEC EDGAR' : 'İş Yatırım') + ' sayfasını aç ↗'}
+            {(g.pazar === 'US' ? 'SEC EDGAR' : 'Source') + ' — open page ↗'}
           </Text>
         </Pressable>
       ) : null}
@@ -187,12 +187,12 @@ function Govde({ g }: { g: MaliResponse }) {
       {g.uyari ? <Text style={[type.micro, { color: colors.textDim }]}>{g.uyari}</Text> : null}
 
       <Text style={[type.micro, { color: colors.textFaint }]}>
-        {'Kaynak: ' +
-          (g.pazar === 'US' ? 'SEC XBRL' : 'İş Yatırım mali tablo') +
+        {'Source: ' +
+          (g.pazar === 'US' ? 'SEC XBRL' : 'Exchange filings') +
           (g.cik ? ' (CIK ' + g.cik + ')' : '') +
-          ' — ham kalem; marj, oran ya da büyüme HESAPLANMADI. Yalnız ' +
-          'bilgi: teknik ya da temel skora GİRMEZ. Bilgi amaçlıdır, ' +
-          'yatırım tavsiyesi değildir.'}
+          ' — raw items; no margins, ratios or growth are CALCULATED. ' +
+          'Not part of the technical or fundamental score. For information only, ' +
+          'not investment advice.'}
       </Text>
     </View>
   );
@@ -206,7 +206,7 @@ function KalemSatiri({ k }: { k: MaliKalem }) {
     <OlcumSatiri
       etiket={MALI_KALEM_SOZLUK[k.kod]}
       deger={typeof ilk === 'number' ? formatCompact(ilk) : EMPTY}
-      not={k.kaynakEtiket ? 'kaynak alanı: ' + k.kaynakEtiket : 'kaynak alanı ölçülemedi'}
+      not={k.kaynakEtiket ? 'source field: ' + k.kaynakEtiket : 'source field unavailable'}
     />
   );
 }

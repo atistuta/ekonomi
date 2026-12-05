@@ -161,7 +161,7 @@ export default function KriptoDetayEkrani() {
   return (
     <KriptoKabuk baslik={coin?.name ?? id ?? 'Kripto'} kimlik={id}>
       <View style={styles.ustCubuk}>
-        <Dugme label="‹ Geri" onPress={geri} size="md" variant="outline" tone="neutral" />
+        <Dugme label="‹ Back" onPress={geri} size="md" variant="outline" tone="neutral" />
       </View>
 
       {id == null ? (

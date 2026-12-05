@@ -32,10 +32,6 @@ import { space, type, useTheme } from '@/theme';
 
 import { ListeBlogu } from './ListeBlogu';
 import { SenkronKart } from './SenkronKart';
-import { HamleKart } from './HamleKart';
-import { NakitKart } from './NakitKart';
-import { SepetEkleKart } from './SepetEkleKart';
-import { SepetKart } from './SepetKart';
 import { YeniListeKart } from './YeniListeKart';
 
 export type ListelerKartProps = Record<string, never>;
@@ -50,10 +46,8 @@ export function ListelerKart() {
 
   if (!hazir) {
     return (
-      <Card title="Listelerim">
-        <Text style={[type.small, { color: colors.textDim }]}>
-          Cihazdaki kayıt okunuyor…
-        </Text>
+      <Card title="My lists">
+        <Text style={[type.small, { color: colors.textDim }]}>Reading saved data…</Text>
       </Card>
     );
   }
@@ -61,50 +55,36 @@ export function ListelerKart() {
   return (
     <View style={styles.kab}>
       <Card
-        title="Listelerim"
+        title="My lists"
         subtitle={
-          evren
-            ? evren.semboller.length + ' sembol motora gidecek evrende'
-            : 'Evren ölçülmedi'
+          evren ? evren.semboller.length + ' stocks in your universe' : 'Universe not loaded'
         }>
         {listeler.length === 0 ? (
           <Text style={[type.small, { color: colors.textDim }]}>
-            Henüz liste yok. Aşağıdan yeni bir liste oluştur.
+            No lists yet. Create one below.
           </Text>
         ) : (
           <Text style={[type.small, { color: colors.textDim }]}>
-            {listeler.length + ' liste kayıtlı. Bir listeyi açınca fiyatları motordan ölçüyorum.'}
+            {listeler.length +
+              (listeler.length === 1 ? ' list' : ' lists') +
+              ' saved. Open a list to load prices.'}
           </Text>
         )}
         {evren && evren.budandi ? (
           <Text style={[type.micro, { color: colors.vurgu }]}>
-            Evren 8 sembolde kesildi: motor tek turda en çok 8 sembol ölçüyor, sonrası evrene
-            katılmadı.
+            Universe capped at 8 stocks: the engine scores up to 8 per run; the rest are left out.
           </Text>
         ) : null}
       </Card>
 
       {listeler.map((kayit) => (
-        <ListeBlogu
-          key={kayit.id}
-          kayit={kayit}
-          varsayilan={kayit.id === VARSAYILAN_LISTE_ID}
-        />
+        <ListeBlogu key={kayit.id} kayit={kayit} varsayilan={kayit.id === VARSAYILAN_LISTE_ID} />
       ))}
 
       <YeniListeKart mevcutSayi={listeler.length} />
 
-      <SepetKart />
-
-      {/* SIRA: oku → yaz → kayıt. `SepetKart` sepeti ve ölçülen fiyatları
-          gösteriyor; altındaki iki kart ona YAZIYOR; `HamleKart` de yazılan
-          her şeyin günlüğü. Nakit ayrı kartta çünkü `sepeteEkle` `cash`
-          girdisini reddediyor (gerekçe kartların başlıklarında). */}
-      <SepetEkleKart />
-
-      <NakitKart />
-
-      <HamleKart />
+      {/* ABD pivotu: Sepet / SepetEkle / Nakit / Hamle kartları GİZLİ
+          (TL, kripto, fon içeriyor). Dosyalar duruyor, silinmedi. */}
 
       <SenkronKart />
     </View>

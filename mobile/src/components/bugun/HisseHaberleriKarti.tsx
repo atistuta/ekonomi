@@ -116,9 +116,13 @@ export function HisseHaberleriKarti({ limit }: HisseHaberleriKartiProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [ham, limit],
   );
-  const { durum, veri, hata, yenile } = useIstek(cagri, 'hisse-haber:' + ham + '|' + String(limit ?? ''), {
-    etkin: hazir && sorulan.length > 0,
-  });
+  const { durum, veri, hata, yenile } = useIstek(
+    cagri,
+    'hisse-haber:' + ham + '|' + String(limit ?? ''),
+    {
+      etkin: hazir && sorulan.length > 0,
+    },
+  );
 
   const eksik = haberOlcumEksik(veri ?? null);
   const satirlar: SembolHaberSatiri[] = veri?.semboller ?? [];
@@ -131,12 +135,10 @@ export function HisseHaberleriKarti({ limit }: HisseHaberleriKartiProps) {
     : maddeler;
 
   return (
-    <Card
-      title="📰 Hisse haberleri"
-      subtitle="Takip listesindeki her sembol için ayrı manşet beslemesi">
+    <Card title="Stock News" subtitle="A separate headline feed for each symbol on your watchlist">
       {hazir && liste.length === 0 ? (
         <Text style={[type.small, { color: colors.textDim }]}>
-          {'Takip listesi boş — Listeler sekmesinden sembol ekleyince manşetler burada çıkar.'}
+          {'Your watchlist is empty — add symbols from the Lists tab to see headlines here.'}
         </Text>
       ) : null}
 
@@ -147,7 +149,7 @@ export function HisseHaberleriKarti({ limit }: HisseHaberleriKartiProps) {
         kartsiz
         iskelet={4}
         sekil="metin"
-        bosMetin="Takip listesi okunuyor."
+        bosMetin="Reading your watchlist."
       />
 
       {/* Rozet MANŞETLERİN ÜSTÜNDE: eksik taramayı başlıkları okuduktan
@@ -157,10 +159,12 @@ export function HisseHaberleriKarti({ limit }: HisseHaberleriKartiProps) {
       {durum === 'veri' && veri && eksik ? (
         <OlcemedimKutu
           metin={
-            'Beslemelerin hepsi okunamadı — ' +
-            (veri.uyari ? 'uç uyarı bildirdi' : 'uç tam tarama bildirmedi') +
-            '. Aşağıdaki başlıklar gelenlerin tamamı değil; hangi sembolde ölçüm ' +
-            'eksik kaldığı satır satır yazılı.'
+            'Not every feed could be read — ' +
+            (veri.uyari
+              ? 'the endpoint returned a warning'
+              : 'the endpoint did not report a full scan') +
+            '. The headlines below are not the full set; incomplete symbols are ' +
+            'listed one by one.'
           }
           yenile={yenile}
         />
@@ -184,7 +188,12 @@ export function HisseHaberleriKarti({ limit }: HisseHaberleriKartiProps) {
             );
           })}
           {secili ? (
-            <Dugme label="Süzgeci kaldır" variant="outline" size="sm" onPress={() => setSecili(null)} />
+            <Dugme
+              label="Clear filter"
+              variant="outline"
+              size="sm"
+              onPress={() => setSecili(null)}
+            />
           ) : null}
         </View>
       ) : null}
@@ -193,21 +202,27 @@ export function HisseHaberleriKarti({ limit }: HisseHaberleriKartiProps) {
         <View style={styles.notlar}>
           {satirlar.filter((s) => !s.tam).length ? (
             <View style={styles.not}>
-              <Pill label="ölçemedim" tone="vurgu" glyph={null} size="sm" />
+              <Pill label="unavailable" tone="vurgu" glyph={null} size="sm" />
               <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>
-                {'Beslemesi okunamayan sembol: ' +
-                  satirlar.filter((s) => !s.tam).map((s) => s.symbol).join(', ') +
-                  ' — bu sembollerde “haber yok” DENMİYOR, ölçüm eksik kaldı.'}
+                {'Feed unreadable for: ' +
+                  satirlar
+                    .filter((s) => !s.tam)
+                    .map((s) => s.symbol)
+                    .join(', ') +
+                  ' — this does NOT mean “no news”; the reading is incomplete.'}
               </Text>
             </View>
           ) : null}
           {satirlar.filter((s) => s.tam && s.adet === 0).length ? (
             <View style={styles.not}>
-              <Pill label="veri yok" tone="neutral" glyph={null} size="sm" />
+              <Pill label="no news" tone="neutral" glyph={null} size="sm" />
               <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>
-                {'Ölçüldü, manşet çıkmadı: ' +
-                  satirlar.filter((s) => s.tam && s.adet === 0).map((s) => s.symbol).join(', ') +
-                  ' — bu ÖLÇÜLMÜŞ bir cevap.'}
+                {'Checked, no headlines: ' +
+                  satirlar
+                    .filter((s) => s.tam && s.adet === 0)
+                    .map((s) => s.symbol)
+                    .join(', ') +
+                  ' — that is a measured answer.'}
               </Text>
             </View>
           ) : null}
@@ -224,7 +239,7 @@ export function HisseHaberleriKarti({ limit }: HisseHaberleriKartiProps) {
       {durum === 'veri' && veri && veri.adet === 0 && !eksik ? (
         <VeriYok
           kartsiz
-          metin={'Listedeki sembollerin hiçbirinde manşet çıkmadı — bu da ÖLÇÜLMÜŞ bir cevap.'}
+          metin={'No headlines for any symbol on your list — that is a measured answer.'}
         />
       ) : null}
 
@@ -237,31 +252,42 @@ export function HisseHaberleriKarti({ limit }: HisseHaberleriKartiProps) {
       ) : null}
 
       {durum === 'veri' && secili && !gosterilen.length ? (
-        <VeriYok
-          kartsiz
-          metin={secili + ' için gelen maddeler arasında sembolü işaretlenmiş başlık yok.'}
-        />
+        <VeriYok kartsiz metin={'No headline in this batch is tagged with ' + secili + '.'} />
       ) : null}
 
       {durum === 'veri' && veri ? (
         <Text style={[type.micro, { color: colors.textFaint, marginTop: space.sm }]}>
-          {'Uç ' + veri.adet + ' manşet döndü · ' + satirlar.length + ' sembol sorgulandı · ' +
-            veri.sayac.istek + ' besleme isteği · ' + veri.ms + ' ms'}
+          {veri.adet +
+            ' headlines returned · ' +
+            satirlar.length +
+            ' symbols queried · ' +
+            veri.sayac.istek +
+            ' feed requests · ' +
+            veri.ms +
+            ' ms'}
         </Text>
       ) : null}
 
       {kirpilan > 0 ? (
         <Text style={[type.micro, { color: colors.textDim, marginTop: space.sm }]}>
-          {'Takip listesinde ' + liste.length + ' sembol var; uç bir istekte en çok ' +
-            AZAMI_SEMBOL + ' sembol alıyor, bu yüzden ilk ' + sorulan.length +
-            ' soruldu — ' + kirpilan + ' sembol bu ölçümün DIŞINDA kaldı.'}
+          {'Your watchlist has ' +
+            liste.length +
+            ' symbols; the endpoint takes at most ' +
+            AZAMI_SEMBOL +
+            ' per request, so the first ' +
+            sorulan.length +
+            ' were queried — ' +
+            kirpilan +
+            ' symbols were left OUT of this reading.'}
         </Text>
       ) : null}
 
+      {/* ABD PİVOTU: KAP notu SİLİNMEDİ, gizli (KAP yalnız BIST'e ait).
       <Text style={[type.micro, { color: colors.textDim, marginTop: space.sm }]}>
         {'Bu kart yalnız HABER manşeti gösteriyor. KAP duyuruları bu uçtan GELMİYOR — ' +
           'onlar 🗓️ Takvim kartında, ayrı bir ölçüm olarak duruyor.'}
       </Text>
+      */}
 
       <Text style={[type.micro, { color: colors.textFaint, marginTop: space.md }]}>
         {DISCLAIMER_TEXT}

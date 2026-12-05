@@ -142,7 +142,7 @@ export async function fetchNedenHareketleri(
       ok: false,
       error: {
         kind: 'unmeasured',
-        message: 'Endeks gün değişimleri ölçülemedi.',
+        message: 'Index daily changes unavailable.',
         endpoint: ENDPOINTS.chart,
         code: dusen.length ? dusen[0].kod : 'hareket_yok',
       },

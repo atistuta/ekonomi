@@ -60,7 +60,7 @@ const TASLAK_BOS: Taslak = {
   vade: null,
   dusus: null,
   takip: null,
-  pazarlar: [],
+  pazarlar: ['abd'],
   temalar: [],
   bildirimler: [],
 };
@@ -93,9 +93,7 @@ export function AnketEkrani({ onKapandi }: AnketEkraniProps) {
   function cokSec(alan: 'pazarlar' | 'temalar' | 'bildirimler', deger: string) {
     setTaslak((o) => {
       const mevcut = o[alan] as string[];
-      const yeni = mevcut.includes(deger)
-        ? mevcut.filter((x) => x !== deger)
-        : [...mevcut, deger];
+      const yeni = mevcut.includes(deger) ? mevcut.filter((x) => x !== deger) : [...mevcut, deger];
       return { ...o, [alan]: yeni } as Taslak;
     });
   }
@@ -133,7 +131,7 @@ export function AnketEkrani({ onKapandi }: AnketEkraniProps) {
         keyboardShouldPersistTaps="handled">
         {/* SAYAÇ DİZİNİN UZUNLUĞUNDAN — elle yazılmış sayı yok. */}
         <Text style={[type.micro, { color: colors.textDim }]}>
-          {'Anket, soru ' + (adim + 1) + ' / ' + ANKET_SORU_SAYISI}
+          {'Question ' + (adim + 1) + ' / ' + ANKET_SORU_SAYISI}
         </Text>
         <IlerlemeCubugu adim={adim + 1} toplam={ANKET_SORU_SAYISI} />
 
@@ -158,7 +156,7 @@ export function AnketEkrani({ onKapandi }: AnketEkraniProps) {
                 value={serbest}
                 onChangeText={setSerbest}
                 onSubmitEditing={serbestEkle}
-                placeholder="Başka bir tema yaz"
+                placeholder="Type another theme"
                 placeholderTextColor={colors.textFaint}
                 returnKeyType="done"
                 style={[
@@ -171,7 +169,7 @@ export function AnketEkrani({ onKapandi }: AnketEkraniProps) {
                   },
                 ]}
               />
-              <Dugme label="Ekle" size="sm" variant="outline" tone="neutral" onPress={serbestEkle} />
+              <Dugme label="Add" size="sm" variant="outline" tone="neutral" onPress={serbestEkle} />
             </View>
             {/* Kullanıcının yazdıkları, çiplerden AYRI gösteriliyor. */}
             {taslak.temalar.filter((t) => !soru.cipler.includes(t)).length ? (
@@ -179,12 +177,7 @@ export function AnketEkrani({ onKapandi }: AnketEkraniProps) {
                 {taslak.temalar
                   .filter((t) => !soru.cipler.includes(t))
                   .map((t) => (
-                    <SecenekCipi
-                      key={t}
-                      label={t}
-                      secili
-                      onPress={() => cokSec('temalar', t)}
-                    />
+                    <SecenekCipi key={t} label={t} secili onPress={() => cokSec('temalar', t)} />
                   ))}
               </View>
             ) : null}
@@ -212,16 +205,20 @@ export function AnketEkrani({ onKapandi }: AnketEkraniProps) {
             etmek zorunda kalmıyor (tasarım dili: "Sonraki adım: …"). */}
         {!sonAdim ? (
           <Text style={[type.micro, { color: colors.textFaint }]}>
-            {'Sonraki adım: ' + ANKET_SORULAR[adim + 1].baslik.toLocaleLowerCase('tr-TR')}
+            {'Next: ' + ANKET_SORULAR[adim + 1].baslik}
           </Text>
         ) : null}
       </ScrollView>
 
-      <View style={[styles.etek, { borderTopColor: colors.border, paddingBottom: insets.bottom + space.md }]}>
+      <View
+        style={[
+          styles.etek,
+          { borderTopColor: colors.border, paddingBottom: insets.bottom + space.md },
+        ]}>
         <View style={styles.etekSatir}>
           {adim > 0 ? (
             <Dugme
-              label="Geri"
+              label="Back"
               size="sm"
               variant="outline"
               tone="neutral"
@@ -232,13 +229,13 @@ export function AnketEkrani({ onKapandi }: AnketEkraniProps) {
             onPress={atla}
             hitSlop={space.sm}
             accessibilityRole="button"
-            accessibilityLabel="Anketi atla"
+            accessibilityLabel="Skip survey"
             style={styles.atla}>
-            <Text style={[type.small, { color: colors.textDim }]}>Atla</Text>
+            <Text style={[type.small, { color: colors.textDim }]}>Skip</Text>
           </Pressable>
           <View style={styles.bosluk} />
           <Dugme
-            label={sonAdim ? 'Bitir' : 'Devam'}
+            label={sonAdim ? 'Done' : 'Continue'}
             onPress={() => (sonAdim ? void bitir() : setAdim((a) => a + 1))}
             disabled={!yanitlandi || yaziliyor}
           />

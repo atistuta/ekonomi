@@ -80,9 +80,9 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { router, useLocalSearchParams } from "expo-router";
+import { useCallback, useState } from "react";
+import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import {
   AZAMI_HABER_SORGU,
@@ -102,7 +102,7 @@ import {
   type MakroYorum,
   type NabizSorguHaber,
   type SiraKayit,
-} from '@/api';
+} from "@/api";
 import {
   Card,
   DISCLAIMER_TEXT,
@@ -117,7 +117,7 @@ import {
   Pill,
   ScreenShell,
   VeriYok,
-} from '@/components';
+} from "@/components";
 import {
   AniHareketKart,
   DonemDegisimKarti,
@@ -131,9 +131,14 @@ import {
   TakipOlcumleriKarti,
   TakvimKart,
   type EndeksOlcum,
-} from '@/components/bugun';
-import { DuyarlilikOzeti, HaberSatiri } from '@/components/kesfet';
-import { formatGunAySaat, formatOran, formatPercent, formatScore } from '@/lib/format';
+} from "@/components/bugun";
+import { DuyarlilikOzeti, HaberSatiri } from "@/components/kesfet";
+import {
+  formatGunAySaat,
+  formatOran,
+  formatPercent,
+  formatScore,
+} from "@/lib/format";
 import {
   GERCEKLIK_EKSIK_SOZLUK,
   GERCEKLIK_SOZLUK,
@@ -142,17 +147,27 @@ import {
   MAKRO_YORUM_EK_SOZLUK,
   MAKRO_YORUM_SOZLUK,
   sozluktenSec,
-} from '@/lib/sozluk';
-import { altSayfa, metin, useDil } from '@/lib/dil';
-import { hisseAc } from '@/lib/gezinme';
-import { radius, space, type, useTheme } from '@/theme';
+  VADE_SOZLUK,
+} from "@/lib/sozluk";
+import { altSayfa, metin, useDil } from "@/lib/dil";
+import { hisseAc } from "@/lib/gezinme";
+import { radius, space, type, useTheme } from "@/theme";
+
+// ABD PİVOTU: `api/pulse.js` `MAKRO_SORGULAR.faiz` sorgusu TR beslemesinden
+// de okuyor; TR manşetleri SİLİNMEDİ (uç ve duruş sayımı aynen), yalnız
+// ekranda listelenmiyor. Ayırt etme Türkçeye özgü harfle (ğ ı ş İ) — sunum
+// filtresi, skor/duruş hesabına dokunmaz.
+const TR_HARF = /[ğışĞİŞ]/;
+function abdMansetleri<T extends { title: string }>(m: T[]): T[] {
+  return m.filter((x) => !TR_HARF.test(x.title));
+}
 
 /** Yakınlık durumu — SABİT KÜME (motor), yalnız Türkçeye çevriliyor. */
 const DURUM_METIN: Record<string, string> = {
-  in: 'alım bandının içinde',
-  below: 'bandın altında',
-  near: 'banda yakın',
-  far: 'bandın uzağında',
+  in: "inside buy zone",
+  below: "below zone",
+  near: "near zone",
+  far: "far from zone",
 };
 
 /**
@@ -161,17 +176,17 @@ const DURUM_METIN: Record<string, string> = {
  * çeviri kararın üstünü örtmesin; küme büyürse kod olduğu gibi basılır.
  */
 const NABIZ_METIN: Record<string, string> = {
-  hawk: 'şahin — sıkılaşma yönünde manşet baskısı',
-  dove: 'güvercin — gevşeme yönünde manşet baskısı',
-  neu: 'nötr — belirgin bir yön yok',
+  hawk: "hawkish — headline pressure toward tightening",
+  dove: "dovish — headline pressure toward easing",
+  neu: "neutral — no clear direction",
 };
 
 /** Konjonktür fazı → Türkçe. Yine yalnız çeviri. */
 const FAZ_METIN: Record<string, string> = {
-  early: 'erken döngü',
-  mid: 'orta döngü',
-  late: 'geç döngü',
-  recession: 'daralma',
+  early: "early cycle",
+  mid: "mid cycle",
+  late: "late cycle",
+  recession: "contraction",
 };
 
 /**
@@ -184,7 +199,7 @@ const FAZ_METIN: Record<string, string> = {
  * için de manşet okuyor; o ek manşetler DURUŞA GİRMİYOR (uç başlığı) ve
  * kartta ayrı, açıkça öyle yazılarak gösteriliyor.
  */
-const NABIZ_SORGU = 'Fed faiz';
+const NABIZ_SORGU = "Fed rates";
 
 /**
  * 📊 Endeks Nabzı penceresi. SABİT ve GÖRÜNÜR (kart satırında `range/
@@ -192,7 +207,7 @@ const NABIZ_SORGU = 'Fed faiz';
  * bu pencere: günlük mum = o günün açılışı → kapanışı. Pencere seçimi
  * bir GÖSTERGE AYARI DEĞİL, ucun `range` parametresi.
  */
-const ENDEKS_ARALIK: Aralik = '1d';
+const ENDEKS_ARALIK: Aralik = "1d";
 /**
  * ADIM `5m` — ÖLÇÜMLE SEÇİLDİ, zevkle değil (2026-11-03, Ş8 #1/#6).
  * `/api/chart` gün içi katmanını (`gunici`) YALNIZ `interval=5m` iken
@@ -204,12 +219,12 @@ const ENDEKS_ARALIK: Aralik = '1d';
  * BEDELİ ÖLÇÜLÜ: günlük tek mum yerine ~78 beş-dakikalık mum iniyor
  * (ABD seansı). İstek SAYISI değişmedi — endeks başına yine bir çağrı.
  */
-const ENDEKS_ADIM: Adim = '5m';
+const ENDEKS_ADIM: Adim = "5m";
 
 /** Sıralı turun çıktısı — kartın `olcumler` + `turMs` props'ları. */
 type EndeksTuru = { olcumler: EndeksOlcum[]; turMs: number };
 
-const ALT = ['briefing', 'news', 'pulse'] as const;
+const ALT = ["briefing", "news", "pulse"] as const;
 type Alt = (typeof ALT)[number];
 
 export default function BugunScreen() {
@@ -217,16 +232,16 @@ export default function BugunScreen() {
   const liste = useListe();
   const hazir = useHazir();
   const dil = useDil();
-  const [alt, setAlt] = useState<Alt>('briefing');
+  const [alt, setAlt] = useState<Alt>("briefing");
   const { ad, acik } = altSayfa(dil, alt);
 
   const cagri = useCallback(
-    (signal: AbortSignal) => fetchCompare(liste, { vade: 'orta', signal }),
+    (signal: AbortSignal) => fetchCompare(liste, { vade: "orta", signal }),
     [liste],
   );
-  const { durum, veri, hata, yenile } = useIstek(cagri, liste.join(','), {
+  const { durum, veri, hata, yenile } = useIstek(cagri, liste.join(","), {
     // `hazir`: depo okuması bitmeden motora gitmeyiz (bkz. api/liste.ts).
-    etkin: hazir && liste.length > 0 && alt === 'briefing',
+    etkin: hazir && liste.length > 0 && alt === "briefing",
   });
 
   const sira: SiraKayit[] = veri?.sira ?? [];
@@ -238,8 +253,9 @@ export default function BugunScreen() {
       subs={ALT}
       sub={alt}
       subEtiket={(k) => metin(dil, `alt.${k}`)}
-      onSub={setAlt}>
-      {alt === 'briefing' ? (
+      onSub={setAlt}
+    >
+      {alt === "briefing" ? (
         <>
           {/* 📈 Fiyat şeridi EN ÜSTTE: webde de sayfa başında duruyor
           (`app.js:2517`) ve bu ekranın kararıyla (sıralama) ilgisi yok —
@@ -258,13 +274,19 @@ export default function BugunScreen() {
           <GostergeKart />
 
           <Card
-            title="Fiyata yakınlık sırası"
-            subtitle="Anahtar: alım bandına uzaklık — tipik günlük salınımın katı (motor kararı)"
+            title="Closest to buy zone"
+            subtitle="Ranked by distance to buy zone, in typical daily moves"
             right={
-              durum === 'veri' && veri ? (
-                <Pill label={veri.vade} tone="info" glyph={null} size="sm" />
+              durum === "veri" && veri ? (
+                <Pill
+                  label={VADE_SOZLUK[veri.vade] ?? veri.vade}
+                  tone="info"
+                  glyph={null}
+                  size="sm"
+                />
               ) : null
-            }>
+            }
+          >
             {/* NEDEN `kartsiz`: bu gövde zaten bir `Card` içinde; `Durum`un
             kendi kartını çizmesi iç içe iki kart kenarı demekti.
             NEDEN `sekil="sira"`: beklenen içerik numaralı sıra satırı,
@@ -277,10 +299,12 @@ export default function BugunScreen() {
               iskelet={Math.max(liste.length, 3)}
               sekil="sira"
               kartsiz
-              bosMetin="Takip listesi boş. Arama sekmesinden sembol ekle."
+              bosMetin="Your watchlist is empty. Add symbols from Search."
             />
-            {durum === 'veri' && veri ? <OlcumEksikRozet kaynak={veri} /> : null}
-            {durum === 'veri' ? (
+            {durum === "veri" && veri ? (
+              <OlcumEksikRozet kaynak={veri} />
+            ) : null}
+            {durum === "veri" ? (
               sira.length ? (
                 <ScrollView style={styles.kaydir} nestedScrollEnabled>
                   {sira.map((s) => (
@@ -298,13 +322,16 @@ export default function BugunScreen() {
                           color: colors.text,
                           borderBottomColor: colors.border,
                         },
-                      ]}>
-                      <Text style={type.smallBold}>{s.sira + '. ' + s.sym}</Text>
+                      ]}
+                    >
+                      <Text style={type.smallBold}>
+                        {s.sira + ". " + s.sym}
+                      </Text>
                       <Text style={{ color: colors.textDim }}>
-                        {'  ' + (DURUM_METIN[s.durum] ?? s.durum)}
+                        {"  " + (DURUM_METIN[s.durum] ?? s.durum)}
                       </Text>
                       <Text style={{ color: colors.textFaint }}>
-                        {'  · bütüncül ' + formatScore(s.skor10) + '/10'}
+                        {"  · overall " + formatScore(s.skor10) + "/10"}
                       </Text>
                     </Text>
                   ))}
@@ -315,15 +342,17 @@ export default function BugunScreen() {
                 // kutu: ayrı bir metin yazmak beşinci bir anlatım olurdu.
                 <VeriYok
                   kartsiz
-                  metin="Sıralanabilir sembol yok (alım bandı ya da fiyat ölçülemedi)."
+                  metin="Nothing to rank (buy zone or price unavailable)."
                 />
               )
             ) : null}
-            {durum === 'veri' && veri ? (
+            {durum === "veri" && veri ? (
               <View style={styles.notlar}>
                 {veri.siralanamayan.length ? (
                   <Text style={[type.micro, { color: colors.textFaint }]}>
-                    {'Sıralanamayan: ' + veri.siralanamayan.join(', ') + ' (fiyat/band yok).'}
+                    {"Not ranked: " +
+                      veri.siralanamayan.join(", ") +
+                      " (no price/zone)."}
                   </Text>
                 ) : null}
               </View>
@@ -397,19 +426,11 @@ export default function BugunScreen() {
           sıra. Oysa burada ölçüm yok, ölçülmeyenin ilanı var. Varsayılan
           KAPALI; arayan açar, aramayan ölçümlerin arasında onu okumak
           zorunda kalmaz. Metin AYNEN korundu. */}
-          <Katlanir baslik="Henüz ölçülmeyen kartlar" ozet="Dürüst eksik listesi">
-            <Text style={[type.small, { color: colors.textDim }]}>
-              {'Sektör değerleme ucu VAR (`/api/sektor`, proxy üzerinden) ama girdisini kuran ' +
-                'yüzey Keşfet sekmesinde duruyor; aynı kartı burada ikinci kez açmak sembol ' +
-                'başına ikinci bir dış tur demekti, o yüzden kopyalanmadı. Fazın öne çıkan ' +
-                'sektörlerinin ucu da var, girdisi yok: ⚡ Makro Nabız kartı ucun hangi girdiyi ' +
-                'beklediğini olduğu gibi yazıyor. Yer tutucu sayı GÖSTERİLMİYOR.'}
-            </Text>
-          </Katlanir>
+          {/* ABD pivotu: 'Henüz ölçülmeyen kartlar' notu ekrandan kaldırıldı (dev notu, son kullanıcıya değil). */}
         </>
       ) : null}
 
-      {alt === 'news' ? (
+      {alt === "news" ? (
         <>
           <HisseHaberleriKarti />
           <PiyasaGundemiKarti />
@@ -417,7 +438,7 @@ export default function BugunScreen() {
         </>
       ) : null}
 
-      {alt === 'pulse' ? (
+      {alt === "pulse" ? (
         <>
           <AniHareketKart onSembol={hisseAc} />
           <EndeksNabziBolumu />
@@ -456,40 +477,44 @@ export default function BugunScreen() {
  * sunmak olurdu.
  */
 function EndeksNabziBolumu() {
-  const cagri = useCallback(async (signal: AbortSignal): Promise<ApiResult<EndeksTuru>> => {
-    const basladi = Date.now();
-    const olcumler: EndeksOlcum[] = [];
+  const cagri = useCallback(
+    async (signal: AbortSignal): Promise<ApiResult<EndeksTuru>> => {
+      const basladi = Date.now();
+      const olcumler: EndeksOlcum[] = [];
 
-    for (const tanim of ENDEKS_NABIZ) {
-      if (!tanim.destekli) {
-        // AĞA GİTMİYORUZ: sembol biçimi ucun kapısından geçmiyor.
-        olcumler.push({ key: tanim.key, veri: null, hata: null });
-        continue;
+      for (const tanim of ENDEKS_NABIZ) {
+        if (!tanim.destekli) {
+          // AĞA GİTMİYORUZ: sembol biçimi ucun kapısından geçmiyor.
+          olcumler.push({ key: tanim.key, veri: null, hata: null });
+          continue;
+        }
+        const sonuc = await fetchChart(tanim.sembol, {
+          range: ENDEKS_ARALIK,
+          interval: ENDEKS_ADIM,
+          market: tanim.pazar,
+          signal,
+        });
+        if (sonuc.ok) {
+          olcumler.push({ key: tanim.key, veri: sonuc.data, hata: null });
+          continue;
+        }
+        if (sonuc.error.kind === "canceled")
+          return { ok: false, error: sonuc.error };
+        // Bir endeksin düşmesi turu bitirmiyor: kalanı ölçülüp o satır
+        // kendi hatasını yazıyor.
+        olcumler.push({ key: tanim.key, veri: null, hata: sonuc.error });
       }
-      const sonuc = await fetchChart(tanim.sembol, {
-        range: ENDEKS_ARALIK,
-        interval: ENDEKS_ADIM,
-        market: tanim.pazar,
-        signal,
-      });
-      if (sonuc.ok) {
-        olcumler.push({ key: tanim.key, veri: sonuc.data, hata: null });
-        continue;
-      }
-      if (sonuc.error.kind === 'canceled') return { ok: false, error: sonuc.error };
-      // Bir endeksin düşmesi turu bitirmiyor: kalanı ölçülüp o satır
-      // kendi hatasını yazıyor.
-      olcumler.push({ key: tanim.key, veri: null, hata: sonuc.error });
-    }
 
-    return { ok: true, data: { olcumler, turMs: Date.now() - basladi } };
-  }, []);
+      return { ok: true, data: { olcumler, turMs: Date.now() - basladi } };
+    },
+    [],
+  );
 
   // Anahtar ADIMI DA taşıyor: pencere değişince eski gövde (gün içi
   // katmanı olmayan `1d` cevabı) yeniden kullanılmasın.
   const { durum, veri, hata, yenile } = useIstek(
     cagri,
-    'endeks-nabiz:' + ENDEKS_ARALIK + '/' + ENDEKS_ADIM,
+    "endeks-nabiz:" + ENDEKS_ARALIK + "/" + ENDEKS_ADIM,
   );
 
   return (
@@ -527,15 +552,17 @@ function EndeksNabziBolumu() {
  * Sözlükte olmayan kod İÇİN CÜMLE UYDURULMAZ — makine kodu basılır.
  */
 function gerceklikSatiri(k: GerceklikKaynak): string {
-  const cumle = sozluktenSec(GERCEKLIK_SOZLUK, k.kod) ?? 'motor kodu: ' + k.kod;
+  const cumle =
+    sozluktenSec(GERCEKLIK_SOZLUK, k.kod) ?? "engine code: " + k.kod;
   // Hangi sayı geldiyse O basılır; gelmeyen için yer tutucu sayı
   // KONULMAZ (`0` basmak "ölçtüm, sıfır çıktı" demek olurdu).
   const ek: string[] = [];
-  if (typeof k.genislik === 'number') ek.push('ortalama teknik skor ' + formatScore(k.genislik));
-  if (typeof k.adet === 'number' && typeof k.n === 'number')
-    ek.push(k.adet + '/' + k.n + ' sembol');
-  if (typeof k.ort === 'number') ek.push('ortalama ' + formatPercent(k.ort));
-  return ek.length ? cumle + ' (' + ek.join(' · ') + ')' : cumle;
+  if (typeof k.genislik === "number")
+    ek.push("avg technical score " + formatScore(k.genislik));
+  if (typeof k.adet === "number" && typeof k.n === "number")
+    ek.push(k.adet + "/" + k.n + " symbols");
+  if (typeof k.ort === "number") ek.push("avg " + formatPercent(k.ort));
+  return ek.length ? cumle + " (" + ek.join(" · ") + ")" : cumle;
 }
 
 /**
@@ -545,45 +572,58 @@ function gerceklikSatiri(k: GerceklikKaynak): string {
  * Sözlükte olmayan kod İÇİN CÜMLE UYDURULMAZ — makine kodu basılır.
  */
 function makroYorumCumlesi(y: MakroYorum): string {
-  const ana = sozluktenSec(MAKRO_YORUM_SOZLUK, y.kod) ?? 'motor kodu: ' + y.kod;
+  const ana =
+    sozluktenSec(MAKRO_YORUM_SOZLUK, y.kod) ?? "engine code: " + y.kod;
   // 'sakin' = manşet YOK: tazelik/enflasyon yan cümlesi EKLENMEZ,
   // çünkü okunacak manşet olmadı.
-  if (y.kod === 'sakin') return ana;
+  if (y.kod === "sakin") return ana;
   const ek: string[] = [];
-  const tazeKod = y.taze ? 'taze' : 'bayat';
+  const tazeKod = y.taze ? "taze" : "bayat";
   const tazeC = sozluktenSec(MAKRO_YORUM_EK_SOZLUK, tazeKod);
   if (tazeC) ek.push(tazeC);
   if (y.inflIsinma) {
-    const c = sozluktenSec(MAKRO_YORUM_EK_SOZLUK, 'inflIsinma');
+    const c = sozluktenSec(MAKRO_YORUM_EK_SOZLUK, "inflIsinma");
     if (c) ek.push(c);
   }
   if (y.inflSoguma) {
-    const c = sozluktenSec(MAKRO_YORUM_EK_SOZLUK, 'inflSoguma');
+    const c = sozluktenSec(MAKRO_YORUM_EK_SOZLUK, "inflSoguma");
     if (c) ek.push(c);
   }
-  return ek.length ? ana + ' (' + ek.join(' · ') + ')' : ana;
+  return ek.length ? ana + " (" + ek.join(" · ") + ")" : ana;
 }
 
 function MakroNabizKarti() {
   const { colors } = useTheme();
 
-  const cagri = useCallback((signal: AbortSignal) => fetchPulse(NABIZ_SORGU, { signal }), []);
-  const { durum, veri, hata, yenile } = useIstek(cagri, 'nabiz:' + NABIZ_SORGU);
+  const cagri = useCallback(
+    (signal: AbortSignal) =>
+      fetchPulse(NABIZ_SORGU, { haberPazari: "US", signal }),
+    [],
+  );
+  const { durum, veri, hata, yenile } = useIstek(cagri, "nabiz:" + NABIZ_SORGU);
 
   const sorgular: NabizSorguHaber[] = veri?.haberler?.sorgu ?? [];
 
   return (
     <Card
-      title="⚡ Makro Nabız"
-      subtitle={'Faiz · enflasyon manşet duruşu · sorgu: “' + NABIZ_SORGU + '” · motor kararı'}
+      title="Macro Pulse"
+      subtitle={
+        "Rates · inflation headline stance · query “" + NABIZ_SORGU + "”"
+      }
       right={
-        durum === 'veri' && veri ? (
+        durum === "veri" && veri ? (
           // `kaynak` DÜRÜSTÇE GÖRÜNÜR: manşeti kim topladı. Bu istemci
           // RSS tarayamadığı için 'sunucu' bekleniyor, ama yazan değer
           // cevaptan okunuyor — varsayılmıyor.
-          <Pill label={'kaynak: ' + veri.kaynak} tone="info" glyph={null} size="sm" />
+          <Pill
+            label={"source: " + veri.kaynak}
+            tone="info"
+            glyph={null}
+            size="sm"
+          />
         ) : null
-      }>
+      }
+    >
       <Durum
         durum={durum}
         hata={hata}
@@ -591,21 +631,23 @@ function MakroNabizKarti() {
         kartsiz
         iskelet={3}
         sekil="metin"
-        bosMetin="Nabız ölçümü istenmedi."
+        bosMetin="Pulse not requested."
       />
 
       {/* Rozet VERİNİN ÜSTÜNDE: eksik ölçümü sayıları okuduktan SONRA
           öğrenmek, eksik ölçümü tam ölçüm gibi sunmak olurdu.
           Haber sayacı şekli skor sayacından farklı — ayrı rozet. */}
-      {durum === 'veri' && veri ? <HaberOlcumEksikRozet kaynak={veri.haberler} /> : null}
+      {durum === "veri" && veri ? (
+        <HaberOlcumEksikRozet kaynak={veri.haberler} />
+      ) : null}
 
-      {durum === 'veri' && veri ? (
+      {durum === "veri" && veri ? (
         <View style={styles.nabiz}>
           <View style={styles.ust}>
             {/* Makine kodu da ekranda: çeviri kararın üstünü örtmesin. */}
             <Pill label={veri.durus.kod} tone="info" glyph={null} size="sm" />
             <Text style={[type.small, { color: colors.text, flex: 1 }]}>
-              {NABIZ_METIN[veri.durus.kod] ?? 'motor kodu: ' + veri.durus.kod}
+              {NABIZ_METIN[veri.durus.kod] ?? "engine code: " + veri.durus.kod}
             </Text>
           </View>
 
@@ -615,10 +657,19 @@ function MakroNabizKarti() {
               notu ("-1..+1, yüzde değil") hiç yazılmıyordu. Artık birim
               BÖLÜM BAŞLIĞINDA bir kez duruyor, sayılar sağa dayalı ve
               ölçülmüş değer birincil. Sayı ve çağrı AYNEN aynı. */}
-          <OlcumBaslik baslik="Duruş ham sayıları" birim="-1..+1 motor çıktısı, yüzde DEĞİL" />
-          <OlcumSatiri etiket="Faiz yönü" deger={formatOran(veri.durus.faizYon)} />
-          <OlcumSatiri etiket="Enflasyon yönü" deger={formatOran(veri.durus.enflasyonYon)} />
-          <OlcumSatiri etiket="Baskı" deger={formatOran(veri.durus.baski)} />
+          <OlcumBaslik
+            baslik="Stance (raw)"
+            birim="-1..+1 engine output, not %"
+          />
+          <OlcumSatiri
+            etiket="Rates direction"
+            deger={formatOran(veri.durus.faizYon)}
+          />
+          <OlcumSatiri
+            etiket="Inflation direction"
+            deger={formatOran(veri.durus.enflasyonYon)}
+          />
+          <OlcumSatiri etiket="Pressure" deger={formatOran(veri.durus.baski)} />
 
           {/* TASARIM: aşağıdaki üç satır ÖLÇÜM KÜNYESİ (hangi manşet
               duruşa girdi, hangi sektör kodları eğilimli). Her ekran
@@ -626,62 +677,85 @@ function MakroNabizKarti() {
               VARSAYILAN KAPALI, özet satırı görünür, kullanıcı açar.
               Metinler ve sayılar AYNEN korundu. */}
           <Katlanir
-            baslik="Duruş ölçüm künyesi"
-            ozet="duruşa giren manşet · son 2 gün · eğilimli sektör kodları">
+            baslik="Stance details"
+            ozet="headlines used · last 2 days · leaning sectors"
+          >
             {/* `degerlendirilen` NESNE: {faiz, enflasyon}. Tek sayı sanıp
                 basmak ekrana "[object Object]" yazdırırdı. */}
             <Text style={[type.micro, { color: colors.textDim }]}>
-              {'Duruşa giren taze manşet — faiz ' +
+              {"Fresh headlines used — rates " +
                 veri.degerlendirilen.faiz +
-                ' · enflasyon ' +
+                " · inflation " +
                 veri.degerlendirilen.enflasyon +
-                '   (son 2 gün: faiz ' +
+                "   (last 2 days: rates " +
                 veri.taze.faiz2g +
-                ' · enflasyon ' +
+                " · inflation " +
                 veri.taze.enflasyon2g +
-                ')'}
+                ")"}
             </Text>
 
             {/* Eğilim listeleri MAKİNE SEKTÖR KODLARI (motor), Türkçe
                 etiket tele çıkmıyor — olduğu gibi basılıyor. */}
             <Text style={[type.micro, { color: colors.textFaint }]}>
-              {'Duruşla yukarı eğilimli sektör kodları: ' +
-                (veri.durus.egilimYukari.join(', ') || 'yok')}
+              {"Sectors leaning up: " +
+                (veri.durus.egilimYukari.join(", ") || "none")}
             </Text>
             <Text style={[type.micro, { color: colors.textFaint }]}>
-              {'Duruşla aşağı eğilimli sektör kodları: ' +
-                (veri.durus.egilimAsagi.join(', ') || 'yok')}
+              {"Sectors leaning down: " +
+                (veri.durus.egilimAsagi.join(", ") || "none")}
             </Text>
           </Katlanir>
 
           {veri.konjonktur ? (
             <>
               <View style={styles.ust}>
-                <Pill label={veri.konjonktur.faz} tone="info" glyph={null} size="sm" />
+                <Pill
+                  label={veri.konjonktur.faz}
+                  tone="info"
+                  glyph={null}
+                  size="sm"
+                />
                 <Text style={[type.small, { color: colors.text, flex: 1 }]}>
-                  {FAZ_METIN[veri.konjonktur.faz] ?? 'motor kodu: ' + veri.konjonktur.faz}
+                  {FAZ_METIN[veri.konjonktur.faz] ??
+                    "engine code: " + veri.konjonktur.faz}
                 </Text>
               </View>
               {/* TASARIM: dört boyut tek satırda ezberlenemez biçimde
                   yan yanaydı. Birim bölüm başlığına taşındı, sayılar
                   sağa dayalı satırlara ayrıldı; `formatOran` çağrıları
                   ve sıraları AYNEN aynı. */}
-              <OlcumBaslik baslik="Konjonktür boyutları" birim="-1..+1 motor çıktısı" />
-              <OlcumSatiri etiket="Faiz" deger={formatOran(veri.konjonktur.boyutlar.rate)} />
-              <OlcumSatiri etiket="Enflasyon" deger={formatOran(veri.konjonktur.boyutlar.infl)} />
-              <OlcumSatiri etiket="Büyüme" deger={formatOran(veri.konjonktur.boyutlar.growth)} />
-              <OlcumSatiri etiket="Risk" deger={formatOran(veri.konjonktur.boyutlar.risk)} />
+              <OlcumBaslik
+                baslik="Business cycle"
+                birim="-1..+1 engine output"
+              />
+              <OlcumSatiri
+                etiket="Rates"
+                deger={formatOran(veri.konjonktur.boyutlar.rate)}
+              />
+              <OlcumSatiri
+                etiket="Inflation"
+                deger={formatOran(veri.konjonktur.boyutlar.infl)}
+              />
+              <OlcumSatiri
+                etiket="Growth"
+                deger={formatOran(veri.konjonktur.boyutlar.growth)}
+              />
+              <OlcumSatiri
+                etiket="Risk"
+                deger={formatOran(veri.konjonktur.boyutlar.risk)}
+              />
               <Text style={[type.micro, { color: colors.textFaint }]}>
-                {'Fazın sektör kodları: ' + (veri.konjonktur.sektorler.join(', ') || 'yok')}
+                {"Phase sectors: " +
+                  (veri.konjonktur.sektorler.join(", ") || "none")}
               </Text>
             </>
           ) : (
             // ÖLÇÜLMEDİ, ARIZA DEĞİL: ucun beklediği girdiyi UÇ söylüyor
             // (`eksik`), biz bir liste uydurmuyoruz.
             <Text style={[type.micro, { color: colors.textDim }]}>
-              {'Konjonktür fazı ÖLÇÜLMEDİ — uç şu girdileri bekliyor: ' +
-                (veri.eksik.join(', ') || 'bildirilmedi') +
-                '. Bu uygulamada bu girdileri ölçen bir kaynak yok; uydurma sayı gönderilmiyor.'}
+              {"Cycle phase unavailable — missing inputs: " +
+                (veri.eksik.join(", ") || "not reported") +
+                ". No source for these yet; no placeholder numbers."}
             </Text>
           )}
 
@@ -699,32 +773,45 @@ function MakroNabizKarti() {
           {veri.gerceklik.celiski.length ? (
             <>
               <View style={styles.ust}>
-                <Pill label="yön teyit edilmedi" tone="vurgu" glyph={null} size="sm" />
+                <Pill
+                  label="not confirmed"
+                  tone="vurgu"
+                  glyph={null}
+                  size="sm"
+                />
                 <Text style={[type.small, { color: colors.text, flex: 1 }]}>
-                  {'Duruş haber METNİNDEN geliyor; ölçülen fiyat onu onaylamadı.'}
+                  {
+                    "Stance comes from headlines; measured prices did not confirm it."
+                  }
                 </Text>
               </View>
               {veri.gerceklik.celiski.map((k) => (
-                <Text key={k.kod} style={[type.micro, { color: colors.textDim }]}>
-                  {'· ' + gerceklikSatiri(k)}
+                <Text
+                  key={k.kod}
+                  style={[type.micro, { color: colors.textDim }]}
+                >
+                  {"· " + gerceklikSatiri(k)}
                 </Text>
               ))}
             </>
           ) : veri.gerceklik.want === null ? (
             <Text style={[type.micro, { color: colors.textFaint }]}>
-              {'Duruş nötr — yalanlanacak bir fiyat yönü iddiası yok.'}
+              {"Stance is neutral — no price direction to check."}
             </Text>
           ) : veri.eksikGerceklik.length ? (
             <Text style={[type.micro, { color: colors.textDim }]}>
-              {'Fiyat gerçekliği ÖLÇÜLMEDİ — ' +
+              {"Price check unavailable — " +
                 veri.eksikGerceklik
-                  .map((k) => sozluktenSec(GERCEKLIK_EKSIK_SOZLUK, k) ?? 'uç kodu: ' + k)
-                  .join(' · ') +
-                '. Bu, fiyatın duruşu onayladığı anlamına GELMEZ.'}
+                  .map(
+                    (k) =>
+                      sozluktenSec(GERCEKLIK_EKSIK_SOZLUK, k) ?? "code: " + k,
+                  )
+                  .join(" · ") +
+                ". This does not mean prices confirm the stance."}
             </Text>
           ) : (
             <Text style={[type.micro, { color: colors.textDim }]}>
-              {'Ölçülen fiyat kaynakları duruşun yönüyle çelişmedi.'}
+              {"Measured prices do not contradict the stance."}
             </Text>
           )}
 
@@ -737,13 +824,13 @@ function MakroNabizKarti() {
               boolean; eşiğin SAYISI ekrana HİÇ gelmiyor. */}
           <View style={styles.ust}>
             <Pill
-              label={'yorum: ' + veri.yorum.kod}
+              label={"read: " + veri.yorum.kod}
               tone={
-                veri.yorum.kod === 'hawk'
-                  ? 'negative'
-                  : veri.yorum.kod === 'dove'
-                    ? 'positive'
-                    : 'neutral'
+                veri.yorum.kod === "hawk"
+                  ? "negative"
+                  : veri.yorum.kod === "dove"
+                    ? "positive"
+                    : "neutral"
               }
               glyph={null}
               size="sm"
@@ -758,12 +845,12 @@ function MakroNabizKarti() {
               yazmak uydurma olurdu. */}
           <Text style={[type.micro, { color: colors.textFaint }]}>
             {veri.varMi
-              ? 'Son 2 günde okunan makro manşet: ' +
+              ? "Macro headlines, last 2 days: " +
                 veri.taze2g +
                 (veri.sonManset != null
-                  ? ' · en yenisi: ' + formatGunAySaat(veri.sonManset)
-                  : ' · en yeni manşetin tarihi okunamadı')
-              : 'Pencerede makro manşet okunmadı — yön İDDİASI YOK.'}
+                  ? " · latest " + formatGunAySaat(veri.sonManset)
+                  : " · latest date unavailable")
+              : "No macro headlines in window — no direction claimed."}
           </Text>
 
           {/* DURUŞLA UYUMLU SEMBOLLER — ÜÇ HAL AYRI:
@@ -774,31 +861,38 @@ function MakroNabizKarti() {
               doluysa "uyumlu sembol yok" DEMİYORUZ. */}
           {veri.etiketler === null ? (
             <Text style={[type.micro, { color: colors.textDim }]}>
-              {'Duruşla uyumlu sembol ÖLÇÜLMEDİ — ' +
+              {"Aligned symbols unavailable — " +
                 (veri.eksikYorum
-                  .map((k) => sozluktenSec(MAKRO_YORUM_EKSIK_SOZLUK, k) ?? 'uç kodu: ' + k)
-                  .join(' · ') || 'uç girdiyi bildirmedi') +
-                '. Bu, uyumlu sembol OLMADIĞI anlamına gelmez.'}
+                  .map(
+                    (k) =>
+                      sozluktenSec(MAKRO_YORUM_EKSIK_SOZLUK, k) ?? "code: " + k,
+                  )
+                  .join(" · ") || "input not reported") +
+                ". This does not mean there are none."}
             </Text>
           ) : veri.etiketler.length ? (
             <>
               {veri.yorum.uyumlu.length ? (
                 <Text style={[type.micro, { color: colors.textDim }]}>
-                  {'Duruşun yönüyle uyumlu semboller: ' + veri.yorum.uyumlu.join(', ')}
+                  {"Aligned with stance: " + veri.yorum.uyumlu.join(", ")}
                 </Text>
               ) : null}
               {veri.etiketler.map((e) => (
-                <Text key={e.sembol + ':' + e.kod} style={[type.micro, { color: colors.textDim }]}>
-                  {'· ' +
+                <Text
+                  key={e.sembol + ":" + e.kod}
+                  style={[type.micro, { color: colors.textDim }]}
+                >
+                  {"· " +
                     e.sembol +
-                    ' — ' +
-                    (sozluktenSec(MAKRO_ETIKET_SOZLUK, e.kod) ?? 'motor kodu: ' + e.kod)}
+                    " — " +
+                    (sozluktenSec(MAKRO_ETIKET_SOZLUK, e.kod) ??
+                      "engine code: " + e.kod)}
                 </Text>
               ))}
             </>
           ) : (
             <Text style={[type.micro, { color: colors.textFaint }]}>
-              {'Ölçülen ani-hareket satırlarının hiçbiri makro etiket almadı.'}
+              {"No big mover got a macro tag."}
             </Text>
           )}
 
@@ -811,20 +905,22 @@ function MakroNabizKarti() {
               ÜÇ DAL: `undefined` (alanı göndermeyen eski uç) → HİÇBİR
               ŞEY ÇİZİLMİYOR · `[]` → "ölçtüm, gösterilebilir manşet
               yok" · dolu → manşetler. */}
-          {veri.mansetler === undefined ? null : veri.mansetler.length ? (
+          {veri.mansetler === undefined ? null : abdMansetleri(veri.mansetler)
+              .length ? (
             <View style={styles.haberler}>
               <Text style={[type.micro, { color: colors.textFaint }]}>
-                {'Duruşun okunduğu makro manşetler (en yeni ' + veri.mansetler.length + ')'}
+                {"Macro headlines behind the stance (latest " +
+                  abdMansetleri(veri.mansetler).length +
+                  ")"}
               </Text>
-              {veri.mansetler.map((m, i) => (
-                <HaberSatiri key={(m.link || '') + '#makro' + i} madde={m} />
+              {abdMansetleri(veri.mansetler).map((m, i) => (
+                <HaberSatiri key={(m.link || "") + "#makro" + i} madde={m} />
               ))}
             </View>
           ) : (
             <Text style={[type.micro, { color: colors.textDim }]}>
-              {'Gösterilebilir makro manşet yok — pencerede okunan ' +
-                'manşetlerin bağlantısı gelmedi. Duruş sayilari yine ' +
-                'yukarıdaki manşetlerden hesaplandı.'}
+              {"No headline links to show. The stance was still computed " +
+                "from the headlines counted above."}
             </Text>
           )}
 
@@ -834,15 +930,18 @@ function MakroNabizKarti() {
               değil. VARSAYILAN KAPALI; üç render dalı (sorgu yok /
               `haberler` null / sayılar) içeride AYNEN duruyor. */}
           <Katlanir
-            baslik="Manşet sayaç künyesi"
-            ozet="sorgu başına okunan manşet · ucun taradığı makro manşet">
+            baslik="Headline counts"
+            ozet="per query · macro headlines scanned"
+          >
             {/* Çağıranın `q` sorgusu için okunan manşetler: DURUŞ
                 MATEMATİĞİNE GİRMİYOR (uç başlığı). Sayı UÇTAN (`adet`);
                 burada yeniden sayılmıyor. */}
             {sorgular.length ? (
               <Text style={[type.micro, { color: colors.textFaint }]}>
-                {'Sorgu için okunan ek manşet (duruşa girmiyor): ' +
-                  sorgular.map((q) => q.sorgu + ' · ' + q.market + ' · ' + q.adet).join('   |   ')}
+                {"Extra query headlines (not in stance): " +
+                  sorgular
+                    .map((q) => q.sorgu + " · " + q.market + " · " + q.adet)
+                    .join("   |   ")}
               </Text>
             ) : null}
 
@@ -856,15 +955,14 @@ function MakroNabizKarti() {
                 (api/pulse.js) — o zaman sayı YOK, 0 YAZILMIYOR. */}
             {veri.haberler ? (
               <Text style={[type.micro, { color: colors.textFaint }]}>
-                {'Ucun taradığı makro manşet — faiz ' +
+                {"Macro headlines scanned — rates " +
                   veri.haberler.faiz +
-                  ' · enflasyon ' +
+                  " · inflation " +
                   veri.haberler.enflasyon}
               </Text>
             ) : (
               <Text style={[type.micro, { color: colors.textDim }]}>
-                {'Manşet dökümü gövdede YOK (haberler: null) — uç tarama ' +
-                  'ayrıntısı göndermedi. Sayı UYDURULMUYOR.'}
+                {"Headline breakdown unavailable — no scan details returned."}
               </Text>
             )}
           </Katlanir>
@@ -876,36 +974,47 @@ function MakroNabizKarti() {
               AÇILMADI: bu başlıklar aynı nabız cevabının içinde geldi. */}
           {sorgular.map((q) =>
             q.maddeler.length ? (
-              <View key={'nabiz-maddeler:' + q.sorgu + '|' + q.market} style={styles.haberler}>
+              <View
+                key={"nabiz-maddeler:" + q.sorgu + "|" + q.market}
+                style={styles.haberler}
+              >
                 <Text style={[type.micro, { color: colors.textFaint }]}>
-                  {'“' + q.sorgu + '” · ' + q.market + ' · uç ' + q.adet + ' manşet döndü'}
+                  {"“" +
+                    q.sorgu +
+                    "” · " +
+                    q.market +
+                    " · " +
+                    q.adet +
+                    " headlines"}
                 </Text>
                 {q.maddeler.map((m, i) => (
-                  <HaberSatiri key={(m.link || '') + '#' + i} madde={m} />
+                  <HaberSatiri key={(m.link || "") + "#" + i} madde={m} />
                 ))}
               </View>
             ) : null,
           )}
 
           <Text style={[type.micro, { color: colors.textFaint }]}>
-            {'Pencere: ' +
+            {"Window: " +
               veri.pencere.gun +
-              ' gün · tazelik ' +
+              " d · freshness " +
               veri.pencere.tazelikSaat +
-              ' sa (ağırlık ' +
+              " h (weight " +
               formatOran(veri.pencere.tazelikAgirlik) +
-              ') · motor ' +
+              ") · engine " +
               veri.surum.motor +
-              ' · ayar ' +
+              " · config " +
               veri.surum.ayar +
-              ' · ' +
+              " · " +
               veri.ms +
-              ' ms'}
+              " ms"}
           </Text>
         </View>
       ) : null}
 
-      <Text style={[type.micro, { color: colors.textFaint, marginTop: space.md }]}>
+      <Text
+        style={[type.micro, { color: colors.textFaint, marginTop: space.md }]}
+      >
         {DISCLAIMER_TEXT}
       </Text>
     </Card>
@@ -942,7 +1051,7 @@ function TematikHaberKarti() {
   // bu ekrana köprü kurulduğunda alan ONUNLA DOLUYOR ve arama kendi
   // kendine koşuyor — kullanıcı aynı temayı iki kez yazmasın.
   const params = useLocalSearchParams<{ tema?: string }>();
-  const gelenTema = (params.tema ?? '').trim().slice(0, AZAMI_HABER_SORGU);
+  const gelenTema = (params.tema ?? "").trim().slice(0, AZAMI_HABER_SORGU);
 
   const [metin, setMetin] = useState(gelenTema);
   const [sorgu, setSorgu] = useState(gelenTema);
@@ -957,10 +1066,10 @@ function TematikHaberKarti() {
   }
 
   const cagri = useCallback(
-    (signal: AbortSignal) => fetchNews(sorgu, { market: 'TR', signal }),
+    (signal: AbortSignal) => fetchNews(sorgu, { market: "US", signal }),
     [sorgu],
   );
-  const { durum, veri, hata, yenile } = useIstek(cagri, 'tema-haber:' + sorgu, {
+  const { durum, veri, hata, yenile } = useIstek(cagri, "tema-haber:" + sorgu, {
     etkin: sorgu.length > 0,
   });
 
@@ -969,18 +1078,19 @@ function TematikHaberKarti() {
 
   return (
     <Card
-      title="🔭 Tematik haber başlığı ara"
-      subtitle="Tema yaz, manşetleri gör — ilişkili hisseler için 🔎 Arama'daki tematik keşif">
+      title="Theme headlines"
+      subtitle="Type a theme to see headlines. Related stocks are in Search."
+    >
       <TextInput
         value={metin}
         onChangeText={setMetin}
-        placeholder="Tema: ör. savunma sanayi, veri merkezi, nükleer enerji"
+        placeholder="Theme, e.g. defense, data centers, nuclear"
         placeholderTextColor={colors.textFaint}
         autoCorrect={false}
         maxLength={AZAMI_HABER_SORGU}
         returnKeyType="search"
         onSubmitEditing={() => setSorgu(metin.trim())}
-        accessibilityLabel="Tematik haber başlığı arama alanı"
+        accessibilityLabel="Theme headline search"
         style={[
           styles.alan,
           type.body,
@@ -992,16 +1102,20 @@ function TematikHaberKarti() {
         ]}
       />
       <View style={styles.dugmeler}>
-        <Dugme label="Başlık ara" onPress={() => setSorgu(metin.trim())} disabled={!metin.trim()} />
         <Dugme
-          label="🔭 Tematik keşifte aç"
+          label="Search headlines"
+          onPress={() => setSorgu(metin.trim())}
+          disabled={!metin.trim()}
+        />
+        <Dugme
+          label="Open in theme discovery"
           variant="outline"
           tone="info"
           // AYNI TEMA, AYNI PARAMETRE: Arama ekranı `tema`yı okuyup
           // 🔭 keşfi (`/api/theme`) o temayla koşturuyor.
           onPress={() =>
             router.navigate({
-              pathname: '/arama',
+              pathname: "/arama",
               params: { tema: metin.trim() },
             })
           }
@@ -1016,21 +1130,21 @@ function TematikHaberKarti() {
         kartsiz
         iskelet={3}
         sekil="metin"
-        bosMetin="Bir tema yaz ve 'Başlık ara'ya bas."
+        bosMetin="Type a theme and tap Search headlines."
       />
 
       {/* Rozet MANŞETLERİN ÜSTÜNDE: eksik taramayı başlıkları okuduktan
           SONRA öğrenmek, eksik ölçümü tam ölçüm gibi sunmak olurdu. */}
-      {durum === 'veri' && veri ? <HaberOlcumEksikRozet kaynak={veri} /> : null}
+      {durum === "veri" && veri ? <HaberOlcumEksikRozet kaynak={veri} /> : null}
 
-      {durum === 'veri' && veri ? (
+      {durum === "veri" && veri ? (
         eksik ? (
           // ÖLÇEMEDİM ≠ "haber yok": ucun kendi bildirdiği eksik.
           <OlcemedimKutu
             metin={
-              'Manşet taraması TAMAMLANMADI — ' +
-              (veri.uyari ?? 'uç tam tarama bildirmedi') +
-              '. Aşağıdaki başlıklar gelenlerin tamamı değil.'
+              "Headline scan incomplete — " +
+              (veri.uyari ?? "full scan not reported") +
+              ". The list below may be partial."
             }
             yenile={yenile}
           />
@@ -1040,41 +1154,47 @@ function TematikHaberKarti() {
       {/* DUYARLILIK ÖZETİ — ucun `duyarlilik` katmanı (api/news.js).
           Alan HİÇ gelmediyse bileşen hiçbir şey basmıyor; `null` ise
           "ölçemedim" der. Manşetler bu ölçüme BAĞLI DEĞİL. */}
-      {durum === 'veri' && !eksik ? <DuyarlilikOzeti duyarlilik={veri?.duyarlilik} /> : null}
-
-      {durum === 'veri' && veri && veri.adet === 0 && !eksik ? (
-        <VeriYok metin={'“' + sorgu + '” için uç manşet bulamadı — bu da ÖLÇÜLMÜŞ bir cevap.'} />
+      {durum === "veri" && !eksik ? (
+        <DuyarlilikOzeti duyarlilik={veri?.duyarlilik} />
       ) : null}
 
-      {durum === 'veri' && maddeler.length ? (
+      {durum === "veri" && veri && veri.adet === 0 && !eksik ? (
+        <VeriYok metin={"“" + sorgu + "”: no headlines found."} />
+      ) : null}
+
+      {durum === "veri" && maddeler.length ? (
         <View style={styles.haberler}>
           {maddeler.map((m, i) => (
-            <HaberSatiri key={(m.link || '') + '#' + i} madde={m} />
+            <HaberSatiri key={(m.link || "") + "#" + i} madde={m} />
           ))}
         </View>
       ) : null}
 
-      {durum === 'veri' && veri ? (
-        <Text style={[type.micro, { color: colors.textFaint, marginTop: space.sm }]}>
-          {'Uç ' +
-            veri.adet +
-            ' manşet döndü · sorgu “' +
+      {durum === "veri" && veri ? (
+        <Text
+          style={[type.micro, { color: colors.textFaint, marginTop: space.sm }]}
+        >
+          {veri.adet +
+            " headlines · “" +
             veri.q +
-            '” · ' +
+            "” · " +
             veri.market +
-            ' · ' +
+            " · " +
             veri.ms +
-            ' ms'}
+            " ms"}
         </Text>
       ) : null}
 
-      <Text style={[type.micro, { color: colors.textDim, marginTop: space.sm }]}>
-        {'Bu liste TEMANIN manşetleri — hangi manşetin hangi hisseyi desteklediği UÇTAN ' +
-          'GELMİYOR, o yüzden burada hisse eşleştirmesi iddia edilmiyor. Temayla ilişkili ' +
-          'hisseler için “🔭 Tematik keşifte aç”a bas.'}
+      <Text
+        style={[type.micro, { color: colors.textDim, marginTop: space.sm }]}
+      >
+        {"These are theme headlines only; no stock is matched to a headline. " +
+          "For related stocks, tap Open in theme discovery."}
       </Text>
 
-      <Text style={[type.micro, { color: colors.textFaint, marginTop: space.md }]}>
+      <Text
+        style={[type.micro, { color: colors.textFaint, marginTop: space.md }]}
+      >
         {DISCLAIMER_TEXT}
       </Text>
     </Card>
@@ -1085,8 +1205,8 @@ const styles = StyleSheet.create({
   kaydir: { maxHeight: 320 },
   nabiz: { gap: space.xs, paddingTop: space.sm },
   ust: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: space.sm,
     paddingBottom: space.xs,
   },
@@ -1105,9 +1225,9 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   dugmeler: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: space.sm,
-    flexWrap: 'wrap',
+    flexWrap: "wrap",
     paddingTop: space.sm,
   },
   haberler: { paddingTop: space.xs },

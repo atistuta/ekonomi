@@ -41,12 +41,12 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from "react-native";
 
-import { Satir } from './Satir';
-import type { AnalyzeRow } from '@/api';
-import { Card, OlcemedimKutu, Pill, VeriYok } from '@/components';
-import { EMPTY, formatImzaliOran, formatOran, formatScore } from '@/lib/format';
+import { Satir } from "./Satir";
+import type { AnalyzeRow } from "@/api";
+import { Card, OlcemedimKutu, Pill, VeriYok } from "@/components";
+import { EMPTY, formatImzaliOran, formatOran, formatScore } from "@/lib/format";
 import {
   OVERALL_ALT_BASLIK,
   OVERALL_BANT_SOZLUK,
@@ -60,8 +60,8 @@ import {
   OVERALL_TABAN_ETIKET,
   OVERALL_TABAN_NOTU,
   OVERALL_UYARI,
-} from '@/lib/sozluk';
-import { numeric, space, type, useTheme } from '@/theme';
+} from "@/lib/sozluk";
+import { numeric, space, type, useTheme } from "@/theme";
 
 /**
  * Direk anahtarı → Türkçe ad. `(tabs)/analiz.tsx` içindeki DIREK_METIN
@@ -69,20 +69,20 @@ import { numeric, space, type, useTheme } from '@/theme';
  * anahtar gizlenmez, ham basılır.
  */
 const DIREK_ETIKET: Record<string, string> = {
-  value: 'Değer',
-  quality: 'Kalite',
-  growth: 'Büyüme',
-  momentum: 'Momentum',
-  risk: 'Risk',
+  value: "Value",
+  quality: "Quality",
+  growth: "Growth",
+  momentum: "Momentum",
+  risk: "Risk",
 };
 
 /** Büyüme sınıfı (`buyumeCls`) → okunur metin. Sabit küme (types.ts). */
 const BUYUME_ETIKET: Record<string, string> = {
-  good: 'Büyüme güçlü',
-  mid: 'Büyüme ılımlı',
-  bad: 'Büyüme zayıf',
-  thm: 'Büyüme tematik',
-  na: 'Büyüme ölçülemedi',
+  good: "Growth strong",
+  mid: "Growth moderate",
+  bad: "Growth weak",
+  thm: "Growth thematic",
+  na: "Growth unavailable",
 };
 
 export type TezKartProps = {
@@ -96,8 +96,11 @@ export function TezKart({ satir }: TezKartProps) {
   // ÖLÇEMEDİM: uydurma bir tez cümlesi yazmak yerine durumu söylüyoruz.
   if (!analiz) {
     return (
-      <Card title="📓 Tez" subtitle="Bütüncül değerlendirme — motorun üst katmanı.">
-        <OlcemedimKutu metin="Bütüncül tez bu tur üretilmedi; uç nokta bu kayıt için tez döndürmedi." />
+      <Card
+        title="📓 Thesis"
+        subtitle="Holistic assessment — the engine’s top layer."
+      >
+        <OlcemedimKutu metin="No holistic thesis this round; the endpoint returned none for this record." />
       </Card>
     );
   }
@@ -109,23 +112,29 @@ export function TezKart({ satir }: TezKartProps) {
   // ölçülemedi ("ölçemedim" yazılır) · nesne = basılır.
   const ov = analiz.overall ?? null;
   const genelGonderildi = analiz.overall !== undefined;
-  const guvenNotu = ov ? (OVERALL_GUVEN_SOZLUK[ov.guvenKod] ?? '') : '';
+  const guvenNotu = ov ? (OVERALL_GUVEN_SOZLUK[ov.guvenKod] ?? "") : "";
 
   return (
     <Card
-      title="📓 Tez"
-      subtitle="Bütüncül skor ve direkleri motordan; istemci direkleri toplamaz."
+      title="📓 Thesis"
+      subtitle="Holistic score and pillars come from the engine; the app does not sum pillars."
       right={
         analiz.faKarar ? (
-          <Pill label={analiz.faKarar.label} tone="neutral" glyph={null} size="sm" />
+          <Pill
+            label={analiz.faKarar.label}
+            tone="neutral"
+            glyph={null}
+            size="sm"
+          />
         ) : null
-      }>
+      }
+    >
       {ov ? (
         <View style={styles.genelBlok}>
           {/* 1-100 ÖLÇEĞİ MOTORDAN GELDİĞİ GİBİ (başlıktaki gerekçe). */}
           <View style={styles.skorSatiri}>
             <Text style={[type.title, numeric, { color: colors.text }]}>
-              {formatScore(ov.skor) + ' ' + OVERALL_OLCEK}
+              {formatScore(ov.skor) + " " + OVERALL_OLCEK}
             </Text>
             <Pill
               label={OVERALL_BANT_SOZLUK[ov.bantKod] ?? ov.bantKod}
@@ -134,7 +143,9 @@ export function TezKart({ satir }: TezKartProps) {
               size="sm"
             />
           </View>
-          <Text style={[type.micro, { color: colors.textFaint }]}>{OVERALL_ALT_BASLIK}</Text>
+          <Text style={[type.micro, { color: colors.textFaint }]}>
+            {OVERALL_ALT_BASLIK}
+          </Text>
 
           {/* BİLEŞEN DÖKÜMÜ — üçü de uçtan HAZIR gelir; toplanmaz. */}
           <View style={styles.liste}>
@@ -157,12 +168,18 @@ export function TezKart({ satir }: TezKartProps) {
 
           {/* TAVANA DAYANDIYSA SÖYLENİR (types.ts: ekran bunu söylemek zorunda). */}
           {ov.delta.kirpildi ? (
-            <Text style={[type.micro, { color: colors.textFaint }]}>{OVERALL_KIRPMA_NOTU}</Text>
+            <Text style={[type.micro, { color: colors.textFaint }]}>
+              {OVERALL_KIRPMA_NOTU}
+            </Text>
           ) : null}
           {guvenNotu ? (
-            <Text style={[type.micro, { color: colors.textFaint }]}>{guvenNotu}</Text>
+            <Text style={[type.micro, { color: colors.textFaint }]}>
+              {guvenNotu}
+            </Text>
           ) : null}
-          <Text style={[type.micro, { color: colors.textFaint }]}>{OVERALL_UYARI}</Text>
+          <Text style={[type.micro, { color: colors.textFaint }]}>
+            {OVERALL_UYARI}
+          </Text>
         </View>
       ) : genelGonderildi ? (
         <VeriYok metin={OVERALL_OLCULEMEDI} kartsiz />
@@ -173,7 +190,9 @@ export function TezKart({ satir }: TezKartProps) {
           {/* 0-10 ÖLÇEĞİ KORUNUYOR (başlıktaki gerekçe). */}
           <View style={styles.skorSatiri}>
             <Text style={[type.title, numeric, { color: colors.text }]}>
-              {(typeof btn.skor10 === 'number' ? formatOran(btn.skor10, 1) : EMPTY) + ' / 10'}
+              {(typeof btn.skor10 === "number"
+                ? formatOran(btn.skor10, 1)
+                : EMPTY) + " / 10"}
             </Text>
             {btn.band ? (
               <Pill label={btn.band.l} tone="neutral" glyph={null} size="sm" />
@@ -183,11 +202,14 @@ export function TezKart({ satir }: TezKartProps) {
           {/* Çekirdek yumuşaklığı ve büyüme sınıfı: ikisi de uçtan gelen
               hazır değerler; yorum cümlesi eklenmiyor. */}
           <Text style={[type.micro, { color: colors.textFaint }]}>
-            {'Çekirdek ' +
-              (typeof btn.coreSoft === 'number' ? formatOran(btn.coreSoft) : EMPTY) +
+            {"Core " +
+              (typeof btn.coreSoft === "number"
+                ? formatOran(btn.coreSoft)
+                : EMPTY) +
               (btn.buyumeCls
-                ? ' · ' + (BUYUME_ETIKET[btn.buyumeCls] ?? 'Büyüme ' + btn.buyumeCls)
-                : '')}
+                ? " · " +
+                  (BUYUME_ETIKET[btn.buyumeCls] ?? "Growth " + btn.buyumeCls)
+                : "")}
           </Text>
 
           {direkler.length ? (
@@ -198,33 +220,37 @@ export function TezKart({ satir }: TezKartProps) {
                   <Satir
                     key={d.k}
                     etiket={ad}
-                    not={'ağırlık ' + formatOran(d.w) + (d.conf ? '' : ' · düşük güven')}
+                    not={
+                      "weight " +
+                      formatOran(d.w) +
+                      (d.conf ? "" : " · low confidence")
+                    }
                     deger={formatOran(d.v)}
                     erisimEtiketi={
                       ad +
-                      ' ' +
+                      " " +
                       formatOran(d.v) +
-                      ', ağırlık ' +
+                      ", weight " +
                       formatOran(d.w) +
-                      (d.conf ? '' : ', düşük güven')
+                      (d.conf ? "" : ", low confidence")
                     }
                   />
                 );
               })}
             </View>
           ) : (
-            <VeriYok metin="Direk dökümü bu turda gelmedi." kartsiz />
+            <VeriYok metin="No pillar breakdown this round." kartsiz />
           )}
         </>
       ) : (
-        <VeriYok metin="Bütüncül skor bu kayıt için ölçülmedi." kartsiz />
+        <VeriYok metin="Holistic score not measured for this record." kartsiz />
       )}
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  skorSatiri: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  skorSatiri: { flexDirection: "row", alignItems: "center", gap: space.sm },
   liste: { gap: space.xs },
   genelBlok: { gap: space.xs, paddingBottom: space.sm },
 });

@@ -63,7 +63,9 @@ export function HaberSatiri({ madde }: HaberSatiriProps) {
     <View style={styles.satir}>
       {tur || sembol ? (
         <View style={styles.rozetler}>
-          {tur ? <Pill label={tur} tone="neutral" variant="outline" glyph={null} size="sm" /> : null}
+          {tur ? (
+            <Pill label={tur} tone="neutral" variant="outline" glyph={null} size="sm" />
+          ) : null}
           {sembol ? (
             <Pill label={sembol} tone="info" variant="outline" glyph={null} size="sm" />
           ) : null}
@@ -82,10 +84,10 @@ export function HaberSatiri({ madde }: HaberSatiriProps) {
             }
           : null)}
         style={[type.small, { color: colors.text }]}>
-        {baslik || 'Başlık gelmedi'}
+        {baslik || 'No headline'}
       </Text>
       <Text style={[type.micro, { color: colors.textDim }]}>
-        {(kaynak || 'kaynak bildirilmedi') + ' · ' + tarih}
+        {(kaynak || 'source not given') + ' · ' + tarih}
       </Text>
     </View>
   );

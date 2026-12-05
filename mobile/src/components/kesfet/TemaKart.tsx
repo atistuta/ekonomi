@@ -113,8 +113,9 @@ export type TemaKartProps = {
  * Küme dışı bir kod gelirse OLDUĞU GİBİ basılır, uydurma ad konmaz.
  */
 const PAZAR_AD: Record<Market, string> = {
-  US: 'ABD',
-  BIST: 'Borsa İstanbul',
+  US: 'US',
+  // ABD PİVOTU: BIST etiketi SİLİNMEDİ, yalnız İngilizce.
+  BIST: 'Borsa Istanbul',
 };
 
 function pazarAdi(m: Market | string): string {
@@ -162,22 +163,22 @@ export function TemaKart({ onSembol, baslangicSorgu, cipler }: TemaKartProps) {
 
   return (
     <Card
-      title="🔭 Tema"
+      title="🔭 Themes"
       subtitle={
         sorgu
-          ? sorgu + ' · /api/theme — aday listesi, al/sat işareti değil'
-          : 'Bir tema yaz — aday listesi, al/sat işareti değil'
+          ? sorgu + ' — candidate list, not a buy/sell signal'
+          : 'Type a theme — candidate list, not a buy/sell signal'
       }>
       <TextInput
         value={metin}
         onChangeText={setMetin}
-        placeholder="Örn. yapay zeka, savunma, robotik"
+        placeholder="e.g. AI, defense, robotics"
         placeholderTextColor={colors.textFaint}
         autoCorrect={false}
         maxLength={AZAMI_SORGU}
         returnKeyType="search"
         onSubmitEditing={() => setSorgu(metin.trim())}
-        accessibilityLabel="Tema arama alanı"
+        accessibilityLabel="Theme search field"
         style={[
           styles.alan,
           type.body,
@@ -200,7 +201,7 @@ export function TemaKart({ onSembol, baslangicSorgu, cipler }: TemaKartProps) {
                 setSorgu(t);
               }}
               accessibilityRole="button"
-              accessibilityLabel={'Tema kısayolu: ' + c}
+              accessibilityLabel={'Theme shortcut: ' + c}
               style={({ pressed }) => [
                 styles.cip,
                 {
@@ -215,7 +216,7 @@ export function TemaKart({ onSembol, baslangicSorgu, cipler }: TemaKartProps) {
       ) : null}
 
       <Dugme
-        label="Tema ara"
+        label="Search theme"
         variant="outline"
         tone="info"
         onPress={() => setSorgu(metin.trim())}
@@ -229,7 +230,7 @@ export function TemaKart({ onSembol, baslangicSorgu, cipler }: TemaKartProps) {
         kartsiz
         iskelet={2}
         sekil="metin"
-        bosMetin="Tema henüz sorulmadı — bir tema yaz ve “Tema ara”ya bas."
+        bosMetin="No theme yet — type one and tap “Search theme”."
       />
 
       {durum === 'veri' ? (
@@ -238,7 +239,7 @@ export function TemaKart({ onSembol, baslangicSorgu, cipler }: TemaKartProps) {
           // "Yeniden dene" düğmesi BİLEREK YOK: tekrar aynı 200'ü verir.
           <OlcemedimKutu metin={kod} />
         ) : !adaylar.length ? (
-          <VeriYok kartsiz metin={'“' + sorgu + '” için motor aday döndürmedi.'} />
+          <VeriYok kartsiz metin={'No candidates returned for “' + sorgu + '”.'} />
         ) : (
           <>
             {adaylar.map((a) => (
@@ -254,27 +255,29 @@ export function TemaKart({ onSembol, baslangicSorgu, cipler }: TemaKartProps) {
             {/* Aday sayısı UCUN döndürdüğü satır sayısı; burada süzme yok. */}
             <Text style={[type.micro, { color: colors.textFaint }]}>
               {adaylar.length +
-                ' aday uçtan geldi' +
+                ' candidates returned' +
                 (veri?.model ? ' · model ' + veri.model : '') +
-                '. Bu bir aday listesidir; sıralama, skor ve eşik taşımaz.'}
+                '. This is a candidate list; it carries no ranking, score or threshold.'}
             </Text>
             {/* Manşet dipnotu: hangi yerel okundu, ilgi ölçülebildi mi.
                 Sayılar UCUN cevabından; burada hesap YOK. */}
             {kanit === null ? (
-              <OlcemedimKutu metin="Kanıt manşetleri uçta ölçülemedi — motor kurulamadı." />
+              <OlcemedimKutu metin="Supporting headlines unavailable — the engine could not run." />
             ) : kanit ? (
               <Text style={[type.micro, { color: colors.textFaint }]}>
                 {'📰 ' +
                   VARSAYILAN_HABER_PAZAR +
-                  ' beslemesinden ' +
+                  ' feed: ' +
                   maddeler.length +
-                  ' manşet okundu' +
+                  ' headlines read' +
                   (kanit.sozcukler.length
-                    ? ' · ilgi sözcükleri: ' + kanit.sozcukler.join(', ')
-                    : ' · bu sorgudan ilgi sözcüğü ayıklanamadı, manşetler SÜZÜLMEDİ') +
-                  (kanit.ilgisiz.length ? ' · ' + kanit.ilgisiz.length + ' manşet ilgisiz sayıldı' : '') +
-                  (hEksik ? ' · beslemelerin bir kısmı okunamadı' : '') +
-                  '. Web bu aramayı ABD + TR beslemelerini birleştirerek yapıyordu; burada tek yerel okunuyor.'}
+                    ? ' · keywords: ' + kanit.sozcukler.join(', ')
+                    : ' · no keywords could be extracted, headlines NOT filtered') +
+                  (kanit.ilgisiz.length
+                    ? ' · ' + kanit.ilgisiz.length + ' headlines deemed unrelated'
+                    : '') +
+                  (hEksik ? ' · some feeds could not be read' : '') +
+                  '.'}
               </Text>
             ) : null}
           </>
@@ -340,9 +343,7 @@ function AdaySatiri({
   // Anahtar İSTEMCİNİN GÖNDERDİĞİ HAM SEMBOL (uç sözleşmesi:
   // api/news.js `temaKatmani`) — `/api/theme`ten gelen `symbol` ne ise o.
   const siralar = kanit ? kanit.adaylar[aday.symbol] : undefined;
-  const liste = (siralar ?? [])
-    .map((i) => (maddeler ?? [])[i])
-    .filter((m): m is HaberMadde => !!m);
+  const liste = (siralar ?? []).map((i) => (maddeler ?? [])[i]).filter((m): m is HaberMadde => !!m);
 
   const govde = (
     <View style={styles.satir}>
@@ -351,11 +352,17 @@ function AdaySatiri({
           {aday.symbol}
         </Text>
         <View style={styles.bosluk} />
-        <Pill label={pazarAdi(aday.market)} tone="neutral" variant="outline" glyph={null} size="sm" />
+        <Pill
+          label={pazarAdi(aday.market)}
+          tone="neutral"
+          variant="outline"
+          glyph={null}
+          size="sm"
+        />
         {/* SATIRIN KENDI DOKUNUSUNU YEMEZ: ic Pressable sorumluluğu
             aliyor, yani dugmeye basmak hisse sayfasini ACMIYOR. */}
         <Dugme
-          label={listede ? 'Listede' : 'Listeye ekle'}
+          label={listede ? 'In list' : 'Add to list'}
           size="sm"
           variant="outline"
           tone={listede ? 'neutral' : 'vurgu'}
@@ -369,27 +376,21 @@ function AdaySatiri({
         />
       </View>
 
-      {eklendi ? (
-        <Text style={[type.micro, { color: colors.textDim }]}>{eklendi}</Text>
-      ) : null}
+      {eklendi ? <Text style={[type.micro, { color: colors.textDim }]}>{eklendi}</Text> : null}
 
       {aday.name ? (
         <Text style={[type.micro, { color: colors.textDim }]} numberOfLines={2}>
           {aday.name}
         </Text>
       ) : (
-        <Text style={[type.micro, { color: colors.textFaint }]}>
-          Şirket adı uçtan gelmedi.
-        </Text>
+        <Text style={[type.micro, { color: colors.textFaint }]}>Company name not returned.</Text>
       )}
 
       {aday.reason ? (
-        <Text style={[type.micro, { color: colors.textDim }]}>
-          {'gerekçe (uçtan): ' + aday.reason}
-        </Text>
+        <Text style={[type.micro, { color: colors.textDim }]}>{'rationale: ' + aday.reason}</Text>
       ) : (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          Uç bu aday için gerekçe yazmadı.
+          No rationale returned for this candidate.
         </Text>
       )}
 
@@ -398,7 +399,7 @@ function AdaySatiri({
           = ölçtüm, eşleşme yok · dolu = başlıklar. */}
       {kanitHata ? (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          Kanıt manşetleri okunamadı.
+          Supporting headlines could not be read.
         </Text>
       ) : !kanit ? null : liste.length ? (
         <View style={styles.kanit}>
@@ -408,7 +409,7 @@ function AdaySatiri({
         </View>
       ) : (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          Bu adayla eşleşen manşet yok.
+          No headlines match this candidate.
         </Text>
       )}
     </View>
@@ -420,7 +421,7 @@ function AdaySatiri({
     <Pressable
       onPress={() => onSembol(aday.symbol, aday.market)}
       accessibilityRole="button"
-      accessibilityLabel={aday.symbol + ' — hisse sayfasına git'}
+      accessibilityLabel={aday.symbol + ' — open stock page'}
       style={({ pressed }) => (pressed ? { backgroundColor: colors.bgPressed } : null)}>
       {govde}
     </Pressable>

@@ -39,8 +39,8 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { useCallback } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback } from "react";
+import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 
 import {
   fetchNeden,
@@ -48,22 +48,22 @@ import {
   type NedenBaslik,
   type NedenPazar,
   type NedenResponse,
-} from '@/api';
-import { Card, Durum, Katlanir, Pill, VeriYok } from '@/components';
-import { EMPTY } from '@/lib/format';
+} from "@/api";
+import { Card, Durum, Katlanir, Pill, VeriYok } from "@/components";
+import { EMPTY } from "@/lib/format";
 import {
   NEDEN_HABER_YON_SOZLUK,
   NEDEN_HAREKET_SOZLUK,
   NEDEN_KUTUP_SOZLUK,
   NEDEN_UZLASMA_SOZLUK,
   NEDEN_YON_SOZLUK,
-} from '@/lib/sozluk';
-import { space, type, useTheme } from '@/theme';
+} from "@/lib/sozluk";
+import { space, type, useTheme } from "@/theme";
 
 // `Satir` KOK BARREL'DA YOK; bu klasörün kendi dosyasından alınıyor.
 // Klasör girişinden (`@/components/detay`) ALINMIYOR: o dosya BU kartı
 // da dışa açıyor, döngü olurdu.
-import { Satir } from './Satir';
+import { Satir } from "./Satir";
 
 export type HareketKartProps = {
   /** Uca gidecek sembol — çağıranın yazımı. */
@@ -77,32 +77,34 @@ export type HareketKartProps = {
  * eşikle karşılaştırmıyor. Ölçülmeyen değer `EMPTY` — asla `0`.
  */
 function yuzdeMetni(v: number | null | undefined): string {
-  if (typeof v !== 'number' || !Number.isFinite(v)) return EMPTY;
-  const isaret = v > 0 ? '+' : '';
-  return isaret + v.toFixed(2) + '%';
+  if (typeof v !== "number" || !Number.isFinite(v)) return EMPTY;
+  const isaret = v > 0 ? "+" : "";
+  return isaret + v.toFixed(2) + "%";
 }
 
 /** Ölçülmeyen sayıyı `—` basan sunum yardımcısı. */
 function sayiMetni(n: number | null | undefined): string {
-  if (typeof n !== 'number' || !Number.isFinite(n)) return EMPTY;
-  return n.toLocaleString('tr-TR');
+  if (typeof n !== "number" || !Number.isFinite(n)) return EMPTY;
+  return n.toLocaleString("tr-TR");
 }
 
 /** `uzlasmaKod` → rozet tonu. Renk SEÇİMİ, eşik değil. */
 function uzlasmaTonu(
-  kod: NedenResponse['uzlasmaKod'],
-): 'positive' | 'negative' | 'neutral' | 'info' {
-  if (kod === 'haber_uyumlu') return 'positive';
-  if (kod === 'celiski') return 'negative';
-  if (kod === 'haber_yok') return 'info';
-  return 'neutral';
+  kod: NedenResponse["uzlasmaKod"],
+): "positive" | "negative" | "neutral" | "info" {
+  if (kod === "haber_uyumlu") return "positive";
+  if (kod === "celiski") return "negative";
+  if (kod === "haber_yok") return "info";
+  return "neutral";
 }
 
 /** `yonKod` → ton. */
-function yonTonu(kod: NedenResponse['yonKod']): 'positive' | 'negative' | 'neutral' {
-  if (kod === 'yukselis') return 'positive';
-  if (kod === 'dusus') return 'negative';
-  return 'neutral';
+function yonTonu(
+  kod: NedenResponse["yonKod"],
+): "positive" | "negative" | "neutral" {
+  if (kod === "yukselis") return "positive";
+  if (kod === "dusus") return "negative";
+  return "neutral";
 }
 
 export function HareketKart({ sembol, pazar }: HareketKartProps) {
@@ -113,28 +115,33 @@ export function HareketKart({ sembol, pazar }: HareketKartProps) {
 
   // Anahtar DİZGİ (`useIstek` nesne anahtarı kabul etmiyor) ve PAZARI
   // taşıyor: aynı sembolün iki pazarı aynı anahtara düşmesin.
-  const { durum, veri, hata, yenile } = useIstek(cagri, sembol + '|neden|' + pazar, {
-    etkin: Boolean(sembol),
-  });
+  const { durum, veri, hata, yenile } = useIstek(
+    cagri,
+    sembol + "|neden|" + pazar,
+    {
+      etkin: Boolean(sembol),
+    },
+  );
 
   const govde: NedenResponse | null = veri ?? null;
 
   return (
     <Card
-      title="🧭 Neden hareket ediyor?"
-      subtitle="Bugünkü değişim, aynı sembolün manşet akışının yönüyle karşılaştırılıyor."
-      right={<Pill label="skora girmez" tone="info" glyph={null} size="sm" />}>
+      title="🧭 Why is it moving?"
+      subtitle="Today’s move compared with the direction of this ticker’s headline flow."
+      right={<Pill label="not scored" tone="info" glyph={null} size="sm" />}
+    >
       <Durum
         durum={durum}
         hata={hata}
         yenile={yenile}
         iskelet={3}
         sekil="satir"
-        bosMetin="Sembol bekleniyor."
+        bosMetin="Waiting for a ticker."
         kartsiz
       />
 
-      {durum === 'veri' && govde ? <Govde g={govde} /> : null}
+      {durum === "veri" && govde ? <Govde g={govde} /> : null}
     </Card>
   );
 }
@@ -158,27 +165,34 @@ function Govde({ g }: { g: NedenResponse }) {
       </View>
 
       <Satir
-        etiket="Bugünkü değişim"
+        etiket="Today’s change"
         deger={yuzdeMetni(g.yuzde)}
         not={
-          NEDEN_HAREKET_SOZLUK[g.hareketKod] + ' · ' + NEDEN_YON_SOZLUK[g.yonKod]
+          NEDEN_HAREKET_SOZLUK[g.hareketKod] +
+          " · " +
+          NEDEN_YON_SOZLUK[g.yonKod]
         }
       />
 
       <View style={styles.rozetler}>
         <Pill label={g.hareketKod} tone="neutral" glyph={null} size="sm" />
-        <Pill label={g.yonKod} tone={yonTonu(g.yonKod)} glyph={null} size="sm" />
+        <Pill
+          label={g.yonKod}
+          tone={yonTonu(g.yonKod)}
+          glyph={null}
+          size="sm"
+        />
       </View>
 
       {/* Fiyat ve önceki kapanış: yüzdenin NEYDEN çıktığı görünsün. */}
       <Satir
-        etiket="Fiyat · önceki kapanış"
-        deger={sayiMetni(g.fiyat) + ' · ' + sayiMetni(g.oncekiKapanis)}
+        etiket="Price · prev close"
+        deger={sayiMetni(g.fiyat) + " · " + sayiMetni(g.oncekiKapanis)}
         not={
-          (g.paraBirimi ? g.paraBirimi + ' — ' : '') +
+          (g.paraBirimi ? g.paraBirimi + " — " : "") +
           (g.gecikmeli
-            ? 'Kota GECİKMELİ geldi, canlı değil.'
-            : 'Üst kaynağın verdiği son kota.')
+            ? "Quote is DELAYED, not live."
+            : "Latest upstream quote.")
         }
       />
 
@@ -186,64 +200,65 @@ function Govde({ g }: { g: NedenResponse }) {
       {g.haber ? (
         <>
           <Satir
-            etiket="Manşet akışı"
+            etiket="Headline flow"
             deger={
               g.haberYonKod
                 ? NEDEN_HABER_YON_SOZLUK[g.haberYonKod]
-                : 'Yön ölçülemedi'
+                : "Direction unavailable"
             }
             not={
               sayiMetni(g.haber.adet) +
-              ' manşet tarandı · sorgu: ' +
+              " headlines scanned · query: " +
               g.haber.sorgu
             }
           />
           {/* SAPMA EKRANDA YAZILI: taşıyıcı manşet ÖZETİ vermiyor, bu
               yüzden uç puanı web puanından sapabilir. */}
           <Text style={[type.micro, { color: colors.textDim }]}>
-            {'Puanlanan alan: ' +
-              (g.haber.alan.length ? g.haber.alan.join(' · ') : EMPTY) +
-              ' — manşet özeti okunmadığı için bu puan web sürümünden sapabilir.'}
+            {"Scored field: " +
+              (g.haber.alan.length ? g.haber.alan.join(" · ") : EMPTY) +
+              " — headline summaries not read, so this score may differ from the web version."}
           </Text>
         </>
       ) : (
         <Text style={[type.micro, { color: colors.textDim }]}>
-          Manşet akışının yönü ÖLÇÜLEMEDİ — bu yüzden hareket haberle
-          karşılaştırılmadı.
+          Headline direction could NOT be measured — so the move was not
+          compared with the news.
         </Text>
       )}
 
       {g.basliklar.length ? (
         <Katlanir
-          baslik="Manşetleri tek tek gör"
-          ozet={sayiMetni(g.basliklar.length) + ' manşet'}>
+          baslik="See each headline"
+          ozet={sayiMetni(g.basliklar.length) + " headlines"}
+        >
           <View style={styles.govde}>
             {g.basliklar.map((b, i) => (
-              <BaslikSatiri b={b} key={String(b.adres) + '|' + i} />
+              <BaslikSatiri b={b} key={String(b.adres) + "|" + i} />
             ))}
           </View>
         </Katlanir>
       ) : (
-        <VeriYok kartsiz metin="Bu sembol için sinyalli manşet bulunamadı." />
+        <VeriYok kartsiz metin="No signal headlines found for this ticker." />
       )}
 
       {/* SESSİZ KIRPMA YOK: atılan manşet sayısı ve iki sayaç yazılı. */}
       <Text style={[type.micro, { color: colors.textDim }]}>
-        {'Listeye girmeyen sinyalli manşet: ' +
+        {"Signal headlines not listed: " +
           sayiMetni(g.atilan) +
-          ' · fiyat isteği ' +
+          " · price requests " +
           sayiMetni(g.sayac.fiyat.basari) +
-          '/' +
+          "/" +
           sayiMetni(g.sayac.fiyat.istek) +
-          ' · haber isteği ' +
+          " · news requests " +
           sayiMetni(g.sayac.haber.basari) +
-          '/' +
+          "/" +
           sayiMetni(g.sayac.haber.istek)}
       </Text>
 
       {!g.tam ? (
         <Text style={[type.micro, { color: colors.textDim }]}>
-          Kaynaklardan biri okunamadı — bu ölçüm EKSİK.
+          One of the sources could not be read — this measurement is INCOMPLETE.
         </Text>
       ) : null}
 
@@ -253,8 +268,8 @@ function Govde({ g }: { g: NedenResponse }) {
       ) : null}
 
       <Text style={[type.micro, { color: colors.textFaint }]}>
-        Yalnız bilgi: teknik ya da temel skora GİRMEZ. Yönlerin aynı
-        tarafta olması, haberin fiyatı oynattığı anlamına GELMEZ.
+        Info only: NOT part of the technical or fundamental score. Same-side
+        direction does NOT mean the news moved the price.
       </Text>
     </View>
   );
@@ -263,9 +278,13 @@ function Govde({ g }: { g: NedenResponse }) {
 /** Tek manşet. Başlık ÜST KAYNAĞIN yazdığı gibi basılıyor. */
 function BaslikSatiri({ b }: { b: NedenBaslik }) {
   const { colors } = useTheme();
-  const alt = [b.kaynak, b.tarih, b.kutupKod ? NEDEN_KUTUP_SOZLUK[b.kutupKod] : null]
+  const alt = [
+    b.kaynak,
+    b.tarih,
+    b.kutupKod ? NEDEN_KUTUP_SOZLUK[b.kutupKod] : null,
+  ]
     .filter(Boolean)
-    .join(' · ');
+    .join(" · ");
 
   return (
     <Pressable
@@ -273,11 +292,14 @@ function BaslikSatiri({ b }: { b: NedenBaslik }) {
       onPress={() => {
         if (b.adres) void Linking.openURL(b.adres).catch(() => {});
       }}
-      hitSlop={6}>
+      hitSlop={6}
+    >
       <Text style={[type.body, { color: b.adres ? colors.info : colors.text }]}>
         {b.baslik ?? EMPTY}
       </Text>
-      {alt ? <Text style={[type.micro, { color: colors.textFaint }]}>{alt}</Text> : null}
+      {alt ? (
+        <Text style={[type.micro, { color: colors.textFaint }]}>{alt}</Text>
+      ) : null}
     </Pressable>
   );
 }
@@ -285,11 +307,11 @@ function BaslikSatiri({ b }: { b: NedenBaslik }) {
 const styles = StyleSheet.create({
   // SALT SUNUM ölçüleri — hesap yok.
   govde: { gap: space.xs },
-  rozetler: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  rozetler: { flexDirection: "row", flexWrap: "wrap", gap: space.xs },
   ustSatir: {
-    alignItems: 'center',
-    flexDirection: 'row',
+    alignItems: "center",
+    flexDirection: "row",
     gap: space.xs,
-    justifyContent: 'space-between',
+    justifyContent: "space-between",
   },
 });

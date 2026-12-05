@@ -56,30 +56,30 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useCallback } from "react";
+import { StyleSheet, Text, View } from "react-native";
 
-import { Satir } from './Satir';
-import { fetchDeger, useIstek, type MetalTur } from '@/api';
-import { Card, Durum, Pill, ScoreGauge, VeriYok } from '@/components';
-import { formatOran, formatScore } from '@/lib/format';
-import { space, type, useTheme } from '@/theme';
+import { Satir } from "./Satir";
+import { fetchDeger, useIstek, type MetalTur } from "@/api";
+import { Card, Durum, Pill, ScoreGauge, VeriYok } from "@/components";
+import { formatOran, formatScore } from "@/lib/format";
+import { space, type, useTheme } from "@/theme";
 
 /**
  * Yahoo vadeli sembolü → motorun metal anahtarı. Webin `METAL_YSYM`
  * eşlemesinin aynası (başlıktaki gerekçe). YALNIZ ad eşlemesi.
  */
 const METAL_SEMBOL: Record<string, MetalTur> = {
-  'GC=F': 'gram-altin',
-  'SI=F': 'gumus',
-  'PL=F': 'platin',
+  "GC=F": "gram-altin",
+  "SI=F": "gumus",
+  "PL=F": "platin",
 };
 
 /** Motor anahtarı → Türkçe ad. Ad çevirisi; eşik/ağırlık TAŞIMAZ. */
 const METAL_AD: Record<MetalTur, string> = {
-  'gram-altin': 'Gram altın',
-  gumus: 'Gümüş',
-  platin: 'Platin',
+  "gram-altin": "Gram altın",
+  gumus: "Gümüş",
+  platin: "Platin",
 };
 
 /**
@@ -87,8 +87,12 @@ const METAL_AD: Record<MetalTur, string> = {
  * DIŞA AÇIK: ekran, kartı hiç basmamaya karar vermek için aynı eşlemeyi
  * kullanıyor; iki yerde iki tablo tutmak ikisinin ayrışması demekti.
  */
-export function degerTuruOf(sembol: string | null | undefined): MetalTur | null {
-  const s = String(sembol ?? '').trim().toUpperCase();
+export function degerTuruOf(
+  sembol: string | null | undefined,
+): MetalTur | null {
+  const s = String(sembol ?? "")
+    .trim()
+    .toUpperCase();
   if (!s) return null;
   return METAL_SEMBOL[s] ?? null;
 }
@@ -105,14 +109,14 @@ export function DegerKart({ sembol }: DegerKartProps) {
   const cagri = useCallback(
     (signal: AbortSignal) =>
       // Makro ölçüm GÖNDERİLMİYOR (başlıktaki gerekçe) — `olcumler` yok.
-      fetchDeger({ tur: (tur ?? 'gram-altin') as MetalTur }, { signal }),
+      fetchDeger({ tur: (tur ?? "gram-altin") as MetalTur }, { signal }),
     [tur],
   );
 
   // `etkin: false` → istek hiç atılmaz, durum 'bos' kalır. Metal
   // olmayan sembolde `cagri` ÇAĞRILMAZ; yukarıdaki yedek anahtar yalnız
   // tür kapısını geçmek için duruyor, uca gitmiyor.
-  const { durum, veri, hata, yenile } = useIstek(cagri, tur ?? '', {
+  const { durum, veri, hata, yenile } = useIstek(cagri, tur ?? "", {
     etkin: Boolean(tur),
   });
 
@@ -123,9 +127,9 @@ export function DegerKart({ sembol }: DegerKartProps) {
       <Card title="🏷️ Değer ölçümü" subtitle="Bu uç metal ve kripto ölçüyor.">
         <VeriYok
           metin={
-            'Değer ucu yalnız metal (gram altın · gümüş · platin) ve kripto ölçüyor; ' +
+            "Değer ucu yalnız metal (gram altın · gümüş · platin) ve kripto ölçüyor; " +
             sembol +
-            ' için bir değer ölçümü istenmedi.'
+            " için bir değer ölçümü istenmedi."
           }
           kartsiz
         />
@@ -138,12 +142,20 @@ export function DegerKart({ sembol }: DegerKartProps) {
   return (
     <Card
       title="🏷️ Değer ölçümü"
-      subtitle={METAL_AD[tur] + ' — makro rejim skoru; bileşen ağırlıkları motordan.'}
+      subtitle={
+        METAL_AD[tur] + " — makro rejim skoru; bileşen ağırlıkları motordan."
+      }
       right={
         veri?.cls ? (
-          <Pill label={'bant kodu: ' + veri.cls} tone="neutral" glyph={null} size="sm" />
+          <Pill
+            label={"bant kodu: " + veri.cls}
+            tone="neutral"
+            glyph={null}
+            size="sm"
+          />
         ) : null
-      }>
+      }
+    >
       <Durum
         durum={durum}
         hata={hata}
@@ -154,13 +166,15 @@ export function DegerKart({ sembol }: DegerKartProps) {
         kartsiz
       />
 
-      {durum === 'veri' && veri ? (
+      {durum === "veri" && veri ? (
         <>
           {/* `band` VERİLMİYOR: motorun Türkçe bant metni tele konmadı. */}
           <ScoreGauge score={veri.skor} caption="Değer" />
 
           <Text style={[type.micro, { color: colors.textFaint }]}>
-            {'Türkçe bant metni uca konmadı; yukarıdaki kod motorun kendi bant kodudur.'}
+            {
+              "Türkçe bant metni uca konmadı; yukarıdaki kod motorun kendi bant kodudur."
+            }
           </Text>
 
           {/* Çekince SAYISI: metinleri uç düşürdü, sayı dürüstlük bilgisi. */}
@@ -168,31 +182,35 @@ export function DegerKart({ sembol }: DegerKartProps) {
             etiket="Motorun çekince sayısı"
             not="çekince metinleri uca konmadı"
             deger={String(veri.uyariAdet)}
-            erisimEtiketi={'Motorun çekince sayısı ' + veri.uyariAdet}
+            erisimEtiketi={"Motorun çekince sayısı " + veri.uyariAdet}
           />
 
           {/* Kripto yolunda gelir; metalde gelmez — yoksa satır basılmaz. */}
           {veri.kategori ? (
-            <Satir etiket="Kategori kodu" not="Türkçe adı uca konmadı" deger={veri.kategori} />
+            <Satir
+              etiket="Kategori kodu"
+              not="Türkçe adı uca konmadı"
+              deger={veri.kategori}
+            />
           ) : null}
 
           {bilesenler.length ? (
             <View style={styles.dokum}>
               <Text style={[type.smallBold, { color: colors.text }]}>
-                {bilesenler.length + ' bileşen ölçüldü'}
+                {bilesenler.length + " bileşen ölçüldü"}
               </Text>
               {bilesenler.map((b, i) => (
                 <Satir
                   // Uç bileşene kimlik vermiyor; ad + sıra tek ayırt edici.
-                  key={b.ad + '#' + i}
+                  key={b.ad + "#" + i}
                   etiket={b.ad}
-                  not={'ağırlık ' + formatOran(b.w)}
-                  deger={formatScore(b.skor) + ' /100'}
+                  not={"ağırlık " + formatOran(b.w)}
+                  deger={formatScore(b.skor) + " /100"}
                   erisimEtiketi={
                     b.ad +
-                    ' bileşen skoru ' +
+                    " bileşen skoru " +
                     formatScore(b.skor) +
-                    ', ağırlık ' +
+                    ", ağırlık " +
                     formatOran(b.w)
                   }
                 />
@@ -204,7 +222,9 @@ export function DegerKart({ sembol }: DegerKartProps) {
 
           {/* Eksik girdiyi SUSTURMUYORUZ (başlıktaki gerekçe). */}
           <Text style={[type.micro, { color: colors.textFaint }]}>
-            {'Makro ölçümler (dolar · 10 yıllık faiz · VIX · metaller arası oranlar · bakır · kendi trendi) bu turda gönderilmedi; motor onları nötr aldı ve çekincesine yazdı.'}
+            {
+              "Makro ölçümler (dolar · 10 yıllık faiz · VIX · metaller arası oranlar · bakır · kendi trendi) bu turda gönderilmedi; motor onları nötr aldı ve çekincesine yazdı."
+            }
           </Text>
         </>
       ) : null}

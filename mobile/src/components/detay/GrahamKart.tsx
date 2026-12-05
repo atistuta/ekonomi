@@ -33,12 +33,12 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from "react-native";
 
-import { Satir } from './Satir';
-import type { AnalyzeRow } from '@/api';
-import { Card, OlcemedimKutu, OlcumBaslik, Pill, VeriYok } from '@/components';
-import { formatOran, formatPercent, formatPrice } from '@/lib/format';
+import { Satir } from "./Satir";
+import type { AnalyzeRow } from "@/api";
+import { Card, OlcemedimKutu, OlcumBaslik, Pill, VeriYok } from "@/components";
+import { formatOran, formatPercent, formatPrice } from "@/lib/format";
 import {
   GRAHAM_ALT_BASLIK,
   GRAHAM_ALTINDA,
@@ -61,8 +61,8 @@ import {
   GRAHAM_SAYI_NOTU,
   GRAHAM_USTUNDE,
   GRAHAM_UYARI,
-} from '@/lib/sozluk';
-import { space, type, useTheme } from '@/theme';
+} from "@/lib/sozluk";
+import { space, type, useTheme } from "@/theme";
 
 export type GrahamKartProps = {
   satir: AnalyzeRow;
@@ -76,13 +76,15 @@ export function GrahamKart({ satir }: GrahamKartProps) {
   const graham = satir.analiz?.graham;
 
   const dipnot = (
-    <Text style={[type.micro, styles.dipnot, { color: colors.textFaint }]}>{GRAHAM_UYARI}</Text>
+    <Text style={[type.micro, styles.dipnot, { color: colors.textFaint }]}>
+      {GRAHAM_UYARI}
+    </Text>
   );
 
   // ① Alan HİÇ gelmedi — uç sürümü bu ölçümü üretmiyor.
   if (graham === undefined) {
     return (
-      <Card title={'📐 ' + GRAHAM_BASLIK} subtitle={GRAHAM_ALT_BASLIK}>
+      <Card title={"📐 " + GRAHAM_BASLIK} subtitle={GRAHAM_ALT_BASLIK}>
         <OlcemedimKutu metin={GRAHAM_GONDERILMEDI} />
         {dipnot}
       </Card>
@@ -92,7 +94,7 @@ export function GrahamKart({ satir }: GrahamKartProps) {
   // ② Uç gönderdi, ölçülemedi.
   if (graham === null) {
     return (
-      <Card title={'📐 ' + GRAHAM_BASLIK} subtitle={GRAHAM_ALT_BASLIK}>
+      <Card title={"📐 " + GRAHAM_BASLIK} subtitle={GRAHAM_ALT_BASLIK}>
         <OlcemedimKutu metin={GRAHAM_OLCULEMEDI} />
         {dipnot}
       </Card>
@@ -104,14 +106,23 @@ export function GrahamKart({ satir }: GrahamKartProps) {
     const neden = graham.reason;
     return (
       <Card
-        title={'📐 ' + GRAHAM_BASLIK}
+        title={"📐 " + GRAHAM_BASLIK}
         subtitle={GRAHAM_ALT_BASLIK}
         right={
           neden ? (
-            <Pill label={GRAHAM_NEDEN_ROZET[neden]} tone="neutral" glyph={null} size="sm" />
+            <Pill
+              label={GRAHAM_NEDEN_ROZET[neden]}
+              tone="neutral"
+              glyph={null}
+              size="sm"
+            />
           ) : null
-        }>
-        <VeriYok metin={neden ? GRAHAM_NEDEN_SOZLUK[neden] : GRAHAM_OLCULEMEDI} kartsiz />
+        }
+      >
+        <VeriYok
+          metin={neden ? GRAHAM_NEDEN_SOZLUK[neden] : GRAHAM_OLCULEMEDI}
+          kartsiz
+        />
         {dipnot}
       </Card>
     );
@@ -120,7 +131,7 @@ export function GrahamKart({ satir }: GrahamKartProps) {
   // ④ Ölçüldü. Para birimi pazarın: `index.tsx`'teki eşlemeyle aynı —
   // bilinmiyorsa simge UYDURULMAZ (format.ts `formatPrice`).
   const pazar = graham.market ?? satir.market;
-  const kur = pazar === 'BIST' ? 'TRY' : null;
+  const kur = pazar === "BIST" ? "TRY" : null;
 
   // ALTINDA / ÜSTÜNDE sözcüğü ROZETTEN değil `diffPct`in işaretinden
   // geliyor; ikisi aynı ölçümün iki yüzü ve sözcük motorun sayısını
@@ -130,23 +141,42 @@ export function GrahamKart({ satir }: GrahamKartProps) {
 
   return (
     <Card
-      title={'📐 ' + GRAHAM_BASLIK}
+      title={"📐 " + GRAHAM_BASLIK}
       subtitle={GRAHAM_ALT_BASLIK}
-      right={<Pill label={GRAHAM_ROZET[graham.badge]} tone="neutral" glyph={null} size="sm" />}>
+      right={
+        <Pill
+          label={GRAHAM_ROZET[graham.badge]}
+          tone="neutral"
+          glyph={null}
+          size="sm"
+        />
+      }
+    >
       {/* Konum cümlesi — motorun rozeti, uzun hâli. */}
       <Text style={[type.small, { color: colors.text }]}>
         {GRAHAM_ROZET_SOZLUK[graham.badge]}
       </Text>
 
       <View style={styles.liste}>
-        <Satir etiket={GRAHAM_DEGER_ETIKET} deger={formatPrice(graham.value, kur)} />
+        <Satir
+          etiket={GRAHAM_DEGER_ETIKET}
+          deger={formatPrice(graham.value, kur)}
+        />
         <Satir
           etiket={GRAHAM_FARK_ETIKET}
-          isaret={fark == null ? null : fark < 0 ? '▼' : '▲'}
-          deger={formatPercent(fark, 1) + (yon ? ' ' + yon : '')}
-          erisimEtiketi={GRAHAM_FARK_ETIKET + ' ' + formatPercent(fark, 1) + (yon ? ' ' + yon : '')}
+          isaret={fark == null ? null : fark < 0 ? "▼" : "▲"}
+          deger={formatPercent(fark, 1) + (yon ? " " + yon : "")}
+          erisimEtiketi={
+            GRAHAM_FARK_ETIKET +
+            " " +
+            formatPercent(fark, 1) +
+            (yon ? " " + yon : "")
+          }
         />
-        <Satir etiket={GRAHAM_CARPAN_ETIKET} deger={formatOran(graham.impliedPE, 1)} />
+        <Satir
+          etiket={GRAHAM_CARPAN_ETIKET}
+          deger={formatOran(graham.impliedPE, 1)}
+        />
         <Satir
           etiket={GRAHAM_BUYUME_ETIKET}
           deger={formatPercent(graham.gUsed, 1)}
@@ -155,10 +185,19 @@ export function GrahamKart({ satir }: GrahamKartProps) {
         {/* Ham büyüme YALNIZ kırpma varken basılıyor: kırpma yoksa
             `gRaw` ile `gUsed` aynı sayıdır, iki satır gürültü olurdu. */}
         {graham.gClamped ? (
-          <Satir etiket={GRAHAM_HAM_BUYUME_ETIKET} deger={formatPercent(graham.gRaw, 1)} />
+          <Satir
+            etiket={GRAHAM_HAM_BUYUME_ETIKET}
+            deger={formatPercent(graham.gRaw, 1)}
+          />
         ) : null}
-        <Satir etiket={GRAHAM_HBK_ETIKET} deger={formatPrice(graham.eps, kur)} />
-        <Satir etiket={GRAHAM_DDB_ETIKET} deger={formatPrice(graham.bvps, kur)} />
+        <Satir
+          etiket={GRAHAM_HBK_ETIKET}
+          deger={formatPrice(graham.eps, kur)}
+        />
+        <Satir
+          etiket={GRAHAM_DDB_ETIKET}
+          deger={formatPrice(graham.bvps, kur)}
+        />
       </View>
 
       {/* Graham Sayısı AYRI bir ölçüt — kendi bölüm başlığıyla, ki
@@ -167,10 +206,15 @@ export function GrahamKart({ satir }: GrahamKartProps) {
       {graham.grahamNumber != null ? (
         <View style={styles.bolum}>
           <OlcumBaslik baslik={GRAHAM_SAYI_ETIKET} not={GRAHAM_SAYI_NOTU} />
-          <Satir etiket={GRAHAM_SAYI_ETIKET} deger={formatPrice(graham.grahamNumber, kur)} />
+          <Satir
+            etiket={GRAHAM_SAYI_ETIKET}
+            deger={formatPrice(graham.grahamNumber, kur)}
+          />
           <Satir
             etiket={GRAHAM_FARK_ETIKET}
-            isaret={graham.gnDiffPct == null ? null : graham.gnDiffPct < 0 ? '▼' : '▲'}
+            isaret={
+              graham.gnDiffPct == null ? null : graham.gnDiffPct < 0 ? "▼" : "▲"
+            }
             deger={formatPercent(graham.gnDiffPct, 1)}
           />
         </View>

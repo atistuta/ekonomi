@@ -52,18 +52,17 @@ export type SeritKartProps = Record<string, never>;
 
 /** Fiyatın NEREDEN geldiği yazılı: hangi ölçüm, yoksa tanım gereği. */
 const KAYNAK_ADI: Readonly<Record<string, string>> = {
-  kur: 'kur ucu',
-  kripto: 'kripto ucu',
-  degisim: 'değişim ucu',
-  elle: 'elle girilen',
-  nakit: 'tanım gereği 1',
+  kur: 'FX source',
+  kripto: 'crypto source',
+  degisim: 'quote source',
+  elle: 'entered manually',
+  nakit: '1 by definition',
 };
 
 function SeritKutu({ kalem }: { kalem: SeritKalem }) {
   const { colors } = useTheme();
   const d = kalem.degisimPct;
-  const renk =
-    d == null ? colors.textDim : d < 0 ? colors.negative : colors.positive;
+  const renk = d == null ? colors.textDim : d < 0 ? colors.negative : colors.positive;
 
   return (
     <View style={[styles.kutu, { borderColor: colors.border }]}>
@@ -75,7 +74,7 @@ function SeritKutu({ kalem }: { kalem: SeritKalem }) {
       </Text>
       <Text style={[type.micro, { color: renk }]} numberOfLines={1}>
         {/* YÜZDE PUAN, uçtan geldiği gibi; işaret ekran kararı. */}
-        {d == null ? 'değişim —' : (d > 0 ? '+' : '') + d.toFixed(2) + '%'}
+        {d == null ? 'chg —' : (d > 0 ? '+' : '') + d.toFixed(2) + '%'}
       </Text>
     </View>
   );
@@ -120,41 +119,30 @@ export function SeritKart() {
 
   return (
     <Card
-      title="📈 Fiyat şeridi"
-      subtitle="Gram altın · döviz · kripto ve bu cihazda iğnelediğin göstergeler. Toplam ALINMIYOR: kalemler farklı para biriminde."
+      title="Price strip"
+      subtitle="US tickers you pinned on this device. Prices only — no totals."
       right={
         <Pill
-          label={
-            mesgul
-              ? 'ölçülüyor…'
-              : olculen + '/' + (sonuc?.kalemler.length ?? 0) + ' ölçüldü'
-          }
+          label={mesgul ? 'loading…' : olculen + '/' + (sonuc?.kalemler.length ?? 0) + ' priced'}
           tone={mesgul ? 'neutral' : olculen ? 'info' : 'negative'}
           glyph={null}
           size="sm"
         />
-      }
-    >
+      }>
       <View style={styles.govde}>
         {!hazir ? (
-          <Text style={[type.small, { color: colors.textDim }]}>
-            Cihazdaki gösterge kaydı okunuyor…
-          </Text>
+          <Text style={[type.small, { color: colors.textDim }]}>Reading pinned tickers…</Text>
         ) : sonuc == null ? (
-          <Text style={[type.small, { color: colors.textDim }]}>
-            Fiyatlar ölçülüyor…
-          </Text>
+          <Text style={[type.small, { color: colors.textDim }]}>Loading prices…</Text>
         ) : sonuc.kalemler.length === 0 ? (
           <Text style={[type.body, { color: colors.text }]}>
-            Şeritte gösterilecek kalem yok: yerleşik kalemlerin hepsi bu cihazda
-            gizlenmiş ve iğnelenmiş özel gösterge de yok.
+            Nothing pinned yet. Pin a US ticker below to see it here.
           </Text>
         ) : (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.serit}
-          >
+            contentContainerStyle={styles.serit}>
             {sonuc.kalemler.map((k) => (
               <SeritKutu key={k.id} kalem={k} />
             ))}
@@ -162,50 +150,39 @@ export function SeritKart() {
         )}
 
         {sonuc?.hata ? (
-          <Text style={[type.micro, { color: colors.negative }]}>
-            {sonuc.hata}
-          </Text>
+          <Text style={[type.micro, { color: colors.negative }]}>{sonuc.hata}</Text>
         ) : null}
 
         {Object.keys(sebepSayisi).map((sebep) => (
           <Text key={sebep} style={[type.micro, { color: colors.textDim }]}>
-            {sebepSayisi[sebep] + ' kalem: ' + sebep}
+            {sebepSayisi[sebep] + ' item(s): ' + sebep}
           </Text>
         ))}
 
         {sonuc && sonuc.uyarilar.length ? (
-          <Katlanir baslik="Uçların uyarıları">
+          <Katlanir baslik="Source notices">
             {sonuc.uyarilar.map((u, i) => (
-              <Text
-                key={String(i)}
-                style={[type.micro, { color: colors.textDim }]}
-              >
+              <Text key={String(i)} style={[type.micro, { color: colors.textDim }]}>
                 {u}
               </Text>
             ))}
           </Katlanir>
         ) : null}
 
-        <Katlanir baslik="Bu şeritte ölçülmeyen">
+        <Katlanir baslik="About this strip">
           <Text style={[type.micro, { color: colors.textFaint }]}>
-            {'Kaynak etiketleri: ' +
+            {'Sources: ' +
               Object.keys(KAYNAK_ADI)
                 .map((k) => k + ' = ' + KAYNAK_ADI[k])
                 .join(' · ') +
               '.'}
           </Text>
           <Text style={[type.micro, { color: colors.textFaint }]}>
-            {'BIST/ABD göstergesi iğneleme ve kaldırma artık bu ekranda: ' +
-              'aşağıdaki "Şeride gösterge iğnele" kartı. HENÜZ YOK: döviz, ' +
-              'metal ve kripto iğneleme (katalog native\'de yok) ile ' +
-              'yerleşik gösterge gizleme/geri getirme — bu ikisi yalnız ' +
-              'webde. Gösterge kaydı buluta GÖNDERİLMİYOR, cihazda kalıyor; ' +
-              'webde iğnelenen bu cihaza GELMEZ. Fon (TEFAS) kalemi için ' +
-              'fiyat ucu yok.'}
+            {'Pin or remove tickers with the card below. Pins stay on this ' +
+              'device and are not synced.'}
           </Text>
           <Text style={[type.micro, { color: colors.textFaint }]}>
-            Şerit toplamı, kur çevrimi ve dönem grafiği bu kartta yok. Bilgi
-            amaçlıdır, yatırım tavsiyesi değildir.
+            For informational purposes only. Not investment advice.
           </Text>
         </Katlanir>
       </View>

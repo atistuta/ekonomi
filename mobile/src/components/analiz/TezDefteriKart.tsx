@@ -72,22 +72,22 @@ type Ton = 'positive' | 'negative' | 'neutral' | 'vurgu' | 'info';
 
 /** Dayanak durumunun düz-dil karşılığı — renk tek ayırt edici değil. */
 const DAYANAK_SOZ: Record<Tez['pillars'][number]['status'], { soz: string; ton: Ton }> = {
-  ok: { soz: 'sağlam', ton: 'positive' },
-  watch: { soz: 'izlemede', ton: 'vurgu' },
-  bad: { soz: 'bozuldu', ton: 'negative' },
+  ok: { soz: 'intact', ton: 'positive' },
+  watch: { soz: 'watching', ton: 'vurgu' },
+  bad: { soz: 'broken', ton: 'negative' },
 };
 
 /** Günlük satırının etkisi (web `imp`: p/z/n). */
 const ETKI_SOZ: Record<string, { soz: string; ton: Ton }> = {
-  p: { soz: 'olumlu', ton: 'positive' },
-  z: { soz: 'nötr', ton: 'neutral' },
-  n: { soz: 'olumsuz', ton: 'negative' },
+  p: { soz: 'positive', ton: 'positive' },
+  z: { soz: 'neutral', ton: 'neutral' },
+  n: { soz: 'negative', ton: 'negative' },
 };
 
 const KONVIKSIYON_SOZ: Record<Tez['conviction'], string> = {
-  hi: 'Yüksek',
-  mid: 'Orta',
-  lo: 'Düşük',
+  hi: 'High',
+  mid: 'Medium',
+  lo: 'Low',
 };
 
 /** BIST sembolünün uçta göründüğü hâli (sonek silinmiş). */
@@ -104,7 +104,7 @@ export function TezDefteriKart({ onerilenSembol }: TezDefteriKartProps) {
   return (
     <Card
       title="📓 Tez defteri"
-      subtitle="Senin kendi notların — uygulamanın önerisi değil. Bu cihazda saklanır."
+      subtitle="Your own notes — not a recommendation from the app. Stored on this device."
       right={
         <Dugme
           label={formAcik ? 'Formu kapat' : '＋ Yeni tez'}
@@ -130,7 +130,8 @@ export function TezDefteriKart({ onerilenSembol }: TezDefteriKartProps) {
 
       {tezler.length === 0 ? (
         <Text style={[type.small, { color: colors.textDim }]}>
-          Defter boş — ＋ Yeni tez ile bir hisse için kendi tezini yaz. Skor motoruna dokunmaz.
+          Notebook is empty — use ＋ New thesis to write your own thesis for a ticker. It does not
+          affect the score engine.
         </Text>
       ) : (
         tezler.map((tez) => (
@@ -162,7 +163,7 @@ function TezForm({
   onBitti: () => void;
 }) {
   const { colors } = useTheme();
-  const [sembol, setSembol] = useState(duzenlenen?.symbol ?? (onerilenSembol ?? ''));
+  const [sembol, setSembol] = useState(duzenlenen?.symbol ?? onerilenSembol ?? '');
   const [pozisyon, setPozisyon] = useState<Tez['position']>(duzenlenen?.position ?? 'long');
   const [konviksiyon, setKonviksiyon] = useState<Tez['conviction']>(
     duzenlenen?.conviction ?? 'mid',
@@ -175,7 +176,9 @@ function TezForm({
   const [hedef, setHedef] = useState(duzenlenen?.target != null ? String(duzenlenen.target) : '');
   const [cikis, setCikis] = useState(duzenlenen?.stop != null ? String(duzenlenen.stop) : '');
   const [katalizorlar, setKatalizorlar] = useState(
-    (duzenlenen?.catalysts ?? []).map((k) => (k.date ? k.date + ' | ' + k.text : k.text)).join('\n'),
+    (duzenlenen?.catalysts ?? [])
+      .map((k) => (k.date ? k.date + ' | ' + k.text : k.text))
+      .join('\n'),
   );
   const [bildirim, setBildirim] = useState<string | null>(null);
 
@@ -211,13 +214,13 @@ function TezForm({
   return (
     <View style={[styles.form, { borderColor: colors.border }]}>
       <Text style={[type.smallBold, { color: colors.text }]}>
-        {duzenlenen ? duzenlenen.symbol + ' tezini düzenle' : 'Yeni tez'}
+        {duzenlenen ? duzenlenen.symbol + ' — edit thesis' : 'New thesis'}
       </Text>
 
-      <Alan etiket="Hisse kodu">
+      <Alan etiket="Ticker">
         {duzenlenen ? (
           <Text style={[type.body, { color: colors.textDim }]}>
-            {duzenlenen.symbol + ' — tez hissesi değiştirilemez, yeni tez aç.'}
+            {duzenlenen.symbol + ' — the ticker cannot be changed; open a new thesis.'}
           </Text>
         ) : (
           <TextInput
@@ -226,12 +229,12 @@ function TezForm({
               setSembol(t.toUpperCase());
               setBildirim(null);
             }}
-            placeholder="Kod (ör. THYAO.IS)"
+            placeholder="Ticker (e.g. AAPL)"
             placeholderTextColor={colors.textFaint}
             autoCorrect={false}
             autoCapitalize="characters"
             maxLength={12}
-            accessibilityLabel="Tez açılacak hisse kodu"
+            accessibilityLabel="Ticker for the new thesis"
             style={[
               styles.alan,
               type.body,
@@ -245,17 +248,17 @@ function TezForm({
         )}
       </Alan>
 
-      <Alan etiket="Pozisyon">
+      <Alan etiket="Position">
         <View style={styles.secici}>
           <Dugme
-            label="Uzun"
+            label="Long"
             size="sm"
             variant={pozisyon === 'long' ? 'solid' : 'outline'}
             tone="neutral"
             onPress={() => setPozisyon('long')}
           />
           <Dugme
-            label="Kısa"
+            label="Short"
             size="sm"
             variant={pozisyon === 'short' ? 'solid' : 'outline'}
             tone="neutral"
@@ -264,7 +267,7 @@ function TezForm({
         </View>
       </Alan>
 
-      <Alan etiket="Konviksiyon">
+      <Alan etiket="Conviction">
         <View style={styles.secici}>
           {(['hi', 'mid', 'lo'] as const).map((k) => (
             <Dugme
@@ -279,45 +282,45 @@ function TezForm({
         </View>
       </Alan>
 
-      <Alan etiket="Tez cümlesi (1–2 cümle)">
+      <Alan etiket="Thesis statement (1–2 sentences)">
         <CokSatir
           value={cumle}
           onChangeText={(t) => {
             setCumle(t);
             setBildirim(null);
           }}
-          placeholder="Neden bu hisse?"
-          a11y="Tez cümlesi"
+          placeholder="Why this stock?"
+          a11y="Thesis statement"
         />
       </Alan>
 
-      <Alan etiket="Dayanaklar (her satır bir madde)">
+      <Alan etiket="Pillars (one per line)">
         <CokSatir
           value={dayanaklar}
           onChangeText={setDayanaklar}
-          placeholder={'Her satıra bir dayanak'}
-          a11y="Tezin dayanakları"
+          placeholder={'One pillar per line'}
+          a11y="Thesis pillars"
         />
       </Alan>
 
-      <Alan etiket="Tezi bozacak riskler (her satır bir madde)">
+      <Alan etiket="Risks that would break the thesis (one per line)">
         <CokSatir
           value={riskler}
           onChangeText={setRiskler}
-          placeholder={'Her satıra bir risk'}
-          a11y="Tezi bozacak riskler"
+          placeholder={'One risk per line'}
+          a11y="Thesis risks"
         />
       </Alan>
 
-      <Alan etiket="🎯 Hedef fiyat">
+      <Alan etiket="🎯 Target price">
         <TextInput
           value={hedef}
           onChangeText={setHedef}
-          placeholder="Senin hedefin"
+          placeholder="Your target"
           placeholderTextColor={colors.textFaint}
           keyboardType="decimal-pad"
           maxLength={14}
-          accessibilityLabel="Kendi hedef fiyatın"
+          accessibilityLabel="Your own target price"
           style={[
             styles.alan,
             type.body,
@@ -326,15 +329,15 @@ function TezForm({
         />
       </Alan>
 
-      <Alan etiket="🛑 Çıkış fiyatı">
+      <Alan etiket="🛑 Exit price">
         <TextInput
           value={cikis}
           onChangeText={setCikis}
-          placeholder="Senin çıkış seviyen"
+          placeholder="Your exit level"
           placeholderTextColor={colors.textFaint}
           keyboardType="decimal-pad"
           maxLength={14}
-          accessibilityLabel="Kendi çıkış fiyatın"
+          accessibilityLabel="Your own exit price"
           style={[
             styles.alan,
             type.body,
@@ -343,32 +346,32 @@ function TezForm({
         />
       </Alan>
 
-      <Alan etiket="Katalizörler (opsiyonel — her satır &quot;Tarih | açıklama&quot;)">
+      <Alan etiket='Catalysts (optional — one per line, "Date | description")'>
         <CokSatir
           value={katalizorlar}
           onChangeText={setKatalizorlar}
-          placeholder={'2026-02-10 | bilanço'}
-          a11y="Manuel katalizörler"
+          placeholder={'2026-02-10 | earnings'}
+          a11y="Manual catalysts"
         />
       </Alan>
 
       {/* DÜRÜST ALTYAZI: web burada yüzde uzaklığı kendi hesaplıyor;
           native o hesabı yapmıyor ve bunu saklamıyor. */}
       <Text style={[type.micro, { color: colors.textDim }]}>
-        Bunlar senin kendi hedeflerin — uygulamanın önerisi değil. Hedefe yüzde kaç kaldığı
-        BASILMAZ: o hesap motorun işi, istemcide yapılmıyor.
+        These are your own targets — not a recommendation from the app. Distance to target is NOT
+        shown: that math belongs to the engine, not the client.
       </Text>
 
       {bildirim ? <Text style={[type.small, { color: colors.negative }]}>{bildirim}</Text> : null}
 
       <View style={styles.eylemler}>
         <Dugme
-          label={duzenlenen ? 'Değişikliği kaydet' : 'Tezi kaydet'}
+          label={duzenlenen ? 'Save changes' : 'Save thesis'}
           size="sm"
           disabled={!sembol.trim() || !cumle.trim()}
           onPress={kaydet}
         />
-        <Dugme label="Vazgeç" size="sm" variant="outline" tone="neutral" onPress={onBitti} />
+        <Dugme label="Cancel" size="sm" variant="outline" tone="neutral" onPress={onBitti} />
       </View>
     </View>
   );
@@ -389,7 +392,7 @@ function TezBlogu({ tez, onDuzenle }: { tez: Tez; onDuzenle: () => void }) {
   const kur = tez.market === 'BIST' ? 'TRY' : null;
 
   const yaz = (sozu: Promise<{ ok: boolean; mesaj?: string }>) => {
-    void sozu.then((s) => setBildirim(s.ok ? null : (s.mesaj ?? 'Yazılamadı.')));
+    void sozu.then((s) => setBildirim(s.ok ? null : (s.mesaj ?? 'Could not save.')));
   };
 
   return (
@@ -398,13 +401,13 @@ function TezBlogu({ tez, onDuzenle }: { tez: Tez; onDuzenle: () => void }) {
         <Pressable
           style={styles.basliSol}
           accessibilityRole="button"
-          accessibilityLabel={tez.symbol + ' hisse sayfasını aç'}
+          accessibilityLabel={tez.symbol + ' — open stock page'}
           onPress={() => hisseAc(ucSembolu(tez.symbol), tez.market === 'BIST' ? 'BIST' : 'US')}>
           <Text style={[type.bodyBold, { color: colors.text }]} numberOfLines={1}>
             {tez.symbol}
           </Text>
           <Pill
-            label={tez.position === 'short' ? 'Kısa' : 'Uzun'}
+            label={tez.position === 'short' ? 'Short' : 'Long'}
             tone="neutral"
             glyph={null}
             size="sm"
@@ -417,7 +420,7 @@ function TezBlogu({ tez, onDuzenle }: { tez: Tez; onDuzenle: () => void }) {
           />
         </Pressable>
         <Dugme
-          label={acik ? '▾ Kapat' : '▸ Aç'}
+          label={acik ? '▾ Close' : '▸ Open'}
           size="sm"
           variant="outline"
           tone="neutral"
@@ -427,7 +430,7 @@ function TezBlogu({ tez, onDuzenle }: { tez: Tez; onDuzenle: () => void }) {
 
       <Text style={[type.small, { color: colors.text }]}>{tez.thesis}</Text>
       <Text style={[type.micro, { color: colors.textFaint }]}>
-        {'Açıldı ' + tez.created + ' · son güncelleme ' + tez.updated}
+        {'Opened ' + tez.created + ' · last updated ' + tez.updated}
       </Text>
 
       {acik ? (
@@ -437,7 +440,7 @@ function TezBlogu({ tez, onDuzenle }: { tez: Tez; onDuzenle: () => void }) {
           <Text style={[type.smallBold, { color: colors.text }]}>Dayanaklar</Text>
           {tez.pillars.length === 0 ? (
             <Text style={[type.micro, { color: colors.textDim }]}>
-              Dayanak yazılmadı — düzenleyip ekleyebilirsin.
+              No pillars yet — edit to add some.
             </Text>
           ) : (
             tez.pillars.map((p, i) => (
@@ -445,7 +448,7 @@ function TezBlogu({ tez, onDuzenle }: { tez: Tez; onDuzenle: () => void }) {
                 key={p.text + i}
                 style={styles.dayanak}
                 accessibilityRole="button"
-                accessibilityLabel={p.text + ' — durum: ' + DAYANAK_SOZ[p.status].soz + ', değiştir'}
+                accessibilityLabel={p.text + ' — status: ' + DAYANAK_SOZ[p.status].soz + ', change'}
                 onPress={() => yaz(tezDayanakDongu(tez.id, i))}>
                 <Text style={[type.small, { color: colors.text, flex: 1 }]}>{p.text}</Text>
                 <Pill
@@ -460,7 +463,7 @@ function TezBlogu({ tez, onDuzenle }: { tez: Tez; onDuzenle: () => void }) {
 
           <Text style={[type.smallBold, { color: colors.text }]}>Tezi bozacak riskler</Text>
           {tez.risks.length === 0 ? (
-            <Text style={[type.micro, { color: colors.textDim }]}>Risk yazılmadı.</Text>
+            <Text style={[type.micro, { color: colors.textDim }]}>No risks written.</Text>
           ) : (
             tez.risks.map((r, i) => (
               <Text key={r + i} style={[type.small, { color: colors.textDim }]}>
@@ -474,19 +477,19 @@ function TezBlogu({ tez, onDuzenle }: { tez: Tez; onDuzenle: () => void }) {
           <View style={styles.satir}>
             <Text style={[type.small, { color: colors.textDim }]}>🎯 Kendi hedefin</Text>
             <Text style={[type.small, { color: colors.text }]}>
-              {tez.target == null ? 'yazılmadı' : formatPrice(tez.target, kur)}
+              {tez.target == null ? 'not set' : formatPrice(tez.target, kur)}
             </Text>
           </View>
           <View style={styles.satir}>
-            <Text style={[type.small, { color: colors.textDim }]}>🛑 Kendi çıkışın</Text>
+            <Text style={[type.small, { color: colors.textDim }]}>🛑 Your exit</Text>
             <Text style={[type.small, { color: colors.text }]}>
-              {tez.stop == null ? 'yazılmadı' : formatPrice(tez.stop, kur)}
+              {tez.stop == null ? 'not set' : formatPrice(tez.stop, kur)}
             </Text>
           </View>
 
-          <Text style={[type.smallBold, { color: colors.text }]}>Katalizörler</Text>
+          <Text style={[type.smallBold, { color: colors.text }]}>Catalysts</Text>
           {tez.catalysts.length === 0 ? (
-            <Text style={[type.micro, { color: colors.textDim }]}>Katalizör yazılmadı.</Text>
+            <Text style={[type.micro, { color: colors.textDim }]}>No catalysts written.</Text>
           ) : (
             tez.catalysts.map((k, i) => (
               <Text key={k.text + i} style={[type.small, { color: colors.textDim }]}>
@@ -498,7 +501,7 @@ function TezBlogu({ tez, onDuzenle }: { tez: Tez; onDuzenle: () => void }) {
           {/* GÜNLÜK */}
           <View style={styles.baslik}>
             <Text style={[type.smallBold, { color: colors.text }]}>
-              {'Günlük (' + tez.log.length + ')'}
+              {'Journal (' + tez.log.length + ')'}
             </Text>
             <Dugme
               label={notAcik ? 'Not formunu kapat' : '✎ Not ekle'}
@@ -532,11 +535,11 @@ function TezBlogu({ tez, onDuzenle }: { tez: Tez; onDuzenle: () => void }) {
                   setNot(t);
                   setBildirim(null);
                 }}
-                placeholder="Ne değişti?"
-                a11y={tez.symbol + ' tezine günlük notu'}
+                placeholder="What changed?"
+                a11y={tez.symbol + ' thesis journal note'}
               />
               <Dugme
-                label="Notu kaydet"
+                label="Save note"
                 size="sm"
                 disabled={!not.trim()}
                 onPress={() => {
@@ -556,19 +559,19 @@ function TezBlogu({ tez, onDuzenle }: { tez: Tez; onDuzenle: () => void }) {
 
           {tez.log.length === 0 ? (
             <Text style={[type.micro, { color: colors.textDim }]}>
-              Günlük boş — tez değiştikçe not bırak.
+              Journal is empty — add notes as the thesis evolves.
             </Text>
           ) : (
             tez.log.map((g, i) => (
               <View key={g.date + i + g.note} style={styles.gunluk}>
                 <View style={styles.gunlukSol}>
                   <Text style={[type.micro, { color: colors.textFaint }]}>
-                    {g.date + ' · ' + (ETKI_SOZ[g.imp]?.soz ?? 'etki yazılmadı')}
+                    {g.date + ' · ' + (ETKI_SOZ[g.imp]?.soz ?? 'no impact set')}
                   </Text>
                   <Text style={[type.small, { color: colors.text }]}>{g.note}</Text>
                 </View>
                 <Dugme
-                  label="Sil"
+                  label="Delete"
                   size="sm"
                   variant="outline"
                   tone="neutral"
@@ -584,14 +587,14 @@ function TezBlogu({ tez, onDuzenle }: { tez: Tez; onDuzenle: () => void }) {
 
           <View style={styles.eylemler}>
             <Dugme
-              label="✎ Tezi düzenle"
+              label="✎ Edit thesis"
               size="sm"
               variant="outline"
               tone="neutral"
               onPress={onDuzenle}
             />
             <Dugme
-              label={silSoruldu ? 'Silmeyi onayla' : '🗑 Tezi sil'}
+              label={silSoruldu ? 'Confirm delete' : '🗑 Delete thesis'}
               size="sm"
               variant="outline"
               tone={silSoruldu ? 'negative' : 'neutral'}
@@ -607,7 +610,7 @@ function TezBlogu({ tez, onDuzenle }: { tez: Tez; onDuzenle: () => void }) {
           </View>
           {silSoruldu ? (
             <Text style={[type.micro, { color: colors.vurgu }]}>
-              {tez.symbol + ' tezi ve günlüğü silinecek. Onaylamak için düğmeye yeniden bas.'}
+              {tez.symbol + ' thesis and journal will be deleted. Tap the button again to confirm.'}
             </Text>
           ) : null}
         </>

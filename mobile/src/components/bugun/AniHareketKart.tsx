@@ -73,11 +73,7 @@ import {
 } from '@/api';
 import { Card, DISCLAIMER_TEXT, Durum, OlcemedimKutu, Pill, VeriYok } from '@/components';
 import { formatOran, formatPercent, formatPrice } from '@/lib/format';
-import {
-  ANI_HAREKET_ROZET,
-  ANI_HAREKET_SOZLUK,
-  HAREKET_ARIZA_SOZLUK,
-} from '@/lib/sozluk';
+import { ANI_HAREKET_ROZET, ANI_HAREKET_SOZLUK, HAREKET_ARIZA_SOZLUK } from '@/lib/sozluk';
 import { numeric, space, type, useTheme } from '@/theme';
 
 /** Alandan SAYI çıkarır; sayı değilse `null`. `0` SAYIDIR. */
@@ -114,21 +110,17 @@ export function AniHareketKart({ onSembol }: AniHareketKartProps) {
 
   const satirlar: HareketSatir[] = veri?.satirlar ?? [];
   const sayac = veri?.sayac;
-  const ariza = hata?.code
-    ? HAREKET_ARIZA_SOZLUK[hata.code as HareketErrorCode]
-    : undefined;
+  const ariza = hata?.code ? HAREKET_ARIZA_SOZLUK[hata.code as HareketErrorCode] : undefined;
   // Ucun kapalı kümesi ile buradaki kopya AYRIŞIRSA sessiz kalmasın.
   const bilinmeyenKod = (veri?.kodlar ?? []).filter(
     (k) => !(HAREKET_KODLARI as readonly string[]).includes(k),
   );
 
   return (
-    <Card
-      title="⚡ Ani hareket"
-      subtitle="Takip listenin gün içi mumlarında ayrışma ölçümü">
+    <Card title="Sudden Moves" subtitle="Intraday breakouts across your watchlist">
       {hazir && liste.length === 0 ? (
         <Text style={[type.small, { color: colors.textDim }]}>
-          {'Takip listesi boş — Listeler sekmesinden sembol ekleyince ölçüm burada çıkar.'}
+          {'Your watchlist is empty — add tickers in Lists to see readings here.'}
         </Text>
       ) : (
         <>
@@ -139,14 +131,14 @@ export function AniHareketKart({ onSembol }: AniHareketKartProps) {
             kartsiz
             iskelet={3}
             sekil="satir"
-            bosMetin="Ani hareket henüz sorulmadı."
+            bosMetin="Not loaded yet."
           />
 
           {/* Ucun MAKİNE kodu varsa adıyla anılıyor: genel cümle hangi
               kapının kapandığını söylemiyor. */}
           {durum === 'hata' && ariza ? (
             <Text style={[type.micro, { color: colors.textFaint, marginTop: space.xs }]}>
-              {'Uç kodu “' + String(hata?.code) + '”: ' + ariza}
+              {'Error “' + String(hata?.code) + '”: ' + ariza}
             </Text>
           ) : null}
 
@@ -156,22 +148,22 @@ export function AniHareketKart({ onSembol }: AniHareketKartProps) {
                 <OlcemedimKutu
                   kartsiz
                   metin={
-                    'Gün içi mumların hepsi okunamadı. Aşağıdaki satırlar ölçülenlerin ' +
-                    'tamamı değil; hangi sembolde ölçüm eksik kaldığı satır satır yazılı.'
+                    'Not all intraday bars could be read. The rows below are incomplete; ' +
+                    'each row says where data is missing.'
                   }
                 />
               ) : null}
 
               {!satirlar.length ? (
-                <VeriYok kartsiz metin="Uç hiçbir sembol için hareket satırı döndürmedi." />
+                <VeriYok kartsiz metin="No movement rows returned." />
               ) : (
                 <>
                   {/* Kaç satırda `ani` kodu var UÇTA sayıldı; satırlar
                       burada yeniden sayılmıyor. */}
                   <Text style={[type.small, { color: colors.textDim }]}>
                     {veri.aniSayisi === 0
-                      ? 'Ölçüldü: hiçbir sembolde ani hareket kodu çıkmadı.'
-                      : 'Ani hareket kodu çıkan sembol: ' + veri.aniSayisi + '.'}
+                      ? 'Checked: no sudden moves flagged.'
+                      : 'Tickers with a sudden move: ' + veri.aniSayisi + '.'}
                   </Text>
 
                   {satirlar.map((s) => (
@@ -186,31 +178,29 @@ export function AniHareketKart({ onSembol }: AniHareketKartProps) {
 
               {bilinmeyenKod.length ? (
                 <Text style={[type.micro, { color: colors.textFaint }]}>
-                  {'Uç bu kartın tanımadığı kod bildirdi: ' +
-                    bilinmeyenKod.join(' · ') +
-                    ' — cümlesi YOK, kod ham yazılıyor.'}
+                  {'Unrecognized codes: ' + bilinmeyenKod.join(' · ') + ' (shown raw).'}
                 </Text>
               ) : null}
 
               <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
                 {veri.semboller.length +
-                  ' sembol soruldu · ' +
+                  ' requested · ' +
                   satirlar.length +
-                  ' satır döndü' +
+                  ' returned' +
                   (sayac
-                    ? ' · üst kaynak isteği: ' +
+                    ? ' · upstream calls: ' +
                       sayac.istek +
-                      ' (başarı ' +
+                      ' (ok ' +
                       sayac.basari +
-                      ' · hata ' +
+                      ' · error ' +
                       sayac.hata +
-                      ' · zaman aşımı ' +
+                      ' · timeout ' +
                       sayac.zamanAsimi +
-                      ' · kısa gövde ' +
+                      ' · short body ' +
                       sayac.kisa +
                       ')'
                     : '') +
-                  (veri.tam === false ? ' · ölçüm EKSİK' : '') +
+                  (veri.tam === false ? ' · incomplete' : '') +
                   '.'}
               </Text>
 
@@ -223,21 +213,21 @@ export function AniHareketKart({ onSembol }: AniHareketKartProps) {
 
           {kirpilan > 0 ? (
             <Text style={[type.micro, { color: colors.textDim, marginTop: space.sm }]}>
-              {'Takip listesinde ' +
+              {'Your watchlist has ' +
                 liste.length +
-                ' sembol var; uç bir istekte en çok ' +
+                ' tickers; one request takes at most ' +
                 HAREKET_AZAMI_SEMBOL +
-                ' sembol alıyor, bu yüzden ilk ' +
+                ', so the first ' +
                 sorulan.length +
-                ' soruldu — ' +
+                ' were checked — ' +
                 kirpilan +
-                ' sembol bu ölçümün DIŞINDA kaldı.'}
+                ' were left out.'}
             </Text>
           ) : null}
 
           <Text style={[type.micro, { color: colors.textDim, marginTop: space.sm }]}>
-            {'Bu kart yalnız GÜN İÇİ mum ölçümü gösteriyor. Hacim oranı sayı olarak ' +
-              'yazılıyor; uç onun için bir kod üretmiyor, bu kart da ona hüküm bağlamıyor.'}
+            {'Intraday bars only. Volume ratio is shown as a raw number; ' +
+              'no flag or verdict is attached to it.'}
           </Text>
 
           <Text style={[type.micro, { color: colors.textFaint, marginTop: space.md }]}>
@@ -269,7 +259,7 @@ function SatirBlogu({
           {...(onSembol
             ? {
                 accessibilityRole: 'button' as const,
-                accessibilityLabel: satir.symbol + ' — hisse sayfasına git',
+                accessibilityLabel: satir.symbol + ' — open details',
                 onPress: () => onSembol(satir.symbol),
               }
             : null)}
@@ -280,10 +270,10 @@ function SatirBlogu({
         <View style={styles.bosluk} />
         {/* Gecikme RENKLE DEĞİL metinle: uç `gecikmeli` diyorsa yazıyoruz. */}
         {satir.gecikmeli ? (
-          <Pill label="gecikmeli" tone="vurgu" variant="outline" glyph={null} size="sm" />
+          <Pill label="delayed" tone="vurgu" variant="outline" glyph={null} size="sm" />
         ) : null}
         {satir.ok === false ? (
-          <Pill label="ölçülemedi" tone="neutral" variant="outline" glyph={null} size="sm" />
+          <Pill label="unavailable" tone="neutral" variant="outline" glyph={null} size="sm" />
         ) : null}
       </View>
 
@@ -291,23 +281,21 @@ function SatirBlogu({
           yolluyor, biz de tek cümleyle durumu yazıyoruz. */}
       {satir.ok === false ? (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          {'Gün içi mumlar bu sembol için okunamadı — ölçüm yok.'}
+          {'Intraday bars unavailable for this ticker.'}
         </Text>
       ) : (
         <>
           <Text style={[type.micro, styles.num, { color: colors.textDim }]}>
-            {(fiyat == null
-              ? 'fiyat ölçülemedi'
-              : 'fiyat ' + formatPrice(fiyat, satir.currency)) +
+            {(fiyat == null ? 'price unavailable' : 'price ' + formatPrice(fiyat, satir.currency)) +
               ' · ' +
               (onceki == null
-                ? 'önceki kapanış ölçülemedi'
-                : 'önceki kapanış ' + formatPrice(onceki, satir.currency))}
+                ? 'prev close unavailable'
+                : 'prev close ' + formatPrice(onceki, satir.currency))}
           </Text>
 
           <View style={styles.cipler}>
-            <YuzdeCipi satir={satir} alan="gunYuzde" ad="gün" />
-            <YuzdeCipi satir={satir} alan="saatYuzde" ad="son saat" />
+            <YuzdeCipi satir={satir} alan="gunYuzde" ad="day" />
+            <YuzdeCipi satir={satir} alan="saatYuzde" ad="last hour" />
             <OranCipi satir={satir} />
           </View>
 
@@ -328,7 +316,7 @@ function SatirBlogu({
             </View>
           ) : (
             <Text style={[type.micro, { color: colors.textFaint }]}>
-              {'Ölçüldü: bu sembolde kapalı kümeden kod çıkmadı.'}
+              {'Checked: no flags for this ticker.'}
             </Text>
           )}
 
@@ -341,7 +329,7 @@ function SatirBlogu({
           )}
 
           <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
-            {mum == null ? 'ölçülen mum sayısı bildirilmedi' : 'ölçülen mum: ' + mum}
+            {mum == null ? 'bar count not reported' : 'bars: ' + mum}
           </Text>
         </>
       )}
@@ -369,7 +357,7 @@ function YuzdeCipi({
 
   const pct = sayi(satir[alan]);
   if (pct == null) {
-    return <Text style={[type.micro, { color: colors.textFaint }]}>{ad + ': ölçülemedi'}</Text>;
+    return <Text style={[type.micro, { color: colors.textFaint }]}>{ad + ': unavailable'}</Text>;
   }
 
   return (
@@ -400,7 +388,7 @@ function OranCipi({ satir }: { satir: HareketSatir }) {
   const r = sayi(satir.rvol);
   if (r == null) {
     return (
-      <Text style={[type.micro, { color: colors.textFaint }]}>{'hacim oranı: ölçülemedi'}</Text>
+      <Text style={[type.micro, { color: colors.textFaint }]}>{'volume ratio: unavailable'}</Text>
     );
   }
 
@@ -408,7 +396,7 @@ function OranCipi({ satir }: { satir: HareketSatir }) {
     <View style={styles.olcum}>
       <Text style={[type.micro, { color: colors.textDim }]}>hacim oranı</Text>
       <Text style={[type.smallBold, styles.num, { color: colors.text }]}>
-        {formatOran(r) + ' kat'}
+        {formatOran(r) + '×'}
       </Text>
     </View>
   );

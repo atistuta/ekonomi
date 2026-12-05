@@ -166,8 +166,8 @@ export function MomentumKart({
 
   return (
     <Card
-      title="⚡ Momentum girişi"
-      subtitle="Rejim kararı MOTORUN; banda boşluk KESİR olarak yazılı (0,0500 = yüzde 5)">
+      title="Momentum entries"
+      subtitle="Regime call is the engine's; gap to band shown as a FRACTION (0.0500 = 5%)">
       <Durum
         durum={durum}
         hata={hata}
@@ -175,7 +175,7 @@ export function MomentumKart({
         kartsiz
         iskelet={2}
         sekil="sira"
-        bosMetin="Takip listesi boş. Arama sekmesinden sembol ekle."
+        bosMetin="Your watchlist is empty. Add symbols from the Search tab."
       />
 
       {durum === 'veri' ? (
@@ -184,10 +184,10 @@ export function MomentumKart({
               okunuyor. "Rejim açık" bir yön ya da kesinlik iddiası
               değil; motorun trend gücü + banda boşluk okuması. */}
           <View style={[styles.uyari, { borderColor: colors.border }]}>
-            <Pill label="rejim ≠ kesinlik" tone="info" glyph={null} size="sm" />
+            <Pill label="regime ≠ certainty" tone="info" glyph={null} size="sm" />
             <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>
-              “Rejim açık”, motorun trend gücü ve banda boşluk ölçümünün birlikte okunması
-              demek. Yön iddiası ya da giriş emri DEĞİLDİR; eşikler motorda.
+              “Regime on” means engine trend strength and gap-to-band readings agree. It is NOT a
+              directional call or an entry order; thresholds live in the engine.
             </Text>
           </View>
 
@@ -197,14 +197,14 @@ export function MomentumKart({
           {!olculen.length ? (
             <VeriYok
               kartsiz
-              metin="Momentum rejimi bu turda HİÇ ölçülmedi — satırların teknik ayağı koşmadı."
+              metin="Momentum regime was not measured this round — the technical leg did not run."
             />
           ) : !gosterilen.length ? (
             <VeriYok
               kartsiz
               metin={
                 olculen.length +
-                ' sembolde rejim ölçüldü; hiçbirinde açık değil. Bu bir ölçüm, eksik veri değil.'
+                ' symbols measured; none has the regime on. This is a reading, not missing data.'
               }
             />
           ) : (
@@ -216,13 +216,13 @@ export function MomentumKart({
           {olcemeyen > 0 ? (
             <Text style={[type.micro, { color: colors.textFaint }]}>
               {olcemeyen +
-                ' sembolde rejim ÖLÇÜLEMEDİ (plan üretilmedi); bu satırlar yukarıdaki süzgece hiç girmedi.'}
+                ' symbols could not be measured (no plan); they were not filtered above.'}
             </Text>
           ) : null}
 
           {kesilen > 0 ? (
             <Text style={[type.micro, { color: colors.textFaint }]}>
-              {kesilen + ' satır daha açık; burada ilk ' + gosterilen.length + ' tanesi yazılı.'}
+              {kesilen + ' more rows on; showing the first ' + gosterilen.length + '.'}
             </Text>
           ) : null}
         </>
@@ -257,7 +257,7 @@ function MomentumSatiri({
         <Text style={[type.smallBold, { color: colors.text }]} numberOfLines={1}>
           {satir.sym}
         </Text>
-        <Pill label="rejim açık" tone="neutral" variant="outline" glyph={null} size="sm" />
+        <Pill label="regime on" tone="neutral" variant="outline" glyph={null} size="sm" />
         <View style={styles.bosluk} />
         {/* Etiket metinle yazılı ki sayı tek başına anlamsız kalmasın. */}
         <Text style={[type.smallBold, styles.num, { color: colors.vurgu }]}>
@@ -266,20 +266,17 @@ function MomentumSatiri({
       </View>
 
       <Text style={[type.micro, styles.num, { color: colors.textDim }]}>
-        {'banda boşluk ' + (bosluk === null ? EMPTY : formatOran(bosluk, 4)) + '  (kesir)'}
+        {'gap to band ' + (bosluk === null ? EMPTY : formatOran(bosluk, 4)) + '  (fraction)'}
       </Text>
 
       {bant ? (
         <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
-          {'momentum alım bandı ' +
-            formatPrice(bant[0], birim) +
-            ' – ' +
-            formatPrice(bant[1], birim)}
+          {'momentum buy zone ' + formatPrice(bant[0], birim) + ' – ' + formatPrice(bant[1], birim)}
         </Text>
       ) : (
         // Rejim açık ama band gelmedi → uydurulmuyor, söyleniyor.
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          Bu satırda momentum alım bandı gelmedi.
+          No momentum buy zone returned for this row.
         </Text>
       )}
     </>
@@ -293,7 +290,7 @@ function MomentumSatiri({
     <Pressable
       onPress={() => onSembol(satir.sym, satir.market)}
       accessibilityRole="button"
-      accessibilityLabel={satir.sym + ' momentum satırı — analize git'}
+      accessibilityLabel={satir.sym + ' momentum row — open analysis'}
       hitSlop={space.sm}
       style={({ pressed }) => [
         styles.satir,

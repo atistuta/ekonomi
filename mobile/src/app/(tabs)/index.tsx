@@ -66,9 +66,7 @@ import { getSupabase } from '@/api/supabase';
 import { Card, Durum, OlcumEksikRozet, ScreenShell, VeriYok } from '@/components';
 import { altSayfa, metin, useDil } from '@/lib/dil';
 import { ProfilKart } from '@/components/anket';
-import { TemaKart } from '@/components/kesfet';
 import { BildirimKart, GundemKart, ListelerKart } from '@/components/liste';
-import { ANKET_TEMA_CIPLERI } from '@/lib/anket';
 import { formatPrice, formatScore } from '@/lib/format';
 import { hisseAc } from '@/lib/gezinme';
 import { depoCalisiyorMu } from '@/lib/kalici';
@@ -142,8 +140,8 @@ export default function EvrenScreen() {
       scroll={alt !== 'universe'}
       note={
         kayitBudandiMi()
-          ? 'Liste cihazda saklanıyor. Önceki kayıttan okunamayan satırlar atlandı.'
-          : 'Liste cihazda saklanıyor; bulut senkronu kurulu değil.'
+          ? 'Saved on this device. Some unreadable entries were skipped.'
+          : 'Saved on this device.'
       }>
       {alt === 'universe' ? (
         <FlatList
@@ -166,7 +164,7 @@ export default function EvrenScreen() {
                 yenile={yenile}
                 iskelet={Math.max(liste.length, 3)}
                 sekil="satir"
-                bosMetin="Takip listesi boş. Arama sekmesinden sembol ekle."
+                bosMetin="Your watchlist is empty. Add stocks from Search."
               />
               {durum === 'veri' && veri ? (
                 <View style={styles.ozet}>
@@ -203,17 +201,7 @@ export default function EvrenScreen() {
               Aynı `sb:lists` kaydını yazıyor, ikinci kayıt açmıyor. */}
           <ListelerKart />
 
-          {/* PROcess: evreni KURMA yüzeyi — serbest metinle tema
-              araması (`/api/theme`). Keşfet'teki kartın AYNISI, yeni
-              uç yok, ikinci istek deseni yok; buraya kondu çünkü
-              adayları listeye eklemek bu sekmenin işi. Kısayol
-              çipleri anket yanıtından geliyor; yanıt yoksa anketin
-              hazır çipleri basılıyor (kapalı küme değil, uç serbest
-              metin alıyor). */}
-          <TemaKart
-            cipler={profil.temalar.length ? profil.temalar : ANKET_TEMA_CIPLERI}
-            onSembol={(sym, pazar) => hisseAc(sym, pazar ?? null)}
-          />
+          {/* Tema araması Keşfet'te; burada tekrarlanmıyor. */}
 
           {/* PROcess: 🌍 dünya gündemi anahtarı. Liste başına zil
               bayrağından AYRI (o PUSH evrenini kuruyor); bu satır
@@ -234,16 +222,16 @@ export default function EvrenScreen() {
               yolu. Künye grubunda, saklama kartının yanında. */}
           <ProfilKart />
 
-          <Card title="Liste nerede saklanıyor?">
+          <Card title="Storage">
             <Text style={[type.small, { color: colors.textDim }]}>
               {depoOk === null
-                ? 'Yerel kayıt ölçülüyor…'
+                ? 'Checking storage…'
                 : depoOk
-                  ? 'Bu cihazda saklanıyor: uygulamayı kapatıp açsan liste yerinde durur.'
-                  : 'Bu cihazda saklanamıyor (depoya yazılamadı): liste yalnız bu oturum boyunca durur.'}
+                  ? 'Saved on this device. Your lists stay after you close the app.'
+                  : 'Could not save on this device. Lists last for this session only.'}
             </Text>
             <Text style={[type.small, { color: colors.textDim }]}>
-              {senkron.ok ? 'Bulut senkronu yapılandırıldı.' : senkron.message}
+              {senkron.ok ? 'Cloud sync is set up.' : 'Cloud sync is not set up.'}
             </Text>
           </Card>
         </View>

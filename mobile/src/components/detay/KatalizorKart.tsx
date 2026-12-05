@@ -49,8 +49,8 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useCallback } from "react";
+import { StyleSheet, Text, View } from "react-native";
 
 import {
   fetchKatalizor,
@@ -58,21 +58,21 @@ import {
   type KatalizorPazar,
   type KatalizorResponse,
   type KatalizorTemettu,
-} from '@/api';
-import { Card, Durum, Pill, VeriYok } from '@/components';
-import { EMPTY } from '@/lib/format';
+} from "@/api";
+import { Card, Durum, Pill, VeriYok } from "@/components";
+import { EMPTY } from "@/lib/format";
 import {
   KATALIZOR_HABER_UYARISI,
   KATALIZOR_TARIH_TURU_SOZLUK,
   KATALIZOR_TEMETTU_SOZLUK,
   sozluktenSec,
-} from '@/lib/sozluk';
-import { space, type, useTheme } from '@/theme';
+} from "@/lib/sozluk";
+import { space, type, useTheme } from "@/theme";
 
 // `Satir` KOK BARREL'DA `OlcumSatiri` adiyla duruyor; bu klasorun kendi
 // adlandirmasi kullaniliyor. Klasor girisinden ALINMIYOR: o dosya BU
 // karti da disa aciyor, dongu olurdu.
-import { Satir } from './Satir';
+import { Satir } from "./Satir";
 
 export type KatalizorKartProps = {
   /** Uca gidecek sembol — çağıranın yazımı. */
@@ -86,21 +86,21 @@ export type KatalizorKartProps = {
  * yalnız işaretine göre sözcük seçiliyor. Ölçülmeyen değer `EMPTY`.
  */
 function gunMetni(gun: number | null | undefined): string {
-  if (typeof gun !== 'number' || !Number.isFinite(gun)) return EMPTY;
-  if (gun === 0) return 'bugün';
-  if (gun < 0) return String(-gun) + ' gün önce';
-  return String(gun) + ' gün sonra';
+  if (typeof gun !== "number" || !Number.isFinite(gun)) return EMPTY;
+  if (gun === 0) return "today";
+  if (gun < 0) return String(-gun) + " days ago";
+  return String(gun) + " days ahead";
 }
 
 /** Sayı SUNUM biçimi — binlik ayırıcı. Birim dönüşümü YOK. */
 function sayiMetni(n: number | null | undefined): string {
-  if (typeof n !== 'number' || !Number.isFinite(n)) return EMPTY;
-  return n.toLocaleString('tr-TR');
+  if (typeof n !== "number" || !Number.isFinite(n)) return EMPTY;
+  return n.toLocaleString("tr-TR");
 }
 
 /** `kod` → rozet tonu. Renk SEÇİMİ, eşik değil. */
-function kodTonu(kod: KatalizorTemettu['kod']): 'info' | 'neutral' {
-  return kod === 'yakin' ? 'info' : 'neutral';
+function kodTonu(kod: KatalizorTemettu["kod"]): "info" | "neutral" {
+  return kod === "yakin" ? "info" : "neutral";
 }
 
 export function KatalizorKart({ sembol, pazar }: KatalizorKartProps) {
@@ -111,17 +111,22 @@ export function KatalizorKart({ sembol, pazar }: KatalizorKartProps) {
 
   // Anahtar DİZGİ ve PAZARI taşıyor: aynı sembolün iki pazarı aynı
   // anahtara düşmesin.
-  const { durum, veri, hata, yenile } = useIstek(cagri, sembol + '|katalizor|' + pazar, {
-    etkin: Boolean(sembol),
-  });
+  const { durum, veri, hata, yenile } = useIstek(
+    cagri,
+    sembol + "|katalizor|" + pazar,
+    {
+      etkin: Boolean(sembol),
+    },
+  );
 
   const govde: KatalizorResponse | null = veri ?? null;
 
   return (
     <Card
-      title="📅 Katalizör / Risk"
-      subtitle="Ölçülen en yakın gelecek temettü tarihi ve kaç gün kaldığı."
-      right={<Pill label="skora girmez" tone="info" glyph={null} size="sm" />}>
+      title="📅 Catalysts / Risk"
+      subtitle="Nearest upcoming dividend date measured and days remaining."
+      right={<Pill label="skora girmez" tone="info" glyph={null} size="sm" />}
+    >
       <Durum
         durum={durum}
         hata={hata}
@@ -132,7 +137,7 @@ export function KatalizorKart({ sembol, pazar }: KatalizorKartProps) {
         kartsiz
       />
 
-      {durum === 'veri' && govde ? <Govde g={govde} /> : null}
+      {durum === "veri" && govde ? <Govde g={govde} /> : null}
     </Card>
   );
 }
@@ -148,47 +153,65 @@ function Govde({ g }: { g: KatalizorResponse }) {
       {/* TEMETTÜ BACAĞI. `t === null` = uç ÖLÇTÜ, gelecek tarih YOK;
           `t.kod === null` = tarih OKUNAMADI → cümle BASILMIYOR. */}
       {t === null ? (
-        <VeriYok kartsiz metin="Bu sembol için ölçülen yaklaşan temettü tarihi yok." />
+        <VeriYok
+          kartsiz
+          metin="No upcoming dividend date measured for this ticker."
+        />
       ) : (
         <>
           <View style={styles.ustSatir}>
             <Text style={[type.body, { color: colors.text }]}>
-              {cumle ?? 'Temettü tarihi ölçüldü, bandı belirlenemedi.'}
+              {cumle ?? "Dividend date measured; band could not be determined."}
             </Text>
             {t.kod ? (
-              <Pill label={t.kod === 'yakin' ? 'yaklaşıyor' : t.kod} tone={kodTonu(t.kod)} glyph={null} size="sm" />
+              <Pill
+                label={t.kod === "yakin" ? "upcoming" : t.kod}
+                tone={kodTonu(t.kod)}
+                glyph={null}
+                size="sm"
+              />
             ) : null}
           </View>
 
           <Satir
-            etiket="Tarih"
+            etiket="Date"
             deger={t.tarih ?? EMPTY}
-            not={turCumle ? 'Ölçülen gün: ' + turCumle : 'Hangi gün ölçüldüğü bildirilmedi.'}
+            not={
+              turCumle
+                ? "Measured day: " + turCumle
+                : "Measured day not reported."
+            }
           />
-          <Satir etiket="Kalan" deger={gunMetni(t.gun)} not="Gün farkı uçta hesaplandı." />
+          <Satir
+            etiket="Remaining"
+            deger={gunMetni(t.gun)}
+            not="Day difference computed by the engine."
+          />
 
           {/* TUTAR / VERİM: ölçülmediyse satır HİÇ ÇIKMIYOR — `0`
               basmak uydurma olurdu. ABD künyesi yaklaşan ödemenin
               tutarını vermiyor, o ayakta bu satırlar yok. */}
           {t.tutar !== null ? (
             <Satir
-              etiket="Hisse başı tutar"
-              deger={sayiMetni(t.tutar) + (t.paraBirimi ? ' ' + t.paraBirimi : '')}
-              not="Üst kaynağın kendi biriminde — kur çevrilmedi."
+              etiket="Amount per share"
+              deger={
+                sayiMetni(t.tutar) + (t.paraBirimi ? " " + t.paraBirimi : "")
+              }
+              not="In the upstream unit — currency not converted."
             />
           ) : null}
           {t.verimYuzde !== null ? (
             <Satir
-              etiket="Verim"
-              deger={sayiMetni(t.verimYuzde) + '%'}
-              not="Üst kaynağın yayınladığı yüzde puanı — yeniden hesaplanmadı."
+              etiket="Yield"
+              deger={sayiMetni(t.verimYuzde) + "%"}
+              not="Percent points published upstream — not recalculated."
             />
           ) : null}
           {t.odendi !== null ? (
             <Satir
-              etiket="Ödeme durumu"
-              deger={t.odendi ? 'ödendi olarak işaretli' : 'henüz ödenmemiş olarak işaretli'}
-              not="Üst kaynağın işareti."
+              etiket="Payment status"
+              deger={t.odendi ? "marked as paid" : "marked as not yet paid"}
+              not="Upstream flag."
             />
           ) : null}
         </>
@@ -197,29 +220,31 @@ function Govde({ g }: { g: KatalizorResponse }) {
       {/* SESSİZ KIRPMA YOK. */}
       {g.atilan > 0 || g.tarihiOkunamayan > 0 ? (
         <Text style={[type.micro, { color: colors.textDim }]}>
-          {'En yakın tarih basıldı · ' +
+          {"Nearest date shown · " +
             sayiMetni(g.atilan) +
-            ' ileri tarih ekranda değil · ' +
+            " later dates not shown · " +
             sayiMetni(g.tarihiOkunamayan) +
-            ' maddenin tarihi okunamadı'}
+            " items with unreadable dates"}
         </Text>
       ) : null}
 
       {/* EKSİK ÖLÇÜM EKRANDA YAZILI. */}
       {!g.tam ? (
         <Text style={[type.micro, { color: colors.textDim }]}>
-          Takvim kısmen okunabildi — ölçüm eksik olabilir.
+          Calendar only partly readable — measurement may be incomplete.
         </Text>
       ) : null}
 
       {/* ③ HABER UYARISI — sabit cümle, uçtan gelmiyor. */}
-      <Text style={[type.micro, { color: colors.textDim }]}>{KATALIZOR_HABER_UYARISI}</Text>
+      <Text style={[type.micro, { color: colors.textDim }]}>
+        {KATALIZOR_HABER_UYARISI}
+      </Text>
 
       {/* OYNAKLIK BACAĞI NEREDE: kullanıcı aynı cümleyi iki kartta
           aramasın diye ekranda SÖYLENİYOR. */}
       <Text style={[type.micro, { color: colors.textFaint }]}>
-        {'Oynaklık bacağı “Risk / Ödül” kartında, ham temettü künyesi “Temettü” ' +
-          'kartında ölçülüyor — aynı ölçüm iki kez istenmiyor.'}
+        {"Volatility is in the “Risk / reward” card, the raw dividend profile in the “Dividend” " +
+          "card — the same measurement is not requested twice."}
       </Text>
 
       {/* Uçtan gelen uyarı METİN DEĞİŞTİRİLMEDEN; boşsa satır yok. */}
@@ -228,7 +253,8 @@ function Govde({ g }: { g: KatalizorResponse }) {
       ) : null}
 
       <Text style={[type.micro, { color: colors.textFaint }]}>
-        Yalnız bilgi: teknik ya da temel skora GİRMEZ. Yatırım tavsiyesi değildir.
+        Info only: NOT part of the technical or fundamental score. Not
+        investment advice.
       </Text>
     </View>
   );
@@ -238,9 +264,9 @@ const styles = StyleSheet.create({
   // SALT SUNUM ölçüleri — hesap yok.
   govde: { gap: space.xs },
   ustSatir: {
-    alignItems: 'center',
-    flexDirection: 'row',
+    alignItems: "center",
+    flexDirection: "row",
     gap: space.xs,
-    justifyContent: 'space-between',
+    justifyContent: "space-between",
   },
 });

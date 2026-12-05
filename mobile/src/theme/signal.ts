@@ -27,7 +27,7 @@ export type Signal = {
   /** Görsel ok — renkten BAĞIMSIZ ikinci işaret. */
   arrow: '▲' | '▼' | '→';
   /** Düz-dil karşılığı; renk ve ok görünmese de anlam kalır. */
-  word: 'artış' | 'düşüş' | 'yatay';
+  word: 'up' | 'down' | 'flat';
   /** Ekran okuyucu metni (ok karakteri sesli okunmaz). */
   a11yLabel: string;
 };
@@ -47,12 +47,12 @@ const FLAT_EPSILON = 0.05;
  */
 export function signalOf(delta: number | null | undefined): Signal {
   if (delta == null || !Number.isFinite(delta) || Math.abs(delta) < FLAT_EPSILON) {
-    return { tone: 'neutral', arrow: '→', word: 'yatay', a11yLabel: 'yatay' };
+    return { tone: 'neutral', arrow: '→', word: 'flat', a11yLabel: 'flat' };
   }
   if (delta > 0) {
-    return { tone: 'positive', arrow: '▲', word: 'artış', a11yLabel: 'artış' };
+    return { tone: 'positive', arrow: '▲', word: 'up', a11yLabel: 'up' };
   }
-  return { tone: 'negative', arrow: '▼', word: 'düşüş', a11yLabel: 'düşüş' };
+  return { tone: 'negative', arrow: '▼', word: 'down', a11yLabel: 'down' };
 }
 
 /** Tonun ön plan (metin/ikon) ve zemin (pill arka planı) renkleri. */

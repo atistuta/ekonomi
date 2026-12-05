@@ -35,27 +35,28 @@ export function ProfilKart() {
 
   if (!hazir) {
     return (
-      <Card title="Yatırım profilim">
-        <Text style={[type.small, { color: colors.textDim }]}>Cihazdaki kayıt okunuyor…</Text>
+      <Card title="Investor profile">
+        <Text style={[type.small, { color: colors.textDim }]}>Reading saved data…</Text>
       </Card>
     );
   }
 
   return (
     <Card
-      title="Yatırım profilim"
-      subtitle="Anket yanıtları yalnız ekranı ayarlar: skora, eşiğe, ağırlığa girmez.">
+      title="Investor profile"
+      subtitle="Your answers only tune the screens. They never change scores.">
       {profil.tamamlandi ? (
         <View style={styles.satirlar}>
           {ANKET_SORULAR.map((soru) => {
             const y = anketYanit(profil, soru);
-            const metin = y == null ? null : Array.isArray(y) ? (y.length ? y.join(', ') : null) : y;
+            const metin =
+              y == null ? null : Array.isArray(y) ? (y.length ? y.join(', ') : null) : y;
             return (
               <View key={soru.alan} style={styles.satir}>
                 <Text style={[type.micro, { color: colors.textFaint }]}>{soru.baslik}</Text>
                 {/* Yanıt yoksa cümle de yok — uydurma varsayılan basılmıyor. */}
                 <Text style={[type.small, { color: metin ? colors.text : colors.textDim }]}>
-                  {metin ?? 'yanıtlanmadı'}
+                  {metin ?? 'Not answered'}
                 </Text>
               </View>
             );
@@ -64,12 +65,12 @@ export function ProfilKart() {
       ) : (
         <Text style={[type.small, { color: colors.textDim }]}>
           {profil.atlandi
-            ? 'Anket atlandı: hiçbir yanıt kaydedilmedi. Ekran motorun varsayılan vadesiyle (orta) açılıyor.'
-            : 'Anket henüz yapılmadı. Ekran motorun varsayılan vadesiyle (orta) açılıyor.'}
+            ? 'Survey skipped. Screens open with the default medium-term view.'
+            : 'No survey yet. Screens open with the default medium-term view.'}
         </Text>
       )}
       <Dugme
-        label={profil.tamamlandi ? 'Anketi yeniden yap' : 'Anketi yap'}
+        label={profil.tamamlandi ? 'Retake survey' : 'Take survey'}
         size="sm"
         variant="outline"
         tone="neutral"

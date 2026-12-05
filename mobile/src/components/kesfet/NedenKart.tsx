@@ -100,10 +100,11 @@ export type NedenKartProps = {
  * uydurma ad da koymaz (bkz. `NedenBag.kind` tipi).
  */
 const KIND_AD: Record<string, string> = {
-  equity_tech: 'teknoloji hisseleri',
-  equity_us: 'ABD hisseleri',
-  equity_tr: 'BIST hisseleri',
-  gold: 'altın',
+  equity_tech: 'tech stocks',
+  equity_us: 'US stocks',
+  // ABD PİVOTU: BIST / altın etiketleri SİLİNMEDİ, yalnız İngilizce.
+  equity_tr: 'BIST stocks',
+  gold: 'gold',
 };
 
 export function NedenKart({ hareketler, gundem }: NedenKartProps) {
@@ -142,33 +143,33 @@ export function NedenKart({ hareketler, gundem }: NedenKartProps) {
 
   return (
     <Card
-      title="📉 Neden"
-      subtitle="Endeks hareketi ⇄ gündem hizası — korelasyon okuması, nedensellik iddiası değil">
+      title="📉 Why it moved"
+      subtitle="Index moves ⇄ news alignment — a correlation reading, not a causal claim">
       {sorulmadi ? (
         // "Yeniden dene" düğmesi BİLEREK YOK: tekrar denemek girdi
         // kaynağı yaratmaz (bkz. OlcemedimKutu sözleşmesi).
         <OlcemedimKutu
           metin={
-            'Bu ölçüm iki ÖLÇÜLMÜŞ girdi istiyor ve uç ikisini de zorunlu tutuyor. ' +
+            'This reading needs two MEASURED inputs and the endpoint requires both. ' +
             (hareketlerSorulmadi
-              ? 'Endeks gün değişimleri ÖLÇÜLMEDİ: dört endeksin dördü de ' +
-                'gerçek zamanlı okunamadı. (Belirginlik eşiği uçta, motor tablosunda.) '
-              : 'Endeks hareketleri ölçüldü (' + (hareketler?.length ?? 0) + ' kalem). ') +
+              ? 'Index daily moves NOT MEASURED: none of the indexes ' +
+                'could be read in real time. (The significance threshold lives in the engine.) '
+              : 'Index moves measured (' + (hareketler?.length ?? 0) + ' items). ') +
             (gundemSorulmadi
-              ? 'Gündem konseptleri ÖLÇÜLMEDİ: bu kart girdiyi kendisi üretmiyor. '
-              : 'Gündem konseptleri ölçüldü (' + (gundem?.length ?? 0) + ' konsept). ') +
-            'Eksik yarıyı uyduran bir kart, ölçülmemiş sayıyı ölçülmüş gibi gösterirdi.'
+              ? 'News concepts NOT MEASURED: this card does not produce its own input. '
+              : 'News concepts measured (' + (gundem?.length ?? 0) + ' concepts). ') +
+            'Inventing the missing half would show an unmeasured number as measured.'
           }
         />
       ) : bosGirdi ? (
         <VeriYok
           kartsiz
           metin={
-            'Girdi ölçüldü ama bu turda eşleştirilecek bir şey yok: ' +
+            'Inputs measured but nothing to match this round: ' +
             (hareketler?.length ?? 0) +
-            ' endeks hareketi · ' +
+            ' index moves · ' +
             (gundem?.length ?? 0) +
-            ' gündem konsepti.'
+            ' news concepts.'
           }
         />
       ) : (
@@ -180,7 +181,7 @@ export function NedenKart({ hareketler, gundem }: NedenKartProps) {
             kartsiz
             iskelet={2}
             sekil="sira"
-            bosMetin="Hizalanma henüz sorulmadı."
+            bosMetin="Alignment not requested yet."
           />
 
           {durum === 'veri' ? (
@@ -190,8 +191,8 @@ export function NedenKart({ hareketler, gundem }: NedenKartProps) {
                 <VeriYok
                   kartsiz
                   metin={
-                    'Uç hareketleri gündemle karşılaştırdı ve gürültü eşiğini geçen bir hizalanma ' +
-                    'bulamadı. Bu bir arıza değil: ölçüldü, eşleşme yok.'
+                    'The endpoint compared moves with the news and found no alignment above the ' +
+                    'noise threshold. Not an error: measured, no match.'
                   }
                 />
               ) : (
@@ -200,14 +201,14 @@ export function NedenKart({ hareketler, gundem }: NedenKartProps) {
 
               <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
                 {(veri?.degerlendirilen ?? 0) +
-                  ' hareket değerlendirildi · ' +
+                  ' moves evaluated · ' +
                   (veri?.eslesen ?? 0) +
-                  ' tanesi bir konseptle hizalandı · motor ' +
+                  ' aligned with a concept · engine ' +
                   (veri?.surum?.motor ?? '?')}
               </Text>
               <Text style={[type.micro, { color: colors.textFaint }]}>
-                Hizalanma skoru motorun HAM çarpımıdır; ölçeksizdir ve TA/FA/bileşke skoruna
-                girmez. Sebep-sonuç değil, eş zamanlılık okunur.
+                The alignment score is the RAW engine product; it is unscaled and does not feed the
+                TA/FA/composite scores. It reads co-movement, not cause and effect.
               </Text>
             </>
           ) : null}
@@ -246,7 +247,7 @@ function BagSatiri({ bag }: { bag: NedenBag }) {
         links.map((l, i) => <LinkSatiri key={l.key + ':' + i} link={l} />)
       ) : (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          Uç bu hareket için hizalanan konsept döndürmedi.
+          The endpoint returned no aligned concept for this move.
         </Text>
       )}
     </View>
@@ -267,7 +268,7 @@ function LinkSatiri({ link }: { link: NedenBaglanti }) {
     <View style={styles.link}>
       <View style={styles.ust}>
         <Text style={[type.micro, { color: colors.textDim }]} numberOfLines={2}>
-          {'gündem konsepti: ' + link.key}
+          {'news concept: ' + link.key}
         </Text>
         <View style={styles.bosluk} />
         <Text style={[type.microBold, styles.num, { color: colors.textDim }]}>
@@ -292,7 +293,7 @@ function LinkSatiri({ link }: { link: NedenBaglanti }) {
         // BOŞ DİZİ "VERİ YOK" DEĞİL (api/types.ts `NedenBaglanti`):
         // risk/ton hizasıyla eşleşmiş ama sektör örtüşmesi yok.
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          Sektör örtüşmesi yok — hizalanma risk/ton üzerinden.
+          No sector overlap — alignment is via risk/tone.
         </Text>
       )}
     </View>

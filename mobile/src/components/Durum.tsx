@@ -112,7 +112,7 @@ export function Durum({
     return (
       <Kutu kartsiz={kartsiz}>
         <Text style={[type.small, { color: colors.textDim }]}>
-          {bosMetin ?? 'Henüz bir ölçüm istenmedi.'}
+          {bosMetin ?? 'Nothing requested yet.'}
         </Text>
       </Kutu>
     );
@@ -121,11 +121,11 @@ export function Durum({
   if (durum === 'yukleniyor') {
     return (
       <Kutu kartsiz={kartsiz}>
-        <View style={styles.iskelet} accessible accessibilityLabel="içerik yükleniyor">
+        <View style={styles.iskelet} accessible accessibilityLabel="loading content">
           <Iskelet sekil={sekil} adet={iskelet} />
         </View>
         <Text style={[type.micro, { color: colors.textFaint, marginTop: space.sm }]}>
-          Ölçülüyor… motor uçları ilk istekte yavaş olabilir.
+          Loading… the first request can be slow.
         </Text>
       </Kutu>
     );
@@ -144,7 +144,7 @@ export function Durum({
         <Pill label={t.etiket} tone={t.ton} glyph={null} size="sm" />
       </View>
       <Text style={[type.small, { color: colors.text, marginTop: space.sm }]}>
-        {hata?.message ?? 'Ölçüm yapılamadı.'}
+        {hata?.message ?? 'Couldn’t load.'}
       </Text>
       {t.altMetin ? (
         <Text style={[type.micro, { color: colors.textDim, marginTop: space.xs }]}>
@@ -152,7 +152,7 @@ export function Durum({
         </Text>
       ) : null}
       {t.tekrar ? (
-        <Dugme label="Yeniden dene" onPress={yenile} style={{ marginTop: space.md }} />
+        <Dugme label="Try again" onPress={yenile} style={{ marginTop: space.md }} />
       ) : null}
     </Kutu>
   );
@@ -185,31 +185,31 @@ function hataTonu(hata: ApiError | null): {
 } {
   if (hata?.kind === 'no-data') {
     return {
-      etiket: 'veri bulunamadı',
+      etiket: 'no data',
       ton: 'neutral',
       // Hata DEĞİL, veri cevabı. Tekrar denemek aynı boşluğu verir.
-      altMetin: 'Motor ölçtü ve sonuç dönmedi. Yeniden denemek aynı sonucu verir.',
+      altMetin: 'The engine ran and returned nothing. Retrying gives the same result.',
       tekrar: false,
     };
   }
   if (hata?.kind === 'bad-request') {
     return {
-      etiket: 'istek hatalı',
+      etiket: 'bad request',
       ton: 'info',
-      altMetin: 'Girdiyi düzeltmek gerekiyor; aynı istek yeniden de aynı yanıtı verir.',
+      altMetin: 'The input needs fixing; the same request returns the same answer.',
       tekrar: false,
     };
   }
   // 'unmeasured' (ve tür bilinmiyorsa en güvenli varsayım: ölçemedik).
   return {
-    etiket: 'ölçemedim',
+    etiket: 'unavailable',
     ton: 'vurgu',
     altMetin:
       hata?.status == null
         ? // `fetch` hiç cevap almadı. Hangisi olduğunu ÖLÇMEDİK: cihazda
           // ağ durumu okuyacak paket kurulu değil (bkz. dosya başlığı).
-          'Ağ ya da sunucu erişilemedi — hangisi olduğunu ölçemedim.'
-        : 'Sunucuya ulaşıldı ama ölçüm tamamlanmadı.',
+          'Network or server unreachable — can’t tell which.'
+        : 'Server reached, but the request didn’t complete.',
     tekrar: true,
   };
 }
@@ -274,12 +274,10 @@ export function OlcemedimKutu({ metin, yenile, kartsiz = true }: OlcemedimKutuPr
   return (
     <Kutu kartsiz={kartsiz}>
       <View style={styles.basliksatir}>
-        <Pill label="ölçemedim" tone="vurgu" glyph={null} size="sm" />
+        <Pill label="unavailable" tone="vurgu" glyph={null} size="sm" />
       </View>
       <Text style={[type.small, { color: colors.text, marginTop: space.sm }]}>{metin}</Text>
-      {yenile ? (
-        <Dugme label="Yeniden dene" onPress={yenile} style={{ marginTop: space.md }} />
-      ) : null}
+      {yenile ? <Dugme label="Try again" onPress={yenile} style={{ marginTop: space.md }} /> : null}
     </Kutu>
   );
 }
@@ -299,7 +297,7 @@ export function VeriYok({ metin, kartsiz = false }: VeriYokProps) {
   const { colors } = useTheme();
   return (
     <Kutu kartsiz={kartsiz}>
-      <Pill label="veri yok" tone="neutral" glyph={null} size="sm" />
+      <Pill label="no data" tone="neutral" glyph={null} size="sm" />
       <Text style={[type.small, { color: colors.textDim, marginTop: space.sm }]}>{metin}</Text>
     </Kutu>
   );
@@ -350,7 +348,7 @@ export function OlcumEksikRozet({ kaynak }: OlcumNotuProps) {
 
   return (
     <View style={[styles.rozet, { borderColor: colors.border }]}>
-      <Pill label="ölçüm eksik" tone="vurgu" glyph={null} size="sm" />
+      <Pill label="incomplete" tone="vurgu" glyph={null} size="sm" />
       <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>{cumleler.join(' ')}</Text>
     </View>
   );
@@ -381,7 +379,7 @@ export function HaberOlcumEksikRozet({ kaynak }: HaberOlcumNotuProps) {
 
   return (
     <View style={[styles.rozet, { borderColor: colors.border }]}>
-      <Pill label="ölçüm eksik" tone="vurgu" glyph={null} size="sm" />
+      <Pill label="incomplete" tone="vurgu" glyph={null} size="sm" />
       <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>{cumleler.join(' ')}</Text>
     </View>
   );
@@ -399,11 +397,10 @@ function haberEksikCumleleri(
 
   const s = kaynak.sayac;
   const cumleler: string[] = [];
-  if ((s?.hata ?? 0) > 0) cumleler.push(s!.hata + ' besleme isteği hata verdi.');
-  if ((s?.zamanAsimi ?? 0) > 0)
-    cumleler.push(s!.zamanAsimi + ' besleme isteği zaman aşımına uğradı.');
-  if ((s?.kisa ?? 0) > 0) cumleler.push(s!.kisa + ' besleme gövdesi okunamadı (kısa/bozuk).');
-  if (!cumleler.length) cumleler.push('Manşet taraması eksik tamamlandı.');
+  if ((s?.hata ?? 0) > 0) cumleler.push(s!.hata + ' feed requests failed.');
+  if ((s?.zamanAsimi ?? 0) > 0) cumleler.push(s!.zamanAsimi + ' feed requests timed out.');
+  if ((s?.kisa ?? 0) > 0) cumleler.push(s!.kisa + ' feed bodies unreadable (short/corrupt).');
+  if (!cumleler.length) cumleler.push('Headline scan finished incomplete.');
   return cumleler;
 }
 
@@ -412,18 +409,18 @@ function haberEksikCumleleri(
  * tek yerde. İki yere kopyalanırsa biri `sec.yok`u kesinti sayar ve
  * dürüstlük ayrımı sessizce kayar.
  */
-function olcumCumleleri(
-  kaynak: { tam?: boolean; sayac?: Sayac } | null | undefined,
-): string[] {
+function olcumCumleleri(kaynak: { tam?: boolean; sayac?: Sayac } | null | undefined): string[] {
   if (!kaynak) return [];
   const kesinti = kesintiSayisi(kaynak.sayac);
   const secYok = kaynak.sayac?.sec.yok ?? 0;
   if (!olcumEksik(kaynak) && !secYok) return [];
 
   const cumleler: string[] = [];
-  if (kesinti > 0) cumleler.push(kesinti + ' dış istek kesildi — o kalemler ölçülemedi.');
-  if (secYok > 0) cumleler.push(secYok + ' kalem SEC arşivinde yok (veri cevabı, kesinti değil).');
-  if (!cumleler.length && kaynak.tam === false) cumleler.push('Tur eksik tamamlandı.');
+  if (kesinti > 0)
+    cumleler.push(kesinti + ' upstream requests failed — those items are unavailable.');
+  if (secYok > 0)
+    cumleler.push(secYok + ' items not in SEC archive (a data answer, not an outage).');
+  if (!cumleler.length && kaynak.tam === false) cumleler.push('Run finished incomplete.');
   return cumleler;
 }
 

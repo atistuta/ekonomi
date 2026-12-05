@@ -60,33 +60,35 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useCallback } from "react";
+import { StyleSheet, Text, View } from "react-native";
 
-import { Satir } from './Satir';
-import { fetchYfin, useIstek, type YfinKunye } from '@/api';
-import { Card, Durum, Pill, VeriYok } from '@/components';
-import { EMPTY, formatGunAyYil, formatOran, formatPrice } from '@/lib/format';
-import { space, type, useTheme } from '@/theme';
+import { Satir } from "./Satir";
+import { fetchYfin, useIstek, type YfinKunye } from "@/api";
+import { Card, Durum, Pill, VeriYok } from "@/components";
+import { EMPTY, formatGunAyYil, formatOran, formatPrice } from "@/lib/format";
+import { space, type, useTheme } from "@/theme";
 
 /**
  * Bir alanın ÜÇ hâli. `undefined` ile `null`ı ayıran tek yer burası;
  * kartın geri kalanı bu etikete bakıyor.
  */
-type Hal = 'sorulmadi' | 'olcemedim' | 'var';
+type Hal = "sorulmadi" | "olcemedim" | "var";
 
 function halOf(v: number | null | undefined): Hal {
-  if (v === undefined) return 'sorulmadi';
+  if (v === undefined) return "sorulmadi";
   // `NaN`/`Infinity` uçta `num()` süzgecinden geçmez, ama tür izin
   // verdiği için burada da ölçülemeyen sayılıyor — ekranda "NaN" yazmak
   // ölçülmemiş bir sayı basmaktır.
-  if (v === null || !Number.isFinite(v)) return 'olcemedim';
-  return 'var';
+  if (v === null || !Number.isFinite(v)) return "olcemedim";
+  return "var";
 }
 
 /** Ölçülemeyen/sorulmayan alanın alt satır notu — iki hâl ayrı cümle. */
 function eksikNotu(hal: Hal): string {
-  return hal === 'sorulmadi' ? 'bu alan cevapta hiç yok — sorulmadı' : 'uç ölçemedi';
+  return hal === "sorulmadi"
+    ? "field absent from the response — not requested"
+    : "engine could not measure";
 }
 
 export type TemettuKartProps = {
@@ -107,7 +109,7 @@ export function TemettuKart({ sembol }: TemettuKartProps) {
   );
 
   // Anahtar DİZGİ: `useIstek` nesne anahtarı kabul etmiyor (sonsuz tur).
-  const { durum, veri, hata, yenile } = useIstek(cagri, sembol + '|temettu', {
+  const { durum, veri, hata, yenile } = useIstek(cagri, sembol + "|temettu", {
     etkin: Boolean(sembol),
   });
 
@@ -115,13 +117,14 @@ export function TemettuKart({ sembol }: TemettuKartProps) {
 
   return (
     <Card
-      title="💵 Temettü künyesi"
-      subtitle="Künye ucundan gelen ham alanlar — tutar, oran ve tarihler."
+      title="💵 Dividend profile"
+      subtitle="Raw profile fields — amounts, ratios and dates."
       right={
-        durum === 'veri' && kunye?.ok ? (
-          <Pill label="künye ölçüldü" tone="info" glyph={null} size="sm" />
+        durum === "veri" && kunye?.ok ? (
+          <Pill label="profile measured" tone="info" glyph={null} size="sm" />
         ) : null
-      }>
+      }
+    >
       {/* Yükleniyor · boş · dört hata türü: tek gövde, kart içinde. */}
       <Durum
         durum={durum}
@@ -129,32 +132,38 @@ export function TemettuKart({ sembol }: TemettuKartProps) {
         yenile={yenile}
         iskelet={4}
         sekil="satir"
-        bosMetin="Sembol bekleniyor."
+        bosMetin="Waiting for a ticker."
         kartsiz
       />
 
-      {durum === 'veri' ? (
+      {durum === "veri" ? (
         !kunye ? (
           // Tur koştu, kayıt gelmedi: hata değil, veri cevabı.
-          <VeriYok kartsiz metin={sembol + ' için künye ucu kayıt döndürmedi.'} />
+          <VeriYok
+            kartsiz
+            metin={sembol + ": profile endpoint returned no record."}
+          />
         ) : !kunye.ok ? (
           // `ok:false` → SEMBOL DIŞINDA HİÇBİR ALAN YOK (api/yfin.ts
           // ölçümü). Burada satır basmak, boş alanları "temettü yok"
           // diye göstermek olurdu.
           <VeriYok
             kartsiz
-            metin={sembol + ' künyesi ölçülemedi (Yahoo turu düştü) — temettü alanları yok.'}
+            metin={
+              sembol +
+              " profile unavailable (upstream call failed) — no dividend fields."
+            }
           />
         ) : (
           <TemettuGovde kunye={kunye} />
         )
       ) : null}
 
-      {durum === 'veri' && kunye?.ok ? (
+      {durum === "veri" && kunye?.ok ? (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          {'Tutarlar hisse başı' +
-            (kunye.currency ? ' (' + kunye.currency + ')' : '') +
-            '. “—” o alanın ölçülemediğini söyler; ölçülen 0 ise 0 yazar — ikisi aynı şey değil.'}
+          {"Amounts per share" +
+            (kunye.currency ? " (" + kunye.currency + ")" : "") +
+            ". “—” means the field was not measured; a measured 0 shows 0 — they are not the same."}
         </Text>
       ) : null}
     </Card>
@@ -185,92 +194,127 @@ function TemettuGovde({ kunye }: { kunye: YfinKunye }) {
   // Hiçbir alanı ölçülemeyen künye: dokuz satır "—" basmak yerine tek
   // dürüst cümle. SAYILMA DEĞİL, var/yok denetimi — eşik yok.
   const olculenVar =
-    yillik === 'var' ||
-    son12 === 'var' ||
-    sonTek === 'var' ||
-    payout === 'var' ||
-    verim12 === 'var' ||
-    verim5y === 'var' ||
-    sonTarih === 'var' ||
-    exTarih === 'var' ||
-    odemeTarih === 'var';
+    yillik === "var" ||
+    son12 === "var" ||
+    sonTek === "var" ||
+    payout === "var" ||
+    verim12 === "var" ||
+    verim5y === "var" ||
+    sonTarih === "var" ||
+    exTarih === "var" ||
+    odemeTarih === "var";
 
   return (
     <View style={styles.govde}>
       {!olculenVar ? (
         <VeriYok
           kartsiz
-          metin="Künye ölçüldü ama temettü alanlarının hiçbiri gelmedi — bu sembol için uçta temettü verisi yok."
+          metin="Profile measured but no dividend fields returned — no dividend data for this ticker."
         />
       ) : null}
 
       <View style={styles.liste}>
         {/* ── TUTARLAR (para birimi) ── */}
         <Satir
-          etiket="Yıllık temettü (hisse başı)"
-          not={yillik === 'var' ? 'ilan edilmiş yıllık tutar' : eksikNotu(yillik)}
-          deger={yillik === 'var' ? formatPrice(kunye.dividendRate, kur) : EMPTY}
+          etiket="Annual dividend (per share)"
+          not={yillik === "var" ? "declared annual amount" : eksikNotu(yillik)}
+          deger={
+            yillik === "var" ? formatPrice(kunye.dividendRate, kur) : EMPTY
+          }
         />
         <Satir
-          etiket="Son 12 ayda ödenen (hisse başı)"
-          not={son12 === 'var' ? 'fiilen ödenen tutar' : eksikNotu(son12)}
-          deger={son12 === 'var' ? formatPrice(kunye.trailingAnnualDividendRate, kur) : EMPTY}
+          etiket="Paid in last 12 months (per share)"
+          not={son12 === "var" ? "amount actually paid" : eksikNotu(son12)}
+          deger={
+            son12 === "var"
+              ? formatPrice(kunye.trailingAnnualDividendRate, kur)
+              : EMPTY
+          }
         />
         <Satir
-          etiket="Son tek ödeme (hisse başı)"
-          not={sonTek === 'var' ? 'tek dağıtımın tutarı' : eksikNotu(sonTek)}
-          deger={sonTek === 'var' ? formatPrice(kunye.lastDividendValue, kur) : EMPTY}
+          etiket="Last single payment (per share)"
+          not={
+            sonTek === "var" ? "single distribution amount" : eksikNotu(sonTek)
+          }
+          deger={
+            sonTek === "var" ? formatPrice(kunye.lastDividendValue, kur) : EMPTY
+          }
         />
 
         {/* ── ORANLAR (0-1) ── */}
         <Satir
-          etiket="Dağıtım oranı (payout)"
-          not={payout === 'var' ? 'oran, 0-1 ölçeği — ucun ham ölçeği' : eksikNotu(payout)}
-          deger={payout === 'var' ? formatOran(kunye.payoutRatio, 4) : EMPTY}
+          etiket="Payout ratio"
+          not={
+            payout === "var"
+              ? "ratio, 0-1 scale — raw engine scale"
+              : eksikNotu(payout)
+          }
+          deger={payout === "var" ? formatOran(kunye.payoutRatio, 4) : EMPTY}
         />
         <Satir
-          etiket="Son 12 ay temettü verimi"
-          not={verim12 === 'var' ? 'oran, 0-1 ölçeği — ucun ham ölçeği' : eksikNotu(verim12)}
-          deger={verim12 === 'var' ? formatOran(kunye.trailingAnnualDividendYield, 4) : EMPTY}
+          etiket="TTM dividend yield"
+          not={
+            verim12 === "var"
+              ? "ratio, 0-1 scale — raw engine scale"
+              : eksikNotu(verim12)
+          }
+          deger={
+            verim12 === "var"
+              ? formatOran(kunye.trailingAnnualDividendYield, 4)
+              : EMPTY
+          }
         />
 
         {/* ── YÜZDE PUANI — ÖTEKİ İKİ VERİMLE AYNI ÖLÇEKTE DEĞİL ── */}
         <Satir
-          etiket="5 yıl ortalama temettü verimi"
+          etiket="5-year avg dividend yield"
           not={
-            verim5y === 'var'
-              ? 'YÜZDE PUANI — üstteki 0-1 oranlarıyla aynı ölçek değil'
+            verim5y === "var"
+              ? "PERCENT POINTS — not the same scale as the 0-1 ratios above"
               : eksikNotu(verim5y)
           }
           // Sayı `formatOran`la biçimleniyor, ölçek DEĞİŞTİRİLMİYOR;
           // '%' yalnız birim işareti (gerekçesi başlıkta).
-          deger={verim5y === 'var' ? formatOran(kunye.dividendYield5y, 2) + '%' : EMPTY}
+          deger={
+            verim5y === "var"
+              ? formatOran(kunye.dividendYield5y, 2) + "%"
+              : EMPTY
+          }
           erisimEtiketi={
-            verim5y === 'var'
-              ? 'Beş yıl ortalama temettü verimi yüzde ' + formatOran(kunye.dividendYield5y, 2)
-              : 'Beş yıl ortalama temettü verimi ' + eksikNotu(verim5y)
+            verim5y === "var"
+              ? "Five-year average dividend yield, percent " +
+                formatOran(kunye.dividendYield5y, 2)
+              : "Five-year average dividend yield " + eksikNotu(verim5y)
           }
         />
 
         {/* ── TARİHLER (UNIX SANİYE → formatGunAyYil) ── */}
         <Satir
-          etiket="Son ödemenin tarihi"
-          not={sonTarih === 'var' ? 'son tek dağıtımın günü' : eksikNotu(sonTarih)}
-          deger={sonTarih === 'var' ? formatGunAyYil(kunye.lastDividendTs) : EMPTY}
-        />
-        <Satir
-          etiket="Temettü kesinti tarihi (ex-date)"
-          not={exTarih === 'var' ? 'künyedeki kesinti günü' : eksikNotu(exTarih)}
-          deger={exTarih === 'var' ? formatGunAyYil(kunye.exDividendTs) : EMPTY}
-        />
-        <Satir
-          etiket="Ödeme tarihi"
+          etiket="Last payment date"
           not={
-            odemeTarih === 'var'
-              ? 'takvim modülünden (deep)'
-              : eksikNotu(odemeTarih) + ' — yalnız takvim modülünde var'
+            sonTarih === "var"
+              ? "day of the last distribution"
+              : eksikNotu(sonTarih)
           }
-          deger={odemeTarih === 'var' ? formatGunAyYil(kunye.dividendTs) : EMPTY}
+          deger={
+            sonTarih === "var" ? formatGunAyYil(kunye.lastDividendTs) : EMPTY
+          }
+        />
+        <Satir
+          etiket="Ex-dividend date"
+          not={exTarih === "var" ? "ex-date from profile" : eksikNotu(exTarih)}
+          deger={exTarih === "var" ? formatGunAyYil(kunye.exDividendTs) : EMPTY}
+        />
+        <Satir
+          etiket="Payment date"
+          not={
+            odemeTarih === "var"
+              ? "from calendar module (deep)"
+              : eksikNotu(odemeTarih) + " — only in the calendar module"
+          }
+          deger={
+            odemeTarih === "var" ? formatGunAyYil(kunye.dividendTs) : EMPTY
+          }
         />
       </View>
 
@@ -278,10 +322,11 @@ function TemettuGovde({ kunye }: { kunye: YfinKunye }) {
           saklamak, kullanıcıya "temettü künyesi = bu dokuz satır"
           demek olurdu. Tarih/geçmiş UYDURULMUYOR. */}
       <View style={[styles.uyari, { borderColor: colors.border }]}>
-        <Pill label="uçta yok" tone="neutral" glyph={null} size="sm" />
+        <Pill label="not provided" tone="neutral" glyph={null} size="sm" />
         <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>
-          Beyan (ilan) tarihi ve geçmiş temettü ödemeleri bu künye cevabında HİÇ YOK (eksik ölçüm
-          değil, alan yok) — uydurma tarih basılmıyor.
+          Declaration date and dividend history are NOT in this profile response
+          at all (not a missing measurement — no such field) — no made-up dates
+          are shown.
         </Text>
       </View>
     </View>
@@ -292,8 +337,8 @@ const styles = StyleSheet.create({
   govde: { gap: space.sm },
   liste: { gap: space.xxs },
   uyari: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: space.sm,
     paddingTop: space.sm,
     borderTopWidth: StyleSheet.hairlineWidth,

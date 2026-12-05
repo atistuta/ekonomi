@@ -34,8 +34,8 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useCallback } from "react";
+import { StyleSheet, Text, View } from "react-native";
 
 import {
   fetchHisseHaberleri,
@@ -44,7 +44,7 @@ import {
   type HaberMadde,
   type Market,
   type SembolHaberSatiri,
-} from '@/api';
+} from "@/api";
 import {
   Card,
   Durum,
@@ -52,9 +52,9 @@ import {
   OlcemedimKutu,
   Pill,
   VeriYok,
-} from '@/components';
-import { DuyarlilikOzeti, HaberSatiri } from '@/components/kesfet';
-import { space, type, useTheme } from '@/theme';
+} from "@/components";
+import { DuyarlilikOzeti, HaberSatiri } from "@/components/kesfet";
+import { space, type, useTheme } from "@/theme";
 
 export type HaberKartProps = {
   /** Ekranın çözdüğü sembol — BIST'te `.IS` sonekiyle. */
@@ -72,12 +72,13 @@ export function HaberKart({ sembol, market, limit }: HaberKartProps) {
   const { colors } = useTheme();
 
   const cagri = useCallback(
-    (signal: AbortSignal) => fetchHisseHaberleri([sembol], { market, limit, signal }),
+    (signal: AbortSignal) =>
+      fetchHisseHaberleri([sembol], { market, limit, signal }),
     [sembol, market, limit],
   );
   const { durum, veri, hata, yenile } = useIstek(
     cagri,
-    'detay-haber:' + sembol + '|' + market + '|' + String(limit ?? ''),
+    "detay-haber:" + sembol + "|" + market + "|" + String(limit ?? ""),
     { etkin: Boolean(sembol) },
   );
 
@@ -89,7 +90,7 @@ export function HaberKart({ sembol, market, limit }: HaberKartProps) {
   const maddeler: HaberMadde[] = veri?.maddeler ?? [];
 
   return (
-    <Card title="📰 Gelişmeler" subtitle={sembol + ' için manşet beslemesi'}>
+    <Card title="📰 News" subtitle={sembol + " headline feed"}>
       <Durum
         durum={durum}
         hata={hata}
@@ -102,14 +103,16 @@ export function HaberKart({ sembol, market, limit }: HaberKartProps) {
 
       {/* Rozet MANŞETLERİN ÜSTÜNDE: eksik taramayı başlıkları okuduktan
           sonra öğrenmek, yarım ölçümü tam ölçüm gibi sunmak olurdu. */}
-      {durum === 'veri' && veri ? <HaberOlcumEksikRozet kaynak={veri} /> : null}
+      {durum === "veri" && veri ? <HaberOlcumEksikRozet kaynak={veri} /> : null}
 
-      {durum === 'veri' && veri && eksik ? (
+      {durum === "veri" && veri && eksik ? (
         <OlcemedimKutu
           metin={
-            'Besleme okunamadı — ' +
-            (veri.uyari ? 'uç uyarı bildirdi' : 'uç tam tarama bildirmedi') +
-            '. Aşağıdaki başlıklar gelenlerin tamamı olmayabilir.'
+            "Feed incomplete — " +
+            (veri.uyari
+              ? "source reported a warning"
+              : "source didn’t report a full scan") +
+            ". Headlines below may not be complete."
           }
           yenile={yenile}
         />
@@ -117,52 +120,60 @@ export function HaberKart({ sembol, market, limit }: HaberKartProps) {
 
       {/* SATIRIN KENDİ ÖLÇÜMÜ: "haber yok" ile "ölçemedim" ayrı cümle,
           ikisi de UÇTAN (`tam` / `adet`). */}
-      {durum === 'veri' && satir && !satir.tam ? (
+      {durum === "veri" && satir && !satir.tam ? (
         <View style={styles.not}>
-          <Pill label="ölçemedim" tone="vurgu" glyph={null} size="sm" />
+          <Pill label="unavailable" tone="vurgu" glyph={null} size="sm" />
           <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>
-            {'Bu sembolün beslemesi okunamadı — “haber yok” DENMİYOR, ölçüm eksik kaldı.'}
+            {"Couldn’t read this ticker’s feed — this does NOT mean “no news”."}
           </Text>
         </View>
       ) : null}
 
-      {durum === 'veri' && satir && satir.tam && satir.adet === 0 ? (
-        <VeriYok
-          kartsiz
-          metin={'Ölçüldü, manşet çıkmadı — bu da ÖLÇÜLMÜŞ bir cevap.'}
-        />
+      {durum === "veri" && satir && satir.tam && satir.adet === 0 ? (
+        <VeriYok kartsiz metin={"Checked — no headlines found."} />
       ) : null}
 
       {/* Uç sembolü hiç döndürmediyse satır YOK: sorulmuş ama cevapta
           karşılığı olmayan bir ölçüm; "haber yok" demek uydurma olurdu. */}
-      {durum === 'veri' && veri && !satir ? (
-        <VeriYok kartsiz metin={'Uç bu sembol için satır döndürmedi.'} />
+      {durum === "veri" && veri && !satir ? (
+        <VeriYok kartsiz metin={"No headlines returned for this ticker."} />
       ) : null}
 
       {/* DUYARLILIK ÖZETİ: eksik ölçümde basılmıyor — yarım beslemenin
           puanı sembolü temsil etmiyor. */}
-      {durum === 'veri' && satir && satir.tam && !eksik ? (
+      {durum === "veri" && satir && satir.tam && !eksik ? (
         <DuyarlilikOzeti duyarlilik={satir.duyarlilik} />
       ) : null}
 
-      {durum === 'veri' && maddeler.length ? (
+      {durum === "veri" && maddeler.length ? (
         <View style={styles.haberler}>
           {maddeler.map((m, i) => (
-            <HaberSatiri key={(m.link || '') + '#' + i} madde={m} />
+            <HaberSatiri key={(m.link || "") + "#" + i} madde={m} />
           ))}
         </View>
       ) : null}
 
-      {durum === 'veri' && veri ? (
-        <Text style={[type.micro, { color: colors.textFaint, marginTop: space.sm }]}>
-          {'Uç ' + veri.adet + ' manşet döndü · ' + veri.sayac.istek +
-            ' besleme isteği · ' + veri.ms + ' ms'}
+      {durum === "veri" && veri ? (
+        <Text
+          style={[type.micro, { color: colors.textFaint, marginTop: space.sm }]}
+        >
+          {"Source returned " +
+            veri.adet +
+            " headlines · " +
+            veri.sayac.istek +
+            " feed requests · " +
+            veri.ms +
+            " ms"}
         </Text>
       ) : null}
 
-      <Text style={[type.micro, { color: colors.textDim, marginTop: space.sm }]}>
-        {'Bu kart yalnız HABER manşeti gösteriyor. KAP duyuruları bu uçtan GELMİYOR — ' +
-          'onlar 🗓️ Takvim kartında, ayrı bir ölçüm olarak duruyor.'}
+      <Text
+        style={[type.micro, { color: colors.textDim, marginTop: space.sm }]}
+      >
+        {
+          /* ABD PİVOTU: KAP dipnotu SİLİNMEDİ, genel cümleye indirildi. */ "This card shows news headlines only. " +
+            "Filings and events are on the 🗓️ Calendar card."
+        }
       </Text>
     </Card>
   );
@@ -170,6 +181,11 @@ export function HaberKart({ sembol, market, limit }: HaberKartProps) {
 
 const styles = StyleSheet.create({
   // SALT SUNUM ölçüleri — hesap yok.
-  not: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm },
+  not: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+    marginTop: space.sm,
+  },
   haberler: { paddingTop: space.xs },
 });

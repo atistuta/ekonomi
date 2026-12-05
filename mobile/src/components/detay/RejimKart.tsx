@@ -43,8 +43,8 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useCallback, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 
 import {
   fetchScore,
@@ -54,16 +54,16 @@ import {
   type Market,
   type ScoreRow,
   type Vade,
-} from '@/api';
-import { Card, Durum, Dugme, Pill, ScoreGauge } from '@/components';
-import { VADE_SOZLUK } from '@/lib/sozluk';
-import { space, type, useTheme } from '@/theme';
+} from "@/api";
+import { Card, Durum, Dugme, Pill, ScoreGauge } from "@/components";
+import { VADE_SOZLUK } from "@/lib/sozluk";
+import { space, type, useTheme } from "@/theme";
 
 /**
  * Kartın bastığı pencereler — başlıktaki gerekçeyle 'gunici' dışarıda.
  * Sıra `VADE_SIRASI`nın bu üçlüdeki sırasıyla aynı (kısa → uzun).
  */
-const REJIM_VADELERI: readonly Vade[] = ['kisa', 'orta', 'uzun'];
+const REJIM_VADELERI: readonly Vade[] = ["kisa", "orta", "uzun"];
 
 export type RejimKartProps = {
   /** Ekranın çözdüğü sembol (BIST'te '.IS' sonekli) — uç bunu istiyor. */
@@ -79,7 +79,12 @@ export type RejimKartProps = {
 /** Vade → satır eşlemesi. Eksik pencere `null` ("ölçemedim"). */
 type RejimVeri = Record<string, ScoreRow | null>;
 
-export function RejimKart({ sembol, market, seciliVade, satir }: RejimKartProps) {
+export function RejimKart({
+  sembol,
+  market,
+  seciliVade,
+  satir,
+}: RejimKartProps) {
   const { colors } = useTheme();
   const [acik, setAcik] = useState(false);
 
@@ -87,11 +92,11 @@ export function RejimKart({ sembol, market, seciliVade, satir }: RejimKartProps)
   // Dizgi anahtar (`sorulacakIz`) bağımlılık için: diziyi bağımlılığa
   // koymak her render'da yeni kimlik üretir ve istek sonsuz döner
   // (api/istek.ts başlığındaki gerekçe).
-  const sorulacakIz = REJIM_VADELERI.filter((v) => v !== seciliVade).join(',');
+  const sorulacakIz = REJIM_VADELERI.filter((v) => v !== seciliVade).join(",");
 
   const cagri = useCallback(
     async (signal: AbortSignal): Promise<ApiResult<RejimVeri>> => {
-      const sorulacak = sorulacakIz.split(',').filter(Boolean) as Vade[];
+      const sorulacak = sorulacakIz.split(",").filter(Boolean) as Vade[];
       // PARALEL: pencereler birbirini beklemiyor; sıralı atmak bekleme
       // süresini toplar (iki kez 45-55 sn).
       const sonuclar = await Promise.all(
@@ -113,21 +118,27 @@ export function RejimKart({ sembol, market, seciliVade, satir }: RejimKartProps)
     [sembol, market, sorulacakIz],
   );
 
-  const { durum, veri, hata, yenile } = useIstek(cagri, sembol + '|rejim|' + seciliVade, {
-    etkin: acik,
-  });
+  const { durum, veri, hata, yenile } = useIstek(
+    cagri,
+    sembol + "|rejim|" + seciliVade,
+    {
+      etkin: acik,
+    },
+  );
 
   return (
     <Card
-      title="Vadeye göre rejim"
-      subtitle="Aynı hissenin kısa · orta · uzun penceresindeki teknik skoru ve motorun rejim rozeti.">
+      title="Regime by horizon"
+      subtitle="Technical score and engine regime badge across short · medium · long windows."
+    >
       {!acik ? (
         <View style={styles.govde}>
           <Text style={[type.small, { color: colors.textDim }]}>
-            Her pencere motorda ayrı bir tur. Ölçüm uzun sürebilir, bu yüzden isteğe bağlı.
+            Each window is a separate engine run. It can take a while, so it is
+            on demand.
           </Text>
           <Dugme
-            label="Üç vadeyi ölç"
+            label="Measure all three"
             size="sm"
             variant="solid"
             tone="vurgu"
@@ -143,12 +154,12 @@ export function RejimKart({ sembol, market, seciliVade, satir }: RejimKartProps)
             iskelet={2}
             sekil="skor"
             kartsiz
-            bosMetin="Ölçüm bekleniyor."
+            bosMetin="Waiting for measurement."
           />
           {/* Yükleniyor hâlinde de satırlar duruyor: seçili pencere
               ELDE, onu iskeletin arkasına saklamak eldeki ölçümü
               gizlemek olurdu. */}
-          {durum === 'veri' || durum === 'yukleniyor' ? (
+          {durum === "veri" || durum === "yukleniyor" ? (
             <View style={styles.satirlar}>
               {REJIM_VADELERI.map((v) => (
                 <RejimSatiri
@@ -163,7 +174,8 @@ export function RejimKart({ sembol, market, seciliVade, satir }: RejimKartProps)
         </View>
       )}
       <Text style={[type.micro, { color: colors.textFaint }]}>
-        Gün içi penceresi burada yok: motor o vadede teknik ayağı koşturmuyor.
+        No intraday window here: the engine does not run the technical leg on
+        that horizon.
       </Text>
     </Card>
   );
@@ -188,16 +200,26 @@ function RejimSatiri({
   return (
     <View style={styles.satir}>
       <View style={styles.basliklar}>
-        <Text style={[type.smallBold, { color: colors.text }]}>{VADE_SOZLUK[vade]}</Text>
+        <Text style={[type.smallBold, { color: colors.text }]}>
+          {VADE_SOZLUK[vade]}
+        </Text>
         {/* SEÇİLİ PENCERE İŞARETLİ: kullanıcı yukarıdaki kartların
             hangi vadeyi gösterdiğini bu rozetten eşliyor. */}
-        {secili ? <Pill label="ekranda" tone="vurgu" glyph={null} size="sm" /> : null}
+        {secili ? (
+          <Pill label="shown" tone="vurgu" glyph={null} size="sm" />
+        ) : null}
         {/* REJİM ADI MOTORDAN: 'trend' / 'yatay' metnini kart
             uydurmuyor, gelmezse rozet HİÇ basılmıyor. */}
-        {ta?.regime ? <Pill label={ta.regime} tone="info" glyph={null} size="sm" /> : null}
+        {ta?.regime ? (
+          <Pill label={ta.regime} tone="info" glyph={null} size="sm" />
+        ) : null}
       </View>
 
-      <ScoreGauge score={ta?.score ?? null} band={satir?.composite.taBand ?? undefined} size="sm" />
+      <ScoreGauge
+        score={ta?.score ?? null}
+        band={satir?.composite.taBand ?? undefined}
+        size="sm"
+      />
 
       {/* Skor yoksa sebebi UÇTAN; genel bir "veri gelmedi" cümlesi
           motorun söylediği somut sebebi çöpe atmak olurdu. */}
@@ -213,7 +235,12 @@ const styles = StyleSheet.create({
   govde: { gap: space.sm },
   satirlar: { gap: space.md },
   satir: { gap: space.xs },
-  basliklar: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.xs },
+  basliklar: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: space.xs,
+  },
 });
 
 // Bilgi amaçlıdır, yatırım tavsiyesi değildir.

@@ -35,9 +35,9 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from "react";
 
-import { listeOku, listeYaz } from '@/lib/kalici';
+import { listeOku, listeYaz } from "@/lib/kalici";
 
 import {
   listelerDepo,
@@ -52,8 +52,8 @@ import {
   listeyeEkle as depoListeyeEkle,
   listeYenidenAdlandir as depoListeYenidenAdlandir,
   VARSAYILAN_LISTE_ID,
-} from './depo';
-import { AZAMI_SEMBOL } from './types';
+} from "./depo";
+import { AZAMI_SEMBOL } from "./types";
 
 /**
  * Başlangıç listesi — iki pazardan karışık, BİLEREK.
@@ -65,16 +65,39 @@ import { AZAMI_SEMBOL } from './types';
  * de yanıltıcı.
  */
 export const BASLANGIC_LISTE: readonly string[] = [
-  'AAPL',
-  'MSFT',
-  'NVDA',
-  'THYAO.IS',
-  'ASELS.IS',
+  "AAPL",
+  "MSFT",
+  "NVDA",
+  "AMZN",
+  "GOOGL",
 ];
+
+/**
+ * ABD PİVOTU (2026-12-02): iki pazarlı eski açılış listesi SİLİNMEDİ,
+ * yalnız yeni kurulumda kullanılmıyor. BIST'e dönüşte `BASLANGIC_LISTE`
+ * yerine bu konur.
+ */
+export const BASLANGIC_LISTE_BIST_DAHIL: readonly string[] = [
+  "AAPL",
+  "MSFT",
+  "NVDA",
+  "THYAO.IS",
+  "ASELS.IS",
+];
+
+/**
+ * ABD PİVOTU: `.IS` (BIST) sembolleri kayıttan SİLİNMİYOR — yalnız
+ * ekranların okuma yolunda (`listeAl`, `useListe`) gizleniyor. Kayıt
+ * aynen yazılıyor; `false` yapılınca hepsi geri gelir.
+ */
+export const BIST_GIZLI = true;
+export function abdSembolMu(sembol: string): boolean {
+  return !BIST_GIZLI || !sembol.toUpperCase().endsWith(".IS");
+}
 
 export type EkleSonuc =
   | { ok: true; sembol: string }
-  | { ok: false; sebep: 'bos' | 'zaten_var' | 'dolu'; mesaj: string };
+  | { ok: false; sebep: "bos" | "zaten_var" | "dolu"; mesaj: string };
 
 let liste: string[] = [...BASLANGIC_LISTE];
 /** Depo okuması bitti mi? Ekranlar bunu bekler (bkz. başlık notu). */
@@ -138,37 +161,49 @@ function abone(d: () => void) {
   return () => dinleyiciler.delete(d);
 }
 
+// Görünür kopya ham diziye bağlı önbellekte: `useSyncExternalStore`
+// her okumada AYNI başvuruyu istiyor (yoksa sonsuz yeniden çizim).
+let sonHam: string[] | null = null;
+let sonGorunur: string[] = [];
 function anlik(): string[] {
-  return liste;
+  if (sonHam !== liste) {
+    sonHam = liste;
+    sonGorunur = liste.filter(abdSembolMu);
+  }
+  return sonGorunur;
 }
 
 /** Sembolü uç noktanın beklediği biçime getirir: trim + BÜYÜK harf. */
 export function normalizeSembol(ham: string): string {
-  return String(ham ?? '')
+  return String(ham ?? "")
     .trim()
     .toUpperCase();
 }
 
 export function listeAl(): string[] {
-  return liste;
+  return anlik();
 }
 
 export function ekle(ham: string): EkleSonuc {
   const sembol = normalizeSembol(ham);
   if (!sembol) {
-    return { ok: false, sebep: 'bos', mesaj: 'Sembol yazılmadı.' };
+    return { ok: false, sebep: "bos", mesaj: "No ticker entered." };
   }
   if (liste.includes(sembol)) {
-    return { ok: false, sebep: 'zaten_var', mesaj: sembol + ' listede zaten var.' };
+    return {
+      ok: false,
+      sebep: "zaten_var",
+      mesaj: sembol + " listede zaten var.",
+    };
   }
   if (liste.length >= AZAMI_SEMBOL) {
     return {
       ok: false,
-      sebep: 'dolu',
+      sebep: "dolu",
       mesaj:
-        'Liste dolu: motor tek turda en çok ' +
+        "List is full: the engine measures at most " +
         AZAMI_SEMBOL +
-        ' sembol ölçüyor. Önce bir sembol çıkar.',
+        " tickers per run. Remove one first.",
     };
   }
   liste = [...liste, sembol];
@@ -217,15 +252,16 @@ export function useListe(): string[] {
 //  Gerekçe ve reddin sebebi `api/depo.ts:listeyeEkle` içinde.
 // ---------------------------------------------------------------------
 
-export type { ListeAktarSonuc, ListeKaydi, ListeOge, YazSonuc } from './depo';
-export { evrenSemboller, useListeler } from './depo';
+export type { ListeAktarSonuc, ListeKaydi, ListeOge, YazSonuc } from "./depo";
+export { evrenSemboller, useListeler } from "./depo";
 
 /** Adlandırılmış kayıttan düz görünümü tazeler (yalnız "mobil" listesi). */
 function duzTazele(): void {
   const mobil = listelerDepo.al().find((l) => l.id === VARSAYILAN_LISTE_ID);
   if (!mobil) return;
   const yeni = mobil.items.map((i) => i.symbol);
-  const ayni = yeni.length === liste.length && yeni.every((s, i) => s === liste[i]);
+  const ayni =
+    yeni.length === liste.length && yeni.every((s, i) => s === liste[i]);
   if (ayni) return;
   liste = yeni;
   yayinla();

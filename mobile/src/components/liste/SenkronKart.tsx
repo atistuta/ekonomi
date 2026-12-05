@@ -64,7 +64,7 @@ type BulutOzet = { liste: number; portfoy: number; guncel: number | null };
 
 /** `updatedAt` MİLİSANİYE, `formatGunAySaat` SANİYE ister: birim çevrimi, hesap değil. */
 function anMetni(ms: number | null): string {
-  return typeof ms === 'number' ? formatGunAySaat(Math.floor(ms / 1000)) : 'hiç';
+  return typeof ms === 'number' ? formatGunAySaat(Math.floor(ms / 1000)) : 'never';
 }
 
 export function SenkronKart() {
@@ -93,8 +93,8 @@ export function SenkronKart() {
 
   if (!senkronHazir || !listeHazir) {
     return (
-      <Card title="☁️ Bildirim senkronu">
-        <Text style={[type.small, { color: colors.textDim }]}>Cihazdaki kayıt okunuyor…</Text>
+      <Card title="Sync">
+        <Text style={[type.small, { color: colors.textDim }]}>Reading saved data…</Text>
       </Card>
     );
   }
@@ -114,7 +114,7 @@ export function SenkronKart() {
       setKodAlan('');
       setBildirim(null);
       setBulut(null);
-      setTamam(istenen ? 'Senkron kodu cihaza kaydedildi.' : 'Senkron kapatıldı.');
+      setTamam(istenen ? 'Sync code saved on this device.' : 'Sync turned off.');
     });
   };
 
@@ -131,9 +131,9 @@ export function SenkronKart() {
       // Sayı UCUN kendi cevabı: uçtaki temizlikten SONRAKİ adet,
       // gönderilenle aynı olmak zorunda değil — ikisi de yazılı.
       setTamam(
-        'Buluta yazıldı: uç ' +
+        'Synced: the server counted ' +
           s.yanit.count +
-          ' sembol saydı (gönderilen ' +
+          ' stocks (sent ' +
           s.evren.kayitlar.length +
           ').',
       );
@@ -159,14 +159,14 @@ export function SenkronKart() {
         return;
       }
       setTamam(
-        'Webden alındı: ' +
+        'Imported: ' +
           s.eklenen +
-          ' yeni liste, ' +
+          ' new, ' +
           s.guncellenen +
-          ' liste güncellendi, ' +
+          ' updated, ' +
           s.korunan +
-          ' liste bu cihazda korundu.' +
-          (s.budandi ? ' Bazı kayıtlar sınırı aştığı için budandı.' : ''),
+          ' kept on this device.' +
+          (s.budandi ? ' Some entries were over the limit and were trimmed.' : ''),
       );
     });
   };
@@ -191,11 +191,11 @@ export function SenkronKart() {
 
   return (
     <Card
-      title="☁️ Bildirim senkronu"
-      subtitle="Bildirimi açık listelerdeki semboller buluta yazılır; telefon bildirimi oradan beslenir."
+      title="Sync"
+      subtitle="Stocks from lists with notifications on are synced, so alerts can reach your phone."
       right={
         <Pill
-          label={acik ? 'kod kayıtlı' : 'kapalı'}
+          label={acik ? 'on' : 'off'}
           tone={acik ? 'positive' : 'neutral'}
           glyph={null}
           size="sm"
@@ -203,30 +203,33 @@ export function SenkronKart() {
       }>
       <View style={styles.govde}>
         <Text style={[type.body, { color: colors.text }]}>
-          {evren.kayitlar.length + ' sembol gönderilecek evrende (' + evren.liste + ' liste).'}
+          {evren.kayitlar.length +
+            ' stocks to sync from ' +
+            evren.liste +
+            (evren.liste === 1 ? ' list.' : ' lists.')}
         </Text>
 
         {/* ATLANAN SESSİZ KALMIYOR: her atlama kendi cümlesiyle. */}
         {evren.kapali ? (
           <Text style={[type.micro, { color: colors.textDim }]}>
-            {evren.kapali + ' listenin bildirimi kapalı — o listeler gönderilmiyor.'}
+            {evren.kapali + ' lists have notifications off and are not synced.'}
           </Text>
         ) : null}
         {evren.tekrar ? (
           <Text style={[type.micro, { color: colors.textDim }]}>
-            {evren.tekrar + ' kayıt aynı sembol+pazar olduğu için bir kez gidiyor.'}
+            {evren.tekrar + ' duplicates are sent once.'}
           </Text>
         ) : null}
         {evren.pazarsiz ? (
           <Text style={[type.micro, { color: colors.vurgu }]}>
-            {evren.pazarsiz + ' kayıt BIST/US dışında bir pazarda — uç bunları kabul etmiyor.'}
+            {evren.pazarsiz + ' entries are outside US markets and are skipped.'}
           </Text>
         ) : null}
 
         <Text style={[type.micro, { color: colors.textDim }]}>
           {ayar.sonYazma
-            ? 'Bu cihazdan son yazma: ' + anMetni(ayar.sonYazma)
-            : 'Bu cihazdan henüz hiç yazılmadı.'}
+            ? 'Last synced from this device: ' + anMetni(ayar.sonYazma)
+            : 'Not synced from this device yet.'}
         </Text>
 
         <View style={styles.satir}>
@@ -237,27 +240,31 @@ export function SenkronKart() {
               setBildirim(null);
               setTamam(null);
             }}
-            placeholder={acik ? 'Kodu değiştir (boş kaydet = kapat)' : 'Senkron kodu'}
+            placeholder={acik ? 'New code (save empty to turn off)' : 'Sync code'}
             placeholderTextColor={colors.textFaint}
             autoCapitalize="none"
             autoCorrect={false}
             maxLength={40}
             returnKeyType="done"
             onSubmitEditing={kodKaydet}
-            accessibilityLabel="Senkron kodu"
+            accessibilityLabel="Sync code"
             style={[
               styles.alan,
               type.body,
-              { color: colors.text, backgroundColor: colors.bgElevated, borderColor: colors.border },
+              {
+                color: colors.text,
+                backgroundColor: colors.bgElevated,
+                borderColor: colors.border,
+              },
             ]}
           />
-          <Dugme label="Kaydet" size="sm" onPress={kodKaydet} />
+          <Dugme label="Save" size="sm" onPress={kodKaydet} />
         </View>
 
         <View style={styles.satir}>
-          <Dugme label="Buluta gönder" size="sm" disabled={!acik || mesgul} onPress={gonder} />
+          <Dugme label="Sync now" size="sm" disabled={!acik || mesgul} onPress={gonder} />
           <Dugme
-            label="Bulutta ne var?"
+            label="Check cloud"
             size="sm"
             variant="outline"
             disabled={!acik || mesgul}
@@ -267,7 +274,7 @@ export function SenkronKart() {
 
         <View style={styles.satir}>
           <Dugme
-            label={aktarOnay ? 'Onaylıyorum, getir' : 'Webdeki listeleri getir'}
+            label={aktarOnay ? 'Confirm import' : 'Import lists from web'}
             size="sm"
             variant="outline"
             disabled={!acik || mesgul}
@@ -277,31 +284,29 @@ export function SenkronKart() {
 
         {aktarOnay ? (
           <Text style={[type.micro, { color: colors.vurgu }]}>
-            {'Buluttaki listeler bu cihaza alınacak: aynı listeler güncellenecek, ' +
-              'yalnız bu cihazda olan listeler korunacak. Onaylamak için tekrar bas.'}
+            {'Cloud lists will be copied here. Matching lists are updated; lists only on ' +
+              'this device are kept. Tap again to confirm.'}
           </Text>
         ) : null}
 
-        {bildirim ? (
-          <Text style={[type.micro, { color: colors.negative }]}>{bildirim}</Text>
-        ) : null}
+        {bildirim ? <Text style={[type.micro, { color: colors.negative }]}>{bildirim}</Text> : null}
         {tamam ? <Text style={[type.micro, { color: colors.positive }]}>{tamam}</Text> : null}
 
         {bulut ? (
           <Text style={[type.micro, { color: colors.textDim }]}>
-            {'Bulutta: ' +
+            {'In the cloud: ' +
               bulut.liste +
-              ' takip sembolü, ' +
+              ' watchlist stocks, ' +
               bulut.portfoy +
-              ' portföy kaydı. Son yazma: ' +
+              ' portfolio entries. Last write: ' +
               anMetni(bulut.guncel) +
-              '. Bu kayıt YALNIZ gösteriliyor, cihazdaki listelere uygulanmıyor.'}
+              '. Shown only; not applied to lists on this device.'}
           </Text>
         ) : null}
 
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          {'Kod paylaşılan bir sırdır: aynı kodu giren her cihaz aynı listeyi görür ve ' +
-            'üzerine yazabilir. Uçta kimlik doğrulama yok. Kayıtlı kod bu ekranda geri gösterilmez.'}
+          {'The code is a shared secret: any device with it sees and can overwrite the ' +
+            'same lists. There is no sign-in. The saved code is never shown again.'}
         </Text>
       </View>
     </Card>

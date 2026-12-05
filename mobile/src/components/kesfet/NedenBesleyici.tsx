@@ -69,16 +69,12 @@ export function NedenBesleyici() {
   // nedensellik girdisi beslemek. Çip koymak, aynı seçimi iki sekmede
   // iki ayrı yerde tutmak olurdu (kapsam çipi `GundemKonseptKarti`de).
   const gundemCagri = useCallback(
-    (signal: AbortSignal) =>
-      fetchGundemKonsept({ kapsam: VARSAYILAN_GUNDEM_KAPSAM, signal }),
+    (signal: AbortSignal) => fetchGundemKonsept({ kapsam: VARSAYILAN_GUNDEM_KAPSAM, signal }),
     [],
   );
   const gundemIstek = useIstek(gundemCagri, 'neden-gundem:' + VARSAYILAN_GUNDEM_KAPSAM);
 
-  const hareketCagri = useCallback(
-    (signal: AbortSignal) => fetchNedenHareketleri({ signal }),
-    [],
-  );
+  const hareketCagri = useCallback((signal: AbortSignal) => fetchNedenHareketleri({ signal }), []);
   // Anahtar SABİT: girdi yok (dört endeks de sabit küme), bu yüzden
   // ölçümü yeniden tetikleyecek bir değişken de yok.
   const hareketIstek = useIstek(hareketCagri, 'neden-hareket');
@@ -94,9 +90,7 @@ export function NedenBesleyici() {
   // endeksin dördü de ölçülemediğinde) prop `undefined` KALIYOR, `[]`
   // OLMUYOR — `[]` "ölçtüm, belirgin hareket yok" demek.
   const hareketler =
-    hareketIstek.durum === 'veri' && hareketIstek.veri
-      ? hareketIstek.veri.hareketler
-      : undefined;
+    hareketIstek.durum === 'veri' && hareketIstek.veri ? hareketIstek.veri.hareketler : undefined;
   const hareketDusen = hareketIstek.veri?.dusen ?? [];
 
   return (
@@ -105,17 +99,17 @@ export function NedenBesleyici() {
 
       {kopru ? (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          {'Gündem girdisi: ' +
+          {'Agenda input: ' +
             kopru.olcum.gelen +
-            ' konsept ölçüldü · ' +
+            ' concepts measured · ' +
             kopru.olcum.giden +
-            ' tanesi girdiye girdi' +
-            (kopru.olcum.kirpildi ? ' (tavan nedeniyle kırpıldı)' : '') +
+            ' used' +
+            (kopru.olcum.kirpildi ? ' (trimmed at cap)' : '') +
             (kopru.olcum.sektorDusen
-              ? ' · ' + kopru.olcum.sektorDusen + ' sektör demeti küme dışı yön nedeniyle düştü'
+              ? ' · ' + kopru.olcum.sektorDusen + ' sector groups dropped (direction out of set)'
               : '') +
             (kopru.olcum.basligiDusen
-              ? ' · ' + kopru.olcum.basligiDusen + ' manşet yaşı ölçülemediği için düştü'
+              ? ' · ' + kopru.olcum.basligiDusen + ' headlines dropped (age unknown)'
               : '') +
             '.'}
         </Text>
@@ -123,17 +117,17 @@ export function NedenBesleyici() {
 
       {hareketIstek.veri ? (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          {'Endeks girdisi: ' +
+          {'Index input: ' +
             hareketIstek.veri.sorulan +
-            ' endeks soruldu · ' +
+            ' indexes requested · ' +
             hareketIstek.veri.hareketler.length +
-            ' tanesinin gün değişimi ölçüldü' +
+            ' daily changes measured' +
             // Düşen kalemler SESSİZ GEÇMİYOR: hangi sembol, hangi kodla.
             (hareketDusen.length
-              ? ' · ölçülemeyen: ' +
+              ? ' · unavailable: ' +
                 hareketDusen.map((d) => d.symbol + ' (' + d.kod + ')').join(', ')
               : '') +
-            '. Belirginlik eşiği uçta (motor tablosu).'}
+            '. Significance threshold is set by the engine.'}
         </Text>
       ) : null}
     </View>

@@ -110,12 +110,12 @@ function satirBul(sonuclar: RecommendRow[], oge: ListeOge): RecommendRow | null 
  * Web'in düğme etiketleriyle birebir (`CHANGE_PERIODS`, app.js:2005).
  */
 const DONEM_ADI: Readonly<Record<DegisimDonem, string>> = {
-  saatlik: 'Saatlik',
-  gunluk: 'Günlük',
-  haftalik: 'Haftalık',
-  aylik: 'Aylık',
-  alti: '6 Aylık',
-  yillik: '1 Yıllık',
+  saatlik: 'Intraday',
+  gunluk: '1D',
+  haftalik: '1W',
+  aylik: '1M',
+  alti: '6M',
+  yillik: '1Y',
 };
 
 /** `DegisimSatir` alanından SAYI çıkarır; sayı değilse `null`. */
@@ -196,16 +196,16 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
   const bildirimAcik = kayit.notify !== false;
 
   const yaz = (sozu: Promise<{ ok: boolean; mesaj?: string }>) => {
-    void sozu.then((s) => setBildirim(s.ok ? null : (s.mesaj ?? 'Yazılamadı.')));
+    void sozu.then((s) => setBildirim(s.ok ? null : (s.mesaj ?? 'Could not save.')));
   };
 
   return (
     <Card
       title={kayit.name}
-      subtitle={kayit.items.length + ' sembol'}
+      subtitle={kayit.items.length + (kayit.items.length === 1 ? ' stock' : ' stocks')}
       right={
         <Dugme
-          label={acik ? '▾ Kapat' : '▸ Aç'}
+          label={acik ? 'Hide' : 'Show'}
           size="sm"
           variant="outline"
           tone="neutral"
@@ -219,17 +219,17 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
               değil: durum METİNLE de yazılıyor. */}
           <View style={styles.anahtarSatir}>
             <View style={styles.anahtarMetin}>
-              <Text style={[type.smallBold, { color: colors.text }]}>Evrene dahil</Text>
+              <Text style={[type.smallBold, { color: colors.text }]}>Include in universe</Text>
               <Text style={[type.micro, { color: colors.textDim }]}>
                 {evreneDahil
-                  ? 'Açık — bu listenin sembolleri motora gidecek evrende.'
-                  : 'Kapalı — bu listenin sembolleri evrene katılmıyor.'}
+                  ? 'On: these stocks are scored in your universe.'
+                  : 'Off: these stocks stay out of your universe.'}
               </Text>
             </View>
             <Switch
               value={evreneDahil}
               onValueChange={(v) => yaz(listeEvreneAl(kayit.id, v))}
-              accessibilityLabel={'Evrene dahil: ' + (evreneDahil ? 'açık' : 'kapalı')}
+              accessibilityLabel={'Include in universe: ' + (evreneDahil ? 'on' : 'off')}
               trackColor={{ true: colors.vurguSoft, false: colors.neutralSoft }}
               thumbColor={evreneDahil ? colors.vurgu : colors.textFaint}
             />
@@ -247,17 +247,17 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
               atılmaz. Renk tek ayırt edici değil: durum METİNLE de yazılıyor. */}
           <View style={styles.anahtarSatir}>
             <View style={styles.anahtarMetin}>
-              <Text style={[type.smallBold, { color: colors.text }]}>Bildirim</Text>
+              <Text style={[type.smallBold, { color: colors.text }]}>Notifications</Text>
               <Text style={[type.micro, { color: colors.textDim }]}>
                 {bildirimAcik
-                  ? 'Açık — bu listenin sembolleri bildirim evrenine dahil.'
-                  : 'Kapalı — bu listeden bildirim istenmiyor.'}
+                  ? 'On: you get alerts for stocks in this list.'
+                  : 'Off: no alerts from this list.'}
               </Text>
             </View>
             <Switch
               value={bildirimAcik}
               onValueChange={(v) => yaz(listeBildirimAyarla(kayit.id, v))}
-              accessibilityLabel={'Bildirim: ' + (bildirimAcik ? 'açık' : 'kapalı')}
+              accessibilityLabel={'Notifications: ' + (bildirimAcik ? 'on' : 'off')}
               trackColor={{ true: colors.vurguSoft, false: colors.neutralSoft }}
               thumbColor={bildirimAcik ? colors.vurgu : colors.textFaint}
             />
@@ -265,7 +265,7 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
 
           <View style={styles.eylemler}>
             <Dugme
-              label={ekleAcik ? 'Ekleme formunu kapat' : '＋ Sembol ekle'}
+              label={ekleAcik ? 'Cancel' : 'Add stock'}
               size="sm"
               variant="outline"
               tone="info"
@@ -275,7 +275,7 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
               }}
             />
             <Dugme
-              label={adAcik ? 'Adlandırmayı kapat' : '✎ Yeniden adlandır'}
+              label={adAcik ? 'Cancel' : 'Rename'}
               size="sm"
               variant="outline"
               tone="neutral"
@@ -286,7 +286,7 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
               }}
             />
             <Dugme
-              label={silSoruldu ? 'Silmeyi onayla' : '🗑 Listeyi sil'}
+              label={silSoruldu ? 'Confirm delete' : 'Delete list'}
               size="sm"
               variant="outline"
               tone={silSoruldu ? 'negative' : 'neutral'}
@@ -305,8 +305,8 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
               {varsayilan
                 ? '"' +
                   kayit.name +
-                  '" silinirse sekmenin üst listesi de boşalır. Onaylamak için düğmeye yeniden bas.'
-                : '"' + kayit.name + '" silinecek. Onaylamak için düğmeye yeniden bas.'}
+                  '" is your main list. Deleting it also empties the top of this tab. Tap again to confirm.'
+                : '"' + kayit.name + '" will be deleted. Tap again to confirm.'}
             </Text>
           ) : null}
 
@@ -318,7 +318,7 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
                   setKod(t.toUpperCase());
                   setBildirim(null);
                 }}
-                placeholder="Kod (ör. THYAO.IS)"
+                placeholder="Ticker (e.g. AAPL)"
                 placeholderTextColor={colors.textFaint}
                 autoCorrect={false}
                 autoCapitalize="characters"
@@ -328,7 +328,7 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
                   yaz(listeyeEkle(kayit.id, kod));
                   setKod('');
                 }}
-                accessibilityLabel={kayit.name + ' listesine eklenecek sembol'}
+                accessibilityLabel={'Ticker to add to ' + kayit.name}
                 style={[
                   styles.alan,
                   type.body,
@@ -340,7 +340,7 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
                 ]}
               />
               <Dugme
-                label="Ekle"
+                label="Add"
                 size="sm"
                 disabled={!kod.trim()}
                 onPress={() => {
@@ -359,12 +359,12 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
                   setYeniAd(t);
                   setBildirim(null);
                 }}
-                placeholder="Liste adı"
+                placeholder="List name"
                 placeholderTextColor={colors.textFaint}
                 maxLength={40}
                 returnKeyType="done"
                 onSubmitEditing={() => yaz(listeYenidenAdlandir(kayit.id, yeniAd))}
-                accessibilityLabel="Listenin yeni adı"
+                accessibilityLabel="New list name"
                 style={[
                   styles.alan,
                   type.body,
@@ -376,7 +376,7 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
                 ]}
               />
               <Dugme
-                label="Kaydet"
+                label="Save"
                 size="sm"
                 disabled={!yeniAd.trim()}
                 onPress={() => {
@@ -395,7 +395,7 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
               Boş liste ARIZA DEĞİL: web de aynı cümleyi yazıyor. */}
           {kayit.items.length === 0 ? (
             <Text style={[type.small, { color: colors.textDim }]}>
-              Liste boş — ＋ Sembol ekle ile hisse ekle.
+              This list is empty. Tap Add stock to start.
             </Text>
           ) : (
             <>
@@ -430,13 +430,10 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
               {dDurum === 'hata' ? (
                 <View style={styles.form}>
                   <Text style={[type.micro, { color: colors.textDim }]}>
-                    {(dHata?.message ?? 'Yüzde değişim ölçülemedi.') +
-                      ' (' +
-                      DONEM_ADI[donem] +
-                      ')'}
+                    {(dHata?.message ?? 'Could not load % change.') + ' (' + DONEM_ADI[donem] + ')'}
                   </Text>
                   <Dugme
-                    label="Yüzdeyi yeniden ölç"
+                    label="Try again"
                     size="sm"
                     variant="outline"
                     tone="neutral"
@@ -447,7 +444,7 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
               {durum === 'veri' && veri ? <OlcumEksikRozet kaynak={veri} /> : null}
               {durum === 'veri' && veri && veri.atlanan.length ? (
                 <Text style={[type.micro, { color: colors.vurgu }]}>
-                  {'Zaman bütçesi doldu, ölçülmeyenler: ' + veri.atlanan.join(', ')}
+                  {'Time budget ran out, not loaded: ' + veri.atlanan.join(', ')}
                 </Text>
               ) : null}
               {kayit.items.map((oge) => (
@@ -503,7 +500,7 @@ function Satir({
       <Pressable
         style={styles.satirSol}
         accessibilityRole="button"
-        accessibilityLabel={oge.symbol + ' hisse sayfasını aç'}
+        accessibilityLabel={'Open ' + oge.symbol}
         // `pazar`: uç BIST sembolünü sonek SİLEREK döndürüyor; detay
         // ekranı bu bilgiyle '.IS'i geri kazanıyor (bkz. o ekran).
         // TASARIM TURU 2: tek gezinme kalıbı (`lib/gezinme.ts`); params AYNI.
@@ -511,16 +508,16 @@ function Satir({
         <Text style={[type.bodyBold, { color: colors.text }]} numberOfLines={1}>
           {oge.symbol}
         </Text>
-        <Pill label={bist ? 'BIST' : 'ABD'} tone="neutral" glyph={null} size="sm" />
+        <Pill label={bist ? 'BIST' : 'US'} tone="neutral" glyph={null} size="sm" />
       </Pressable>
       <View style={styles.satirSag}>
         {!olculdu ? (
           <Text style={[type.micro, { color: colors.textFaint }]} numberOfLines={1}>
-            fiyat sorulmadı
+            price not loaded
           </Text>
         ) : fiyat == null ? (
           <Text style={[type.micro, { color: colors.textDim }]} numberOfLines={1}>
-            fiyat ölçülemedi
+            price unavailable
           </Text>
         ) : (
           <Text style={[type.bodyBold, { color: colors.text }]} numberOfLines={1}>
@@ -529,7 +526,7 @@ function Satir({
         )}
         <DonemYuzdesi satir={degisim} donem={donem} olculdu={degisimOlculdu} />
       </View>
-      <Dugme label="Çıkar" size="sm" variant="outline" tone="neutral" onPress={onCikar} />
+      <Dugme label="Remove" size="sm" variant="outline" tone="neutral" onPress={onCikar} />
     </View>
   );
 }
@@ -557,14 +554,14 @@ function DonemYuzdesi({
   if (!olculdu) {
     return (
       <Text style={[type.micro, { color: colors.textFaint }]} numberOfLines={1}>
-        {ad + ' % sorulmadı'}
+        {ad + ' % not loaded'}
       </Text>
     );
   }
   if (!satir) {
     return (
       <Text style={[type.micro, { color: colors.textFaint }]} numberOfLines={1}>
-        {ad + ' % cevapta yok'}
+        {ad + ' % not in response'}
       </Text>
     );
   }
@@ -577,7 +574,7 @@ function DonemYuzdesi({
   if (pct == null) {
     return (
       <Text style={[type.micro, { color: colors.textDim }]} numberOfLines={1}>
-        {ad + ' % ölçülemedi'}
+        {ad + ' % unavailable'}
       </Text>
     );
   }
@@ -594,7 +591,7 @@ function DonemYuzdesi({
       {(pct > 0 ? '▲ ' : pct < 0 ? '▼ ' : '• ') +
         formatPercent(pct) +
         // Gecikme uçtan gelen MAKİNE BAYRAĞI; kelimeyi ekran yazıyor.
-        (satir.gecikmeli ? ' · gecikmeli' : '')}
+        (satir.gecikmeli ? ' · delayed' : '')}
     </Text>
   );
 }

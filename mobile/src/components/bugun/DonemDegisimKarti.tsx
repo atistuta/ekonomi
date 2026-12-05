@@ -38,6 +38,9 @@ import { Card, degisimSayisi, DonemSeridi, Durum, Pill, VeriYok } from '@/compon
 import { formatPrice } from '@/lib/format';
 import { numeric, space, type, useTheme } from '@/theme';
 
+// ABD PİVOTU: ons altın (GC=F) ve BIST 100 (XU100) SİLİNMEDİ, yalnız
+// sorgudan çıkarıldı; sözlük kümesi (`ENDEKS_SEMBOLLER`) olduğu gibi duruyor.
+const ABD_ENDEKSLER = ENDEKS_SEMBOLLER.filter((s) => s === '^GSPC' || s === '^IXIC');
 
 export type DonemDegisimKartiProps = {
   /** Sembole dokunuşun karşılığı çağıranın kararı. */
@@ -50,7 +53,10 @@ export function DonemDegisimKarti({ onSembol }: DonemDegisimKartiProps) {
   // `donemler` VERİLMİYOR: uç boş değeri "hepsi" sayıyor. İstemcinin
   // kendi listesini dayatması, ucun varsayılanı yarın büyüdüğünde
   // sessizce eski kalmak olurdu.
-  const cagri = useCallback((signal: AbortSignal) => fetchDegisim([...ENDEKS_SEMBOLLER], { signal }), []);
+  const cagri = useCallback(
+    (signal: AbortSignal) => fetchDegisim([...ABD_ENDEKSLER], { signal }),
+    [],
+  );
   // Anahtar SABİT: girdi yok (küme sabit), yeniden tetikleyecek değişken yok.
   const { durum, veri, hata, yenile } = useIstek(cagri, 'donem-degisim');
 
@@ -61,9 +67,7 @@ export function DonemDegisimKarti({ onSembol }: DonemDegisimKartiProps) {
   const sorulan = veri?.semboller?.length ?? 0;
 
   return (
-    <Card
-      title="📏 Çok dönemli değişim"
-      subtitle="S&P 500 · Nasdaq · ons altın · BIST 100 üzerinden ölçüldü — takip listen değil">
+    <Card title="Performance" subtitle="S&P 500 · Nasdaq across six periods">
       <Durum
         durum={durum}
         hata={hata}
@@ -71,34 +75,34 @@ export function DonemDegisimKarti({ onSembol }: DonemDegisimKartiProps) {
         kartsiz
         iskelet={4}
         sekil="satir"
-        bosMetin="Dönem değişimi henüz sorulmadı."
+        bosMetin="Not loaded yet."
       />
 
       {durum === 'veri' && veri ? (
         <>
           {!satirlar.length ? (
-            <VeriYok kartsiz metin="Uç hiçbir sembol için değişim döndürmedi." />
+            <VeriYok kartsiz metin="No performance data returned." />
           ) : (
             satirlar.map((s) => <SembolBlogu key={s.symbol} satir={s} onSembol={onSembol} />)
           )}
 
           <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
             {sorulan +
-              ' sembol soruldu · ' +
+              ' requested · ' +
               satirlar.length +
-              ' tanesi ölçüldü' +
+              ' returned' +
               (sayac
-                ? ' · üst kaynak isteği: ' +
+                ? ' · upstream calls: ' +
                   sayac.istek +
-                  ' (başarı ' +
+                  ' (ok ' +
                   sayac.basari +
-                  ' · hata ' +
+                  ' · error ' +
                   sayac.hata +
-                  ' · zaman aşımı ' +
+                  ' · timeout ' +
                   sayac.zamanAsimi +
                   ')'
                 : '') +
-              (veri.tam === false ? ' · ölçüm EKSİK' : '') +
+              (veri.tam === false ? ' · incomplete' : '') +
               '.'}
           </Text>
 
@@ -130,7 +134,7 @@ function SembolBlogu({
           {...(onSembol
             ? {
                 accessibilityRole: 'button' as const,
-                accessibilityLabel: satir.symbol + ' — hisse sayfasına git',
+                accessibilityLabel: satir.symbol + ' — open details',
                 onPress: () => onSembol(satir.symbol),
               }
             : null)}
@@ -140,21 +144,19 @@ function SembolBlogu({
         <View style={styles.bosluk} />
         {/* Gecikme RENKLE DEĞİL metinle: uç `gecikmeli` diyorsa yazıyoruz. */}
         {satir.gecikmeli ? (
-          <Pill label="gecikmeli" tone="vurgu" variant="outline" glyph={null} size="sm" />
+          <Pill label="delayed" tone="vurgu" variant="outline" glyph={null} size="sm" />
         ) : null}
         {satir.ok === false ? (
-          <Pill label="ölçülemedi" tone="neutral" variant="outline" glyph={null} size="sm" />
+          <Pill label="unavailable" tone="neutral" variant="outline" glyph={null} size="sm" />
         ) : null}
       </View>
 
       <Text style={[type.micro, styles.num, { color: colors.textDim }]}>
-        {(fiyat == null
-          ? 'fiyat ölçülemedi'
-          : 'fiyat ' + formatPrice(fiyat, satir.currency)) +
+        {(fiyat == null ? 'price unavailable' : 'price ' + formatPrice(fiyat, satir.currency)) +
           ' · ' +
           (onceki == null
-            ? 'önceki kapanış ölçülemedi'
-            : 'önceki kapanış ' + formatPrice(onceki, satir.currency))}
+            ? 'prev close unavailable'
+            : 'prev close ' + formatPrice(onceki, satir.currency))}
       </Text>
 
       <DonemSeridi satir={satir} />

@@ -66,11 +66,11 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useCallback } from "react";
+import { StyleSheet, Text, View } from "react-native";
 
-import { Satir } from './Satir';
-import { fetchYfin, useIstek, type AnalyzeRow } from '@/api';
+import { Satir } from "./Satir";
+import { fetchYfin, useIstek, type AnalyzeRow } from "@/api";
 import {
   Card,
   Katlanir,
@@ -79,10 +79,17 @@ import {
   Pill,
   ScoreGauge,
   VeriYok,
-} from '@/components';
-import { EMPTY, formatCompact, formatOran, formatPercent, formatPrice, formatScore } from '@/lib/format';
-import { FA_KRITER_SOZLUK, sozluktenSec } from '@/lib/sozluk';
-import { numeric, radius, space, type, useTheme } from '@/theme';
+} from "@/components";
+import {
+  EMPTY,
+  formatCompact,
+  formatOran,
+  formatPercent,
+  formatPrice,
+  formatScore,
+} from "@/lib/format";
+import { FA_KRITER_SOZLUK, sozluktenSec } from "@/lib/sozluk";
+import { numeric, radius, space, type, useTheme } from "@/theme";
 
 /**
  * Kriter anahtarı → Türkçe ad. Motordaki kriter `label`larının aynası;
@@ -90,25 +97,25 @@ import { numeric, radius, space, type, useTheme } from '@/theme';
  * gerekçe). Bilinmeyen anahtar gizlenmez, ham hâliyle basılır.
  */
 const FA_ETIKET: Record<string, string> = {
-  pe: 'Değerleme (F/K)',
-  netMargin: 'Net kâr marjı',
-  ebitdaMargin: 'FAVÖK marjı',
-  ocfMargin: 'Faaliyet nakit akışı marjı',
-  roe: 'Özkaynak kârlılığı (ROE)',
-  roa: 'Aktif kârlılığı (ROA)',
-  revYoY: 'Gelir büyümesi (YoY)',
-  revCagr: '3 yıllık gelir BYBO',
-  netTrend: 'Net kâr yönü',
-  cashLt: 'Nakit / uzun vadeli borç',
-  ndEbitda: 'Net borç / FAVÖK',
-  d2e: 'Borç / özkaynak',
-  curRatio: 'Cari oran',
-  quickRatio: 'Asit-test (likit) oranı',
-  fcfPos: 'Serbest nakit akışı',
-  accruals: 'Nakit kalitesi (OCF > net kâr)',
-  roaUp: 'Aktif kârlılığı trendi',
-  gmUp: 'Brüt marj trendi',
-  crUp: 'Cari oran trendi',
+  pe: "Valuation (P/E)",
+  netMargin: "Net margin",
+  ebitdaMargin: "EBITDA margin",
+  ocfMargin: "Operating cash flow margin",
+  roe: "Return on equity (ROE)",
+  roa: "Return on assets (ROA)",
+  revYoY: "Revenue growth (YoY)",
+  revCagr: "3-year revenue CAGR",
+  netTrend: "Net income trend",
+  cashLt: "Cash / long-term debt",
+  ndEbitda: "Net debt / EBITDA",
+  d2e: "Debt / equity",
+  curRatio: "Cari oran",
+  quickRatio: "Quick ratio",
+  fcfPos: "Free cash flow",
+  accruals: "Nakit kalitesi (OCF > net kâr)",
+  roaUp: "ROA trend",
+  gmUp: "Gross margin trend",
+  crUp: "Cari oran trendi",
 };
 
 /**
@@ -126,18 +133,21 @@ const FA_ETIKET: Record<string, string> = {
  * "%" basmak, ölçünün yarısına yanlış birim takmak olurdu; birim UYDURMAK
  * yerine sayı ham basılıyor.
  */
-const FA_SAYI_ALANI: Record<string, { ad: string; bicim: 'yuzde' | 'oran' | 'kat' | 'tutar' }> = {
-  pct: { ad: 'ölçüm', bicim: 'yuzde' },
-  kat: { ad: 'kat', bicim: 'kat' },
-  oran: { ad: 'oran', bicim: 'oran' },
-  tutar: { ad: 'tutar', bicim: 'tutar' },
-  nakit: { ad: 'nakit', bicim: 'tutar' },
-  borc: { ad: 'uzun vadeli borç', bicim: 'tutar' },
-  stok: { ad: 'stok', bicim: 'tutar' },
-  ocf: { ad: 'faaliyet nakit akışı', bicim: 'tutar' },
-  netKar: { ad: 'net kâr', bicim: 'tutar' },
-  onceki: { ad: 'önceki dönem', bicim: 'oran' },
-  simdi: { ad: 'bu dönem', bicim: 'oran' },
+const FA_SAYI_ALANI: Record<
+  string,
+  { ad: string; bicim: "yuzde" | "oran" | "kat" | "tutar" }
+> = {
+  pct: { ad: "reading", bicim: "yuzde" },
+  kat: { ad: "kat", bicim: "kat" },
+  oran: { ad: "oran", bicim: "oran" },
+  tutar: { ad: "tutar", bicim: "tutar" },
+  nakit: { ad: "nakit", bicim: "tutar" },
+  borc: { ad: "long-term debt", bicim: "tutar" },
+  stok: { ad: "stok", bicim: "tutar" },
+  ocf: { ad: "operating cash flow", bicim: "tutar" },
+  netKar: { ad: "net kâr", bicim: "tutar" },
+  onceki: { ad: "prior period", bicim: "oran" },
+  simdi: { ad: "this period", bicim: "oran" },
 };
 
 /**
@@ -146,27 +156,29 @@ const FA_SAYI_ALANI: Record<string, { ad: string; bicim: 'yuzde' | 'oran' | 'kat
  * `null` döner ve çağıran satır çizmez ("ölçtüm, sayı çıkmadı" ile
  * "sormadım" ayrımı cümlede değil, kodun varlığında duruyor).
  */
-function faSayiSatiri(sayilar: Record<string, number | string> | null | undefined): string | null {
-  if (!sayilar || typeof sayilar !== 'object') return null;
-  const birim = typeof sayilar.birim === 'string' ? sayilar.birim : null;
+function faSayiSatiri(
+  sayilar: Record<string, number | string> | null | undefined,
+): string | null {
+  if (!sayilar || typeof sayilar !== "object") return null;
+  const birim = typeof sayilar.birim === "string" ? sayilar.birim : null;
   const parcalar: string[] = [];
   for (const alan of Object.keys(sayilar)) {
-    if (alan === 'birim') continue;
+    if (alan === "birim") continue;
     const v = sayilar[alan];
-    if (typeof v !== 'number' || !Number.isFinite(v)) continue;
+    if (typeof v !== "number" || !Number.isFinite(v)) continue;
     const tanim = FA_SAYI_ALANI[alan];
-    const bicim = tanim?.bicim ?? 'oran';
+    const bicim = tanim?.bicim ?? "oran";
     const metin =
-      bicim === 'yuzde'
+      bicim === "yuzde"
         ? formatPercent(v)
-        : bicim === 'kat'
-          ? formatOran(v) + '×'
-          : bicim === 'tutar'
-            ? formatCompact(v) + (birim ? ' ' + birim : '')
+        : bicim === "kat"
+          ? formatOran(v) + "×"
+          : bicim === "tutar"
+            ? formatCompact(v) + (birim ? " " + birim : "")
             : formatOran(v);
-    parcalar.push((tanim?.ad ?? alan) + ' ' + metin);
+    parcalar.push((tanim?.ad ?? alan) + " " + metin);
   }
-  return parcalar.length ? parcalar.join(' · ') : null;
+  return parcalar.length ? parcalar.join(" · ") : null;
 }
 
 export type TemelKartProps = {
@@ -197,7 +209,7 @@ export function TemelKart({ satir, sembol }: TemelKartProps) {
   // Anahtar DİZGİ (`useIstek` nesne anahtarı kabul etmiyor) ve `|temel`
   // ekiyle ayrı: aynı ekrandaki temettü kartı da künye çekiyor, iki
   // isteğin anahtarı çakışmasın.
-  const kunye = useIstek(kunyeCagri, kunyeSembol + '|temel', {
+  const kunye = useIstek(kunyeCagri, kunyeSembol + "|temel", {
     etkin: Boolean(kunyeSembol),
   });
   const kunyeKayit = kunye.veri?.results?.[0] ?? null;
@@ -205,7 +217,9 @@ export function TemelKart({ satir, sembol }: TemelKartProps) {
   // değil, bekliyor"; `ok:false` ya da alan `null` → ölçülemedi; sayı
   // geldi → basılır. Hiçbir dalda 0 UYDURULMUYOR.
   const piyasaDegeri =
-    kunyeKayit?.ok && typeof kunyeKayit.marketCap === 'number' ? kunyeKayit.marketCap : null;
+    kunyeKayit?.ok && typeof kunyeKayit.marketCap === "number"
+      ? kunyeKayit.marketCap
+      : null;
   const piyasaKur = kunyeKayit?.currency ?? null;
   // 52 HAFTALIK TEPE/DIP — AYNI künye turundan (ek ağ turu AÇILMADI;
   // `deep:false` cevabının `summaryDetail` bloğunda geliyor).
@@ -213,11 +227,11 @@ export function TemelKart({ satir, sembol }: TemelKartProps) {
   // türev oran ve native'de yasak. İki sayı AYRI AYRI basılıyor,
   // fiyat zaten kendi kiremidinde.
   const haftaTepe =
-    kunyeKayit?.ok && typeof kunyeKayit.fiftyTwoWeekHigh === 'number'
+    kunyeKayit?.ok && typeof kunyeKayit.fiftyTwoWeekHigh === "number"
       ? kunyeKayit.fiftyTwoWeekHigh
       : null;
   const haftaDip =
-    kunyeKayit?.ok && typeof kunyeKayit.fiftyTwoWeekLow === 'number'
+    kunyeKayit?.ok && typeof kunyeKayit.fiftyTwoWeekLow === "number"
       ? kunyeKayit.fiftyTwoWeekLow
       : null;
   // WALL STREET HEDEF FİYATI — YİNE AYNI künye turundan (ek ağ turu
@@ -231,15 +245,15 @@ export function TemelKart({ satir, sembol }: TemelKartProps) {
   // bir tarafın AL/SAT yargısını uygulamanın sesiyle tekrarlamak olurdu.
   // Hedef fiyat ve analist SAYISI ölçüm; 'al' kelimesi karar.
   const hedefOrta =
-    kunyeKayit?.ok && typeof kunyeKayit.targetMeanPrice === 'number'
+    kunyeKayit?.ok && typeof kunyeKayit.targetMeanPrice === "number"
       ? kunyeKayit.targetMeanPrice
       : null;
   const hedefTepe =
-    kunyeKayit?.ok && typeof kunyeKayit.targetHighPrice === 'number'
+    kunyeKayit?.ok && typeof kunyeKayit.targetHighPrice === "number"
       ? kunyeKayit.targetHighPrice
       : null;
   const hedefDip =
-    kunyeKayit?.ok && typeof kunyeKayit.targetLowPrice === 'number'
+    kunyeKayit?.ok && typeof kunyeKayit.targetLowPrice === "number"
       ? kunyeKayit.targetLowPrice
       : null;
   // ADET — para DEĞİL; `formatPrice` ile basmak ona para birimi
@@ -247,7 +261,7 @@ export function TemelKart({ satir, sembol }: TemelKartProps) {
   // söyleyen tek ölçü: 1 analistin hedefi ile 42 analistin ortalaması
   // aynı şey değil ve bunu EKRAN söylemezse kullanıcı bilmiyor.
   const analistAdet =
-    kunyeKayit?.ok && typeof kunyeKayit.numberOfAnalystOpinions === 'number'
+    kunyeKayit?.ok && typeof kunyeKayit.numberOfAnalystOpinions === "number"
       ? kunyeKayit.numberOfAnalystOpinions
       : null;
   // ÜÇ DAL AYRI: tur sürüyor · alan gövdede HİÇ YOK (eski uç, "sorulmadı")
@@ -259,11 +273,12 @@ export function TemelKart({ satir, sembol }: TemelKartProps) {
   // anlatan üç dal olduğu gibi kaldı: eksiklik satırın kendi künyesi.
   function haftaNot(
     deger: number | null,
-    anahtar: 'fiftyTwoWeekHigh' | 'fiftyTwoWeekLow',
+    anahtar: "fiftyTwoWeekHigh" | "fiftyTwoWeekLow",
   ): string | null {
-    if (kunye.durum !== 'veri') return 'künye turu sürüyor';
-    if (kunyeKayit === null || !(anahtar in kunyeKayit)) return 'uç bu alanı GÖNDERMEDİ';
-    if (deger === null) return 'künye ölçemedi — türetilmiyor';
+    if (kunye.durum !== "veri") return "profile loading";
+    if (kunyeKayit === null || !(anahtar in kunyeKayit))
+      return "field NOT SENT";
+    if (deger === null) return "profile unavailable — not derived";
     return null;
   }
 
@@ -273,39 +288,41 @@ export function TemelKart({ satir, sembol }: TemelKartProps) {
   function hedefNot(
     deger: number | null,
     anahtar:
-      | 'targetMeanPrice'
-      | 'targetHighPrice'
-      | 'targetLowPrice'
-      | 'numberOfAnalystOpinions',
+      | "targetMeanPrice"
+      | "targetHighPrice"
+      | "targetLowPrice"
+      | "numberOfAnalystOpinions",
   ): string | null {
-    if (kunye.durum !== 'veri') return 'künye turu sürüyor';
-    if (kunyeKayit === null || !(anahtar in kunyeKayit)) return 'uç bu alanı GÖNDERMEDİ';
-    if (deger === null) return 'analist kapsamı yok';
+    if (kunye.durum !== "veri") return "profile loading";
+    if (kunyeKayit === null || !(anahtar in kunyeKayit))
+      return "field NOT SENT";
+    if (deger === null) return "no analyst coverage";
     return null;
   }
 
   return (
     <Card
-      title="📊 Temel analiz"
-      subtitle="Kriterler ve ağırlıkları motordan; eşik tablosu istemcide yok."
+      title="📊 Fundamental analysis"
+      subtitle="Criteria and weights come from the engine; no thresholds in the app."
       right={
-        typeof fa.present === 'number' && typeof fa.total === 'number' ? (
+        typeof fa.present === "number" && typeof fa.total === "number" ? (
           <Pill
-            label={fa.present + ' / ' + fa.total + ' kriter'}
+            label={fa.present + " / " + fa.total + " criteria"}
             tone="neutral"
             glyph={null}
             size="sm"
           />
         ) : null
-      }>
+      }
+    >
       {/* `tam:false` → ÖLÇEMEDİM. Skorun ÜSTÜNDE durur, veriyi gizlemez. */}
       <OlcumEksikRozet kaynak={satir} />
 
-      <ScoreGauge score={fa.score} caption="Temel" />
+      <ScoreGauge score={fa.score} caption="Fundamental" />
 
       {fa.score === null && fa.why ? (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          {'Temel üretilmedi: ' + fa.why}
+          {"Fundamental not produced: " + fa.why}
         </Text>
       ) : null}
 
@@ -319,28 +336,28 @@ export function TemelKart({ satir, sembol }: TemelKartProps) {
         <Kiremit
           etiket="Son Fiyat"
           deger={formatPrice(fa.price, piyasaKur)}
-          not={fa.price === null ? 'uç ölçemedi' : null}
+          not={fa.price === null ? "unavailable" : null}
         />
         <Kiremit
-          etiket="Piyasa Değeri"
+          etiket="Market cap"
           deger={formatCompact(piyasaDegeri)}
           not={
-            kunye.durum !== 'veri'
-              ? 'künye turu sürüyor'
+            kunye.durum !== "veri"
+              ? "profile loading"
               : piyasaDegeri === null
-                ? 'künye ölçemedi — türetilmiyor'
-                : 'künye ucundan'
+                ? "profile unavailable — not derived"
+                : "from profile"
           }
         />
         <Kiremit
           etiket="F/K (TTM)"
-          deger={typeof fa.pe === 'number' ? formatOran(fa.pe) : EMPTY}
-          not={typeof fa.pe === 'number' ? null : 'uç ölçemedi'}
+          deger={typeof fa.pe === "number" ? formatOran(fa.pe) : EMPTY}
+          not={typeof fa.pe === "number" ? null : "unavailable"}
         />
         <Kiremit
           etiket="HBK (TTM)"
-          deger={typeof fa.eps === 'number' ? formatOran(fa.eps) : EMPTY}
-          not={typeof fa.eps === 'number' ? null : 'uç ölçemedi'}
+          deger={typeof fa.eps === "number" ? formatOran(fa.eps) : EMPTY}
+          not={typeof fa.eps === "number" ? null : "unavailable"}
         />
       </View>
 
@@ -350,23 +367,25 @@ export function TemelKart({ satir, sembol }: TemelKartProps) {
           Altı kiremit tek ızgarada dururken bu ayrım görünmüyordu ve
           kaynak künyesi iki kiremitte iki kez yazılıyordu. */}
       <View style={styles.hafta}>
-        <OlcumBaslik baslik="52 hafta aralığı" birim="PARA" not="künye ucundan" />
+        <OlcumBaslik baslik="52-week range" birim="PRICE" not="from profile" />
         <View style={styles.kiremitler}>
           <Kiremit
             etiket="52 Hafta Tepe"
-            deger={haftaTepe === null ? EMPTY : formatPrice(haftaTepe, piyasaKur)}
-            not={haftaNot(haftaTepe, 'fiftyTwoWeekHigh')}
+            deger={
+              haftaTepe === null ? EMPTY : formatPrice(haftaTepe, piyasaKur)
+            }
+            not={haftaNot(haftaTepe, "fiftyTwoWeekHigh")}
           />
           <Kiremit
             etiket="52 Hafta Dip"
             deger={haftaDip === null ? EMPTY : formatPrice(haftaDip, piyasaKur)}
-            not={haftaNot(haftaDip, 'fiftyTwoWeekLow')}
+            not={haftaNot(haftaDip, "fiftyTwoWeekLow")}
           />
         </View>
         {haftaTepe !== null || haftaDip !== null ? (
           <Text style={[type.micro, { color: colors.textFaint }]}>
-            Fiyatın bu aralığın neresinde durduğu HESAPLANMADI — o bir türev
-            oran ve bu ekranda hesap yapılmıyor.
+            Where the price sits in this range is NOT COMPUTED — that is a
+            derived ratio and this screen does no math.
           </Text>
         ) : null}
       </View>
@@ -379,37 +398,41 @@ export function TemelKart({ satir, sembol }: TemelKartProps) {
           sayıyı aynı kefeye atmak olurdu. */}
       <View style={styles.hafta}>
         <OlcumBaslik
-          baslik="Analist hedef fiyatı (12 ay)"
+          baslik="Analyst price target (12 mo)"
           birim="PARA"
-          not="künye ucundan — beklenti, ölçüm değil"
+          not="from profile — an expectation, not a measurement"
         />
         <View style={styles.kiremitler}>
           <Kiremit
             etiket="Hedef Ortalama"
-            deger={hedefOrta === null ? EMPTY : formatPrice(hedefOrta, piyasaKur)}
-            not={hedefNot(hedefOrta, 'targetMeanPrice')}
+            deger={
+              hedefOrta === null ? EMPTY : formatPrice(hedefOrta, piyasaKur)
+            }
+            not={hedefNot(hedefOrta, "targetMeanPrice")}
           />
           <Kiremit
             etiket="Hedef Tepe"
-            deger={hedefTepe === null ? EMPTY : formatPrice(hedefTepe, piyasaKur)}
-            not={hedefNot(hedefTepe, 'targetHighPrice')}
+            deger={
+              hedefTepe === null ? EMPTY : formatPrice(hedefTepe, piyasaKur)
+            }
+            not={hedefNot(hedefTepe, "targetHighPrice")}
           />
           <Kiremit
             etiket="Hedef Dip"
             deger={hedefDip === null ? EMPTY : formatPrice(hedefDip, piyasaKur)}
-            not={hedefNot(hedefDip, 'targetLowPrice')}
+            not={hedefNot(hedefDip, "targetLowPrice")}
           />
           <Kiremit
-            etiket="Analist Sayısı"
+            etiket="Analysts"
             deger={analistAdet === null ? EMPTY : formatCompact(analistAdet)}
-            not={hedefNot(analistAdet, 'numberOfAnalystOpinions')}
+            not={hedefNot(analistAdet, "numberOfAnalystOpinions")}
           />
         </View>
         {hedefOrta !== null || hedefTepe !== null || hedefDip !== null ? (
           <Text style={[type.micro, { color: colors.textFaint }]}>
-            Fiyatın hedefe uzaklığı HESAPLANMADI — o bir türev oran. Hedef
-            fiyat analistlerin beklentisi; temel skora GİRMİYOR ve tavsiye
-            değildir.
+            Distance to target is NOT COMPUTED — that is a derived ratio. The
+            target is an analyst expectation; it is NOT in the fundamental score
+            and is not advice.
           </Text>
         ) : null}
       </View>
@@ -419,12 +442,14 @@ export function TemelKart({ satir, sembol }: TemelKartProps) {
         // temel skorun "neden" cevabı bu liste; ham künye değil. "/100"
         // her satırda tekrar etmek yerine başlıkta bir kez.
         <Katlanir
-          baslik="Kriter dökümü"
-          ozet={kriterler.length + ' kriter'}
-          birim="alt skor 0-100"
-          acikBaslangic>
+          baslik="Criteria breakdown"
+          ozet={kriterler.length + " criteria"}
+          birim="sub-score 0-100"
+          acikBaslangic
+        >
           {kriterler.map((c) => {
-            const olculdu = typeof c.score === 'number' && Number.isFinite(c.score);
+            const olculdu =
+              typeof c.score === "number" && Number.isFinite(c.score);
             const ad = FA_ETIKET[c.key] ?? c.key;
             // Cümle SÖZLÜKTEN (başlıktaki gerekçe): kod yoksa, `null` ise
             // ya da sözlükte karşılığı yoksa `null` döner → satır çizilmez.
@@ -434,19 +459,31 @@ export function TemelKart({ satir, sembol }: TemelKartProps) {
               <View key={c.key} style={styles.satirSarmal}>
                 <Satir
                   etiket={ad}
-                  not={'ağırlık ' + formatOran(c.weight)}
+                  not={"weight " + formatOran(c.weight)}
                   deger={olculdu ? formatScore(c.score) : EMPTY}
                   erisimEtiketi={
                     (olculdu
-                      ? ad + ' alt skoru ' + formatScore(c.score) + ', ağırlık ' + formatOran(c.weight)
-                      : ad + ' ölçülemedi') + (cumle ? '. ' + cumle : '')
+                      ? ad +
+                        " sub-score " +
+                        formatScore(c.score) +
+                        ", weight " +
+                        formatOran(c.weight)
+                      : ad + " unavailable") + (cumle ? ". " + cumle : "")
                   }
                 />
                 {cumle ? (
-                  <Text style={[type.micro, { color: colors.textDim }]}>{cumle}</Text>
+                  <Text style={[type.micro, { color: colors.textDim }]}>
+                    {cumle}
+                  </Text>
                 ) : null}
                 {sayiMetni ? (
-                  <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
+                  <Text
+                    style={[
+                      type.micro,
+                      styles.num,
+                      { color: colors.textFaint },
+                    ]}
+                  >
                     {sayiMetni}
                   </Text>
                 ) : null}
@@ -454,7 +491,12 @@ export function TemelKart({ satir, sembol }: TemelKartProps) {
                     `score === null` olan kriter skora hiç girmiyor
                     (api/_motor.js computeFaScore `c.score != null`). */}
                 {olculdu ? null : (
-                  <Pill label="ölçülemedi" tone="vurgu" glyph={null} size="sm" />
+                  <Pill
+                    label="unavailable"
+                    tone="vurgu"
+                    glyph={null}
+                    size="sm"
+                  />
                 )}
               </View>
             );
@@ -489,15 +531,22 @@ function Kiremit({
     <View
       style={[styles.kiremit, { borderColor: colors.border }]}
       accessible
-      accessibilityLabel={etiket + ': ' + deger + (not ? ', ' + not : '')}>
+      accessibilityLabel={etiket + ": " + deger + (not ? ", " + not : "")}
+    >
       <Text style={[type.micro, { color: colors.textDim }]} numberOfLines={1}>
         {etiket}
       </Text>
-      <Text style={[type.bodyBold, numeric, { color: colors.text }]} numberOfLines={1}>
+      <Text
+        style={[type.bodyBold, numeric, { color: colors.text }]}
+        numberOfLines={1}
+      >
         {deger}
       </Text>
       {not ? (
-        <Text style={[type.micro, { color: colors.textFaint }]} numberOfLines={1}>
+        <Text
+          style={[type.micro, { color: colors.textFaint }]}
+          numberOfLines={1}
+        >
           {not}
         </Text>
       ) : null}
@@ -512,15 +561,15 @@ const styles = StyleSheet.create({
   // 52 hafta bölümü: başlık + ızgara + ölçüm notu tek grup.
   hafta: { gap: space.xs },
   kiremitler: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: space.sm,
   },
   // İki sütun hedefi: `minWidth` ile dar ekranda alta düşüyor, geniş
   // ekranda dördü iki sıraya yerleşiyor.
   kiremit: {
     flexGrow: 1,
-    flexBasis: '42%',
+    flexBasis: "42%",
     minWidth: 120,
     gap: space.xxs,
     paddingVertical: space.xs,

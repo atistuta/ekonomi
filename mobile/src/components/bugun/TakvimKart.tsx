@@ -81,7 +81,7 @@ import {
   TAKVIM_AZAMI_TEMETTU,
   TAKVIM_KAPSAMLAR,
   TAKVIM_VARSAYILAN_TEMETTU,
-  VARSAYILAN_TAKVIM_KAPSAM,
+  type TakvimAbdMadde,
   type TakvimKapMadde,
   type TakvimKapsam,
   type TakvimTemettuMadde,
@@ -98,6 +98,7 @@ import {
 } from '@/components';
 import { HaberSatiri } from '@/components/kesfet';
 import { formatPercent, formatPrice } from '@/lib/format';
+import { ABD_TAKVIM_TUR_SOZLUK, sozluktenSec } from '@/lib/sozluk';
 import { hitSlopMin, numeric, radius, space, type, useTheme } from '@/theme';
 
 export type TakvimKartProps = {
@@ -116,10 +117,43 @@ export type TakvimKartProps = {
  * gelirse kodun KENDİSİ basılır — sessizce düşmez.
  */
 const KAPSAM_METIN: Record<string, string> = {
-  hepsi: 'Hepsi',
+  hepsi: 'All',
   kap: 'KAP',
-  temettu: 'Temettü',
+  temettu: 'Dividends',
+  abd: 'US',
 };
+
+// ABD PİVOTU: KAP / BIST temettü kapsamları SİLİNMEDİ, yalnız seçimden
+// çıkarıldı; tek kapsam kalınca çip satırı da çizilmiyor.
+const ABD_KAPSAMLAR = TAKVIM_KAPSAMLAR.filter((k) => k === 'abd');
+
+/** İlk görünen ABD olayı adedi — gerisi "Show all" ile açılıyor (görünüm, eşik değil). */
+const ABD_ILK_GORUNEN = 12;
+
+const AY_KISA = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/** ISO "2026-12-09" → "Dec 9". Çözülemezse ham metin — gün uydurulmuyor. */
+function gunMetni(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((iso ?? '').trim());
+  const ay = m ? AY_KISA[Number(m[2]) - 1] : undefined;
+  return m && ay ? ay + ' ' + String(Number(m[3])) : iso || 'date unavailable';
+}
+
+/** ABD PİVOTU: KAP / BIST temettü bölümleri gizli (silinmedi). `true` → geri gelir. */
+const ABD_GIZLI_BOLUM = false as boolean;
 
 /** Sayı değilse "—": ölçülmemiş adet yerine `0` basmak yalan olurdu. */
 function adetMetni(n: number | null | undefined): string {
@@ -128,7 +162,8 @@ function adetMetni(n: number | null | undefined): string {
 
 export function TakvimKart({ kapAdet, temettuAdet }: TakvimKartProps) {
   const { colors } = useTheme();
-  const [kapsam, setKapsam] = useState<TakvimKapsam>(VARSAYILAN_TAKVIM_KAPSAM);
+  const [kapsam, setKapsam] = useState<TakvimKapsam>('abd');
+  const [abdHepsi, setAbdHepsi] = useState(false);
 
   // OLCULMUS TUZAK (sozlesme notu, `api/_takvim.js`): kaynak aylari
   // OCAK -> ARALIK sirayla basiyor ve uc maddeleri DOKUMAN SIRASINDA
@@ -208,26 +243,24 @@ export function TakvimKart({ kapAdet, temettuAdet }: TakvimKartProps) {
   const gelecekAdet = veri?.temettuGelecekAdet;
   const bugunGun = veri?.temettuBugun;
 
+  const abdSorulmus = durum === 'veri' && veri ? veri.abd !== undefined : false;
+  const abd: TakvimAbdMadde[] | null = veri?.abd ?? null;
+  const abdGorunen = abd ? (abdHepsi ? abd : abd.slice(0, ABD_ILK_GORUNEN)) : [];
+
   return (
-    <Card
-      title="🗓️ Takvim"
-      subtitle="KAP duyuruları · BIST temettü takvimi — satırlar uçtan geldiği gibi"
-      right={
-        durum === 'veri' && veri ? (
-          // Makine kodu da ekranda: hangi kapsam ölçüldü, cevaptan okunuyor.
-          <Pill label={'kapsam: ' + veri.kapsam} tone="info" glyph={null} size="sm" />
-        ) : null
-      }>
-      <View style={styles.cipler}>
-        {TAKVIM_KAPSAMLAR.map((k) => (
-          <KapsamCipi
-            key={k}
-            etiket={KAPSAM_METIN[k] ?? k}
-            aktif={k === kapsam}
-            onPress={() => setKapsam(k)}
-          />
-        ))}
-      </View>
+    <Card title="Calendar" subtitle="Upcoming US economic events · Federal Reserve">
+      {ABD_KAPSAMLAR.length > 1 ? (
+        <View style={styles.cipler}>
+          {ABD_KAPSAMLAR.map((k) => (
+            <KapsamCipi
+              key={k}
+              etiket={KAPSAM_METIN[k] ?? k}
+              aktif={k === kapsam}
+              onPress={() => setKapsam(k)}
+            />
+          ))}
+        </View>
+      ) : null}
 
       {/* NEDEN `kartsiz`: gövde zaten bir `Card` içinde.
           NEDEN `sekil="metin"` ve 3 parça: beklenen içerik metin satırı
@@ -240,26 +273,65 @@ export function TakvimKart({ kapAdet, temettuAdet }: TakvimKartProps) {
       {durum === 'veri' && veri && eksik ? (
         <OlcemedimKutu
           metin={
-            'Kaynakların biri ölçülemedi: ' +
-            (veri.tam === false ? 'uç turu TAM bildirmedi' : 'sayaçta kesinti var') +
-            ' (istek ' +
+            'A source could not be read: ' +
+            (veri.tam === false ? 'the run was not complete' : 'some requests failed') +
+            ' (requests ' +
             adetMetni(veri.sayac?.istek) +
-            ' · başarı ' +
+            ' · ok ' +
             adetMetni(veri.sayac?.basari) +
-            ' · hata ' +
+            ' · error ' +
             adetMetni(veri.sayac?.hata) +
-            ' · zaman aşımı ' +
+            ' · timeout ' +
             adetMetni(veri.sayac?.zamanAsimi) +
-            ' · kısa gövde ' +
+            ' · short body ' +
             adetMetni(veri.sayac?.kisa) +
-            '). Aşağıdaki satırlar takvimin TAMAMI DEĞİL.'
+            '). The rows below are NOT the full calendar.'
           }
           yenile={yenile}
         />
       ) : null}
 
+      {/* ---------- ABD OLAYLARI ---------- */}
+      {durum === 'veri' && veri && abdSorulmus ? (
+        <View style={styles.bolum}>
+          {abd === null ? (
+            <OlcemedimKutu
+              metin="US event calendar was requested but could not be read. This does NOT mean there are no events."
+              yenile={yenile}
+            />
+          ) : abd.length === 0 ? (
+            <VeriYok kartsiz metin="Calendar read — no upcoming US events listed." />
+          ) : (
+            <View>
+              {abdGorunen.map((m, i) => (
+                <AbdSatiri key={m.date + '|' + m.title + '#' + String(i)} madde={m} />
+              ))}
+              {abd.length > ABD_ILK_GORUNEN ? (
+                <Pressable
+                  onPress={() => setAbdHepsi((v) => !v)}
+                  accessibilityRole="button"
+                  hitSlop={space.sm}
+                  style={styles.cipKabi}>
+                  <Text style={[type.smallBold, { color: colors.vurgu }]}>
+                    {abdHepsi ? 'Show less' : 'Show all ' + String(abd.length)}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
+          )}
+          <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
+            {'Events: ' +
+              adetMetni(veri.abdAdet) +
+              (veri.abdBugun ? ' · from ' + gunMetni(veri.abdBugun) : '') +
+              ' · times are US Eastern'}
+          </Text>
+        </View>
+      ) : null}
+
+      {/* ABD PİVOTU: KAP duyuruları ve BIST temettü bölümleri SİLİNMEDİ,
+          yalnız ekrandan çıkarıldı (`ABD_GIZLI_BOLUM`). */}
       {/* ---------- KAP DUYURULARI ---------- */}
-      {durum === 'veri' && veri ? (
+      {ABD_GIZLI_BOLUM && durum === 'veri' && veri ? (
         <View style={styles.bolum}>
           <Text style={[type.smallBold, { color: colors.text }]}>KAP duyuruları</Text>
 
@@ -306,7 +378,7 @@ export function TakvimKart({ kapAdet, temettuAdet }: TakvimKartProps) {
       ) : null}
 
       {/* ---------- TEMETTÜ TAKVİMİ ---------- */}
-      {durum === 'veri' && veri ? (
+      {ABD_GIZLI_BOLUM && durum === 'veri' && veri ? (
         <View style={styles.bolum}>
           <Text style={[type.smallBold, { color: colors.text }]}>BIST temettü takvimi</Text>
 
@@ -365,8 +437,8 @@ export function TakvimKart({ kapAdet, temettuAdet }: TakvimKartProps) {
                   <OlcumSatiri etiket="Ödeme günü GEÇMİŞ satır" deger={adetMetni(gecmisAdet)} />
                   <OlcumSatiri etiket="Ödeme günü GELECEK satır" deger={adetMetni(gelecekAdet)} />
                   <Text style={[type.micro, { color: colors.textFaint }]}>
-                    Günü ÖLÇÜLEMEYEN satırlar bu iki sayının HİÇBİRİNE girmiyor, o yüzden
-                    toplamı basılan satır sayısından küçük olabilir.
+                    Günü ÖLÇÜLEMEYEN satırlar bu iki sayının HİÇBİRİNE girmiyor, o yüzden toplamı
+                    basılan satır sayısından küçük olabilir.
                   </Text>
                 </>
               )}
@@ -397,12 +469,12 @@ export function TakvimKart({ kapAdet, temettuAdet }: TakvimKartProps) {
 
       {durum === 'veri' && veri ? (
         <Text style={[type.micro, styles.num, { color: colors.textFaint, marginTop: space.sm }]}>
-          {'Ölçüm süresi: ' +
+          {'Fetched in ' +
             adetMetni(veri.ms) +
-            ' ms · okunan gövde: ' +
+            ' ms · ' +
             adetMetni(veri.sayac?.bayt) +
-            ' bayt · tur ' +
-            (veri.tam ? 'TAM' : 'EKSİK')}
+            ' bytes · ' +
+            (veri.tam ? 'complete' : 'incomplete')}
         </Text>
       ) : null}
 
@@ -410,6 +482,33 @@ export function TakvimKart({ kapAdet, temettuAdet }: TakvimKartProps) {
         {DISCLAIMER_TEXT}
       </Text>
     </Card>
+  );
+}
+
+/**
+ * Tek ABD olayı: gün + saat (kaynağın kendi yazdığı `saatHam`) + başlık +
+ * tür etiketi. Saat yoksa yazılmıyor — saat UYDURULMUYOR.
+ */
+function AbdSatiri({ madde }: { madde: TakvimAbdMadde }) {
+  const { colors } = useTheme();
+  const tur = sozluktenSec(ABD_TAKVIM_TUR_SOZLUK, madde.tur);
+  return (
+    <View style={[styles.abdSatir, { borderBottomColor: colors.border }]}>
+      <View style={styles.abdGun}>
+        <Text style={[type.smallBold, styles.num, { color: colors.text }]}>
+          {gunMetni(madde.date)}
+        </Text>
+        <Text style={[type.micro, styles.num, { color: colors.textDim }]}>
+          {madde.saatHam ?? '—'}
+        </Text>
+      </View>
+      <View style={styles.temettuGovde}>
+        <Text style={[type.small, { color: colors.text }]}>{madde.title}</Text>
+        <Text style={[type.micro, { color: colors.textFaint }]}>
+          {(tur ?? madde.tur) + (madde.canli ? ' · live stream' : '')}
+        </Text>
+      </View>
+    </View>
   );
 }
 
@@ -517,7 +616,7 @@ function KapsamCipi({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: aktif }}
-      accessibilityLabel={'Takvim kapsamı: ' + etiket + (aktif ? ' — seçili' : '')}
+      accessibilityLabel={'Calendar scope: ' + etiket + (aktif ? ' — selected' : '')}
       hitSlop={space.sm}
       style={({ pressed }) => [
         styles.cipKabi,
@@ -542,9 +641,21 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   bolum: { gap: space.xxs, paddingTop: space.md },
+  abdSatir: {
+    flexDirection: 'row',
+    gap: space.md,
+    paddingVertical: space.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  abdGun: { width: 64 },
   kapSatir: { gap: space.xxs },
   rozetler: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, paddingTop: space.sm },
-  temettuSatir: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm },
+  temettuSatir: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingVertical: space.sm,
+  },
   // `gap: 2` jetona çevrildi (TASARIM TURU 1): space.xxs aynı değer.
   temettuGovde: { flex: 1, gap: space.xxs },
   num: {

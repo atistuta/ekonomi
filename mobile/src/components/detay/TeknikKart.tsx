@@ -38,31 +38,44 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from "react-native";
 
-import type { AnalyzeRow, TaHam } from '@/api';
-import { Satir } from './Satir';
-import { Card, Katlanir, OlcumBaslik, Pill, ScoreGauge, VeriYok } from '@/components';
-import { EMPTY, formatCompact, formatOran, formatPrice, formatScore } from '@/lib/format';
-import { space, type, useTheme } from '@/theme';
+import type { AnalyzeRow, TaHam } from "@/api";
+import { Satir } from "./Satir";
+import {
+  Card,
+  Katlanir,
+  OlcumBaslik,
+  Pill,
+  ScoreGauge,
+  VeriYok,
+} from "@/components";
+import {
+  EMPTY,
+  formatCompact,
+  formatOran,
+  formatPrice,
+  formatScore,
+} from "@/lib/format";
+import { space, type, useTheme } from "@/theme";
 
 /**
  * Gösterge anahtarı → Türkçe ad. Motordaki `TA_KEY_LABEL` aynası;
  * YALNIZ ad çevirisi (bkz. başlıktaki gerekçe).
  */
 const TA_ETIKET: Record<string, string> = {
-  trend: 'Trend (MA)',
-  ichimoku: 'Ichimoku',
-  macd: 'MACD',
-  rsi: 'RSI',
-  stoch: 'Stokastik',
-  boll: 'Bollinger',
-  obv: 'OBV · Hacim',
-  vp: 'Hacim profili',
-  oflow: 'Emir akışı (tahmini)',
-  rs: 'Göreli güç (RS)',
-  volconf: 'Hacim teyidi',
-  ttmpl: 'Trend şablonu',
+  trend: "Trend (MA)",
+  ichimoku: "Ichimoku",
+  macd: "MACD",
+  rsi: "RSI",
+  stoch: "Stokastik",
+  boll: "Bollinger",
+  obv: "OBV · Hacim",
+  vp: "Hacim profili",
+  oflow: "Order flow (estimated)",
+  rs: "Relative strength (RS)",
+  volconf: "Hacim teyidi",
+  ttmpl: "Trend template",
 };
 
 /**
@@ -72,27 +85,27 @@ const TA_ETIKET: Record<string, string> = {
  * gelirse kodun KENDİSİ basılır — yeni örüntü sessizce kaybolmaz.
  */
 const MUM_ETIKET: Record<string, string> = {
-  bullishEngulfing: 'Yükselen yutan mum',
-  bearishEngulfing: 'Düşen yutan mum',
-  darkCloudCover: 'Kara bulut örtüsü',
-  piercingLine: 'Delen çizgi',
-  bullishHarami: 'Yükselen harami',
-  bearishHarami: 'Düşen harami',
-  hammer: 'Çekiç',
-  shootingStar: 'Kayan yıldız',
+  bullishEngulfing: "Bullish engulfing",
+  bearishEngulfing: "Bearish engulfing",
+  darkCloudCover: "Dark cloud cover",
+  piercingLine: "Piercing line",
+  bullishHarami: "Bullish harami",
+  bearishHarami: "Bearish harami",
+  hammer: "Hammer",
+  shootingStar: "Shooting star",
 };
 
 /** Örüntü yönü kodu → Türkçe ad. Yine yalnız çeviri. */
 const MUM_YON_ETIKET: Record<string, string> = {
-  bull: 'yukarı yönlü örüntü',
-  bear: 'aşağı yönlü örüntü',
-  neutral: 'yönsüz örüntü',
+  bull: "bullish pattern",
+  bear: "bearish pattern",
+  neutral: "neutral pattern",
 };
 
 /** Fib penceresi yönü kodu → Türkçe ad. */
 const FIB_YON_ETIKET: Record<string, string> = {
-  up: 'pencere tepeden dibe değil, dipten tepeye kuruldu (up)',
-  down: 'pencere tepeden dibe kuruldu (down)',
+  up: "window built low-to-high (up)",
+  down: "window built high-to-low (down)",
 };
 
 /**
@@ -105,23 +118,23 @@ const FIB_YON_ETIKET: Record<string, string> = {
  * "USD" varsaymak uydurma olurdu, o yüzden simge yok, birim etikette
  * yazılı.
  */
-type HamBirim = 'para' | 'puan' | 'fark' | 'hacim' | 'kat' | 'bar';
+type HamBirim = "para" | "puan" | "fark" | "hacim" | "kat" | "bar";
 
 const BIRIM_NOTU: Record<HamBirim, string> = {
-  para: 'PARA (enstrümanın kendi birimi — uç birim kodu göndermiyor)',
-  puan: '0-100 puan',
-  fark: 'fiyat birimi fark',
-  hacim: 'HACİM (adet)',
-  kat: 'birimsiz kat',
-  bar: 'bar sayısı',
+  para: "PRICE (instrument currency — endpoint sends no unit code)",
+  puan: "0-100 puan",
+  fark: "fiyat birimi fark",
+  hacim: "VOLUME (shares)",
+  kat: "birimsiz kat",
+  bar: "bar count",
 };
 
 function hamBicim(birim: HamBirim, deger: number): string {
-  if (birim === 'para') return formatPrice(deger);
-  if (birim === 'hacim') return formatCompact(deger);
-  if (birim === 'puan') return formatOran(deger, 1);
-  if (birim === 'fark') return formatOran(deger, 3);
-  if (birim === 'bar') return formatOran(deger, 0);
+  if (birim === "para") return formatPrice(deger);
+  if (birim === "hacim") return formatCompact(deger);
+  if (birim === "puan") return formatOran(deger, 1);
+  if (birim === "fark") return formatOran(deger, 3);
+  if (birim === "bar") return formatOran(deger, 0);
   return formatOran(deger, 2);
 }
 
@@ -142,108 +155,108 @@ const HAM_BOLUMLER: {
   alanlar: [keyof TaHam, string][];
 }[] = [
   {
-    baslik: 'Fiyat ve ortalamalar',
-    birim: 'para',
+    baslik: "Fiyat ve ortalamalar",
+    birim: "para",
     alanlar: [
-      ['fiyat', 'Son kapanış'],
-      ['ema20', 'EMA 20'],
-      ['sma50', 'SMA 50'],
-      ['sma200', 'SMA 200'],
-      ['bollUst', 'Bollinger üst'],
-      ['bollOrta', 'Bollinger orta'],
-      ['bollAlt', 'Bollinger alt'],
-      ['atr', 'ATR'],
-      ['tenkan', 'Tenkan'],
-      ['kijun', 'Kijun'],
-      ['senkouA', 'Senkou A'],
-      ['senkouB', 'Senkou B'],
+      ["fiyat", "Last close"],
+      ["ema20", "EMA 20"],
+      ["sma50", "SMA 50"],
+      ["sma200", "SMA 200"],
+      ["bollUst", "Bollinger upper"],
+      ["bollOrta", "Bollinger orta"],
+      ["bollAlt", "Bollinger alt"],
+      ["atr", "ATR"],
+      ["tenkan", "Tenkan"],
+      ["kijun", "Kijun"],
+      ["senkouA", "Senkou A"],
+      ["senkouB", "Senkou B"],
     ],
   },
   {
-    baslik: 'Salınım göstergeleri',
-    birim: 'puan',
+    baslik: "Oscillators",
+    birim: "puan",
     alanlar: [
-      ['rsi', 'RSI'],
-      ['rsi3Once', 'RSI (3 bar önce)'],
-      ['stochK', 'Stokastik %K'],
-      ['stochD', 'Stokastik %D'],
-      ['adx', 'ADX'],
-      ['plusDI', '+DI'],
-      ['minusDI', '−DI'],
+      ["rsi", "RSI"],
+      ["rsi3Once", "RSI (3 bars ago)"],
+      ["stochK", "Stokastik %K"],
+      ["stochD", "Stokastik %D"],
+      ["adx", "ADX"],
+      ["plusDI", "+DI"],
+      ["minusDI", "−DI"],
     ],
   },
   {
-    baslik: 'MACD',
-    birim: 'fark',
+    baslik: "MACD",
+    birim: "fark",
     alanlar: [
-      ['macdCizgi', 'MACD çizgisi'],
-      ['macdSinyal', 'MACD tetik çizgisi'],
-      ['macdHist', 'Histogram'],
-      ['macdHistOnceki', 'Histogram (bir önceki bar)'],
+      ["macdCizgi", "MACD line"],
+      ["macdSinyal", "MACD signal line"],
+      ["macdHist", "Histogram"],
+      ["macdHistOnceki", "Histogram (previous bar)"],
     ],
   },
   {
-    baslik: 'Hacim',
-    birim: 'hacim',
+    baslik: "Hacim",
+    birim: "hacim",
     alanlar: [
-      ['obv', 'OBV'],
-      ['obv20Once', 'OBV (20 bar önce)'],
+      ["obv", "OBV"],
+      ["obv20Once", "OBV (20 bars ago)"],
     ],
   },
   {
-    baslik: 'Fibonacci penceresi',
-    birim: 'para',
+    baslik: "Fibonacci penceresi",
+    birim: "para",
     pencereye_bagli: true,
     alanlar: [
-      ['fibHi', 'Pencere tepesi'],
-      ['fibLo', 'Pencere dibi'],
-      ['fibFark', 'Tepe − dip farkı (uç ölçtü)'],
+      ["fibHi", "Pencere tepesi"],
+      ["fibLo", "Pencere dibi"],
+      ["fibFark", "High − low range (from endpoint)"],
     ],
   },
   {
-    baslik: 'Hacim profili',
-    birim: 'para',
+    baslik: "Hacim profili",
+    birim: "para",
     pencereye_bagli: true,
     alanlar: [
-      ['vpPoc', 'Denge noktası (POC)'],
-      ['vpVah', 'Değer alanı üst sınırı'],
-      ['vpVal', 'Değer alanı alt sınırı'],
+      ["vpPoc", "Point of control (POC)"],
+      ["vpVah", "Value area high"],
+      ["vpVal", "Value area low"],
     ],
   },
   {
-    baslik: 'Emir akışı (tahmini) — oran',
-    birim: 'puan',
+    baslik: "Order flow (estimated) — ratio",
+    birim: "puan",
     pencereye_bagli: true,
-    alanlar: [['ofAlisYuzde', 'Alış tarafı payı']],
+    alanlar: [["ofAlisYuzde", "Buy-side share"]],
   },
   {
-    baslik: 'Emir akışı (tahmini) — hacim',
-    birim: 'hacim',
+    baslik: "Order flow (estimated) — volume",
+    birim: "hacim",
     pencereye_bagli: true,
     alanlar: [
-      ['ofCvdDegisim', 'Kümülatif delta eğimi'],
-      ['ofBugunDelta', 'Günün deltası'],
+      ["ofCvdDegisim", "Cumulative delta slope"],
+      ["ofBugunDelta", "Today’s delta"],
     ],
   },
   {
-    baslik: 'Emir akışı (tahmini) — fiyat eğimi',
-    birim: 'para',
+    baslik: "Order flow (estimated) — price slope",
+    birim: "para",
     pencereye_bagli: true,
-    alanlar: [['ofFiyatDegisim', 'Aynı penceredeki fiyat eğimi']],
+    alanlar: [["ofFiyatDegisim", "Price slope, same window"]],
   },
   {
-    baslik: 'Emir akışı (tahmini) — kat',
-    birim: 'kat',
+    baslik: "Order flow (estimated) — multiple",
+    birim: "kat",
     pencereye_bagli: true,
-    alanlar: [['ofBugunZ', 'Günün deltasının kat ölçüsü']],
+    alanlar: [["ofBugunZ", "Today’s delta as a multiple"]],
   },
   {
-    baslik: 'Pencere uzunlukları',
-    birim: 'bar',
+    baslik: "Window lengths",
+    birim: "bar",
     alanlar: [
-      ['bar', 'Okunan mum sayısı'],
-      ['ichiBase', 'Ichimoku kaydırma uzunluğu'],
-      ['ofPencere', 'Emir akışı penceresi'],
+      ["bar", "Candles read"],
+      ["ichiBase", "Ichimoku shift length"],
+      ["ofPencere", "Order flow window"],
     ],
   },
 ];
@@ -263,10 +276,16 @@ const HAM_ALAN_SAYISI = HAM_BOLUMLER.reduce((n, b) => n + b.alanlar.length, 0);
  * (eski uç sürümü) · `null` → "ölçemedi" · sayı → basılır. `0`
  * GEÇERLİ bir OBV/MACD değeri, o yüzden `0` ile `null` ayrı ele alınıyor.
  */
-function hamDurum(ham: TaHam, anahtar: keyof TaHam): { deger: number | null; gonderildi: boolean } {
+function hamDurum(
+  ham: TaHam,
+  anahtar: keyof TaHam,
+): { deger: number | null; gonderildi: boolean } {
   const gonderildi = anahtar in ham;
   const v = ham[anahtar];
-  return { deger: typeof v === 'number' && Number.isFinite(v) ? v : null, gonderildi };
+  return {
+    deger: typeof v === "number" && Number.isFinite(v) ? v : null,
+    gonderildi,
+  };
 }
 
 export type TeknikKartProps = {
@@ -279,31 +298,42 @@ export function TeknikKart({ satir }: TeknikKartProps) {
   const dokum = ta.breakdown ?? [];
   // ÜÇ DAL: alan gövdede YOK (`undefined`, eski uç) · `null`
   // (ölçülemedi) · sözlük (ölçüldü). Boş sözlük UYDURULMUYOR.
-  const hamSorulmus = 'ham' in ta;
+  const hamSorulmus = "ham" in ta;
   const ham: TaHam | null = ta.ham ?? null;
 
   return (
     <Card
-      title="📈 Teknik analiz"
-      subtitle="Göstergeler ve ağırlıkları motordan; istemci hiçbirini toplamaz."
-      right={ta.regime ? <Pill label={ta.regime} tone="info" glyph={null} size="sm" /> : null}>
-      <ScoreGauge score={ta.score} caption="Teknik" band={ta.label ?? undefined} />
+      title="📈 Technical analysis"
+      subtitle="Indicators and weights come from the engine; nothing is summed in the app."
+      right={
+        ta.regime ? (
+          <Pill label={ta.regime} tone="info" glyph={null} size="sm" />
+        ) : null
+      }
+    >
+      <ScoreGauge
+        score={ta.score}
+        caption="Technical"
+        band={ta.label ?? undefined}
+      />
 
       {/* Sebep YALNIZ uçtan: "ölçülemedi" cümlesini biz yazmıyoruz. */}
       {ta.score === null && ta.why ? (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          {'Teknik üretilmedi: ' + ta.why}
+          {"Technical not produced: " + ta.why}
         </Text>
       ) : null}
 
       {/* Künye: kaç mumla ölçüldü, ADX kaç. Yorum YOK — çıplak sayı. */}
       <Text style={[type.micro, { color: colors.textFaint }]}>
-        {'ADX ' +
-          (typeof ta.adx === 'number' ? formatOran(ta.adx) : EMPTY) +
-          ' · ' +
-          (typeof ta.bars === 'number' ? ta.bars : EMPTY) +
-          ' mum' +
-          (typeof ta.benchBars === 'number' ? ' · endeks ' + ta.benchBars + ' mum' : '')}
+        {"ADX " +
+          (typeof ta.adx === "number" ? formatOran(ta.adx) : EMPTY) +
+          " · " +
+          (typeof ta.bars === "number" ? ta.bars : EMPTY) +
+          " mum" +
+          (typeof ta.benchBars === "number"
+            ? " · endeks " + ta.benchBars + " mum"
+            : "")}
       </Text>
 
       {dokum.length ? (
@@ -312,10 +342,11 @@ export function TeknikKart({ satir }: TeknikKartProps) {
         // sözlük gibi ikincil künye değil. Katlanır olması uzun listeyi
         // kapatma imkânını yine veriyor.
         <Katlanir
-          baslik="Gösterge dökümü"
-          ozet={dokum.length + ' gösterge ölçüldü'}
-          birim="alt skor 0-100"
-          acikBaslangic>
+          baslik="Indicator breakdown"
+          ozet={dokum.length + " indicators measured"}
+          birim="sub-score 0-100"
+          acikBaslangic
+        >
           {/* Alt-skor 0-100: motorun gönderdiği sayı, ölçek değişmez.
               "/100" ARTIK SATIRDA DEĞİL başlıkta: 12 satırda 12 kez
               tekrar etmek yerine bölüm başına bir kez. */}
@@ -323,13 +354,13 @@ export function TeknikKart({ satir }: TeknikKartProps) {
             <Satir
               key={b.key}
               etiket={TA_ETIKET[b.key] ?? b.key}
-              not={'ağırlık ' + formatOran(b.weight)}
+              not={"weight " + formatOran(b.weight)}
               deger={formatScore(b.score)}
               erisimEtiketi={
                 (TA_ETIKET[b.key] ?? b.key) +
-                ' alt skoru ' +
+                " sub-score " +
                 formatScore(b.score) +
-                ', ağırlık ' +
+                ", weight " +
                 formatOran(b.weight)
               }
             />
@@ -338,7 +369,7 @@ export function TeknikKart({ satir }: TeknikKartProps) {
       ) : (
         // Döküm gelmemiş olması HATA DEĞİL: skor üretilmediyse döküm de
         // yoktur. "veri yok" kutusu bunu olduğu gibi söyler.
-        <VeriYok metin="Gösterge dökümü bu turda gelmedi." kartsiz />
+        <VeriYok metin="Indicator breakdown not returned this round." kartsiz />
       )}
 
       {/* ---------- HAM GÖSTERGE SÖZLÜĞÜ ---------- */}
@@ -348,18 +379,22 @@ export function TeknikKart({ satir }: TeknikKartProps) {
           sözlük) kapağın İÇİNDE aynen duruyor. */}
       <View style={styles.ham}>
         <Katlanir
-          baslik="Ham gösterge değerleri"
+          baslik="Raw indicator values"
           ozet={
-            HAM_BOLUM_SAYISI + ' bölüm · ' + HAM_ALAN_SAYISI + ' sayısal alan + örüntü kodları'
-          }>
+            HAM_BOLUM_SAYISI +
+            " sections · " +
+            HAM_ALAN_SAYISI +
+            " numeric fields + pattern codes"
+          }
+        >
           {!hamSorulmus ? (
             <Text style={[type.micro, { color: colors.textFaint }]}>
-              Uç bu turda ham sözlüğü GÖNDERMEDİ (alan gövdede hiç yok).
+              The endpoint did NOT SEND raw values this round (field absent).
             </Text>
           ) : ham === null ? (
             <Text style={[type.micro, { color: colors.textFaint }]}>
-              Ham sözlük ÖLÇÜLEMEDİ (uç bu alanı null döndürdü) — göstergelerin
-              sıfır olduğu anlamına GELMEZ.
+              Raw values UNAVAILABLE (endpoint returned null) — this does NOT
+              mean the indicators are zero.
             </Text>
           ) : (
             <View style={styles.hamIc}>
@@ -369,11 +404,13 @@ export function TeknikKart({ satir }: TeknikKartProps) {
                   AYNI SAYIYI VERMEZ — karşılaştırmadan önce okunan mum
                   sayısına bak. */}
               <Text style={[type.micro, { color: colors.textFaint }]}>
-                {'Uç bu değerleri 5 yıl / günlük mum penceresinde ölçtü; okunan mum: ' +
-                  (typeof ham.bar === 'number' ? formatOran(ham.bar, 0) : EMPTY) +
-                  '. "Pencereye bağlı" işaretli bölümler web kartıyla AYNI SAYIYI VERMEZ, ' +
-                  'çünkü web görünen periyodu kullanıyor. Sayılar uçtan geldiği gibi; ' +
-                  'burada hiçbir oran, fark ya da eşik hesaplanmıyor.'}
+                {"Measured on a 5-year / daily candle window; candles read: " +
+                  (typeof ham.bar === "number"
+                    ? formatOran(ham.bar, 0)
+                    : EMPTY) +
+                  '. Sections marked "window-dependent" will NOT MATCH the web card, ' +
+                  "which uses the visible period. Numbers are shown as sent; " +
+                  "no ratio, difference or threshold is computed here."}
               </Text>
 
               {HAM_BOLUMLER.map((bolum) => (
@@ -385,23 +422,32 @@ export function TeknikKart({ satir }: TeknikKartProps) {
                   <OlcumBaslik
                     baslik={bolum.baslik}
                     birim={BIRIM_NOTU[bolum.birim]}
-                    not={bolum.pencereye_bagli ? 'PENCEREYE BAĞLI' : null}
+                    not={bolum.pencereye_bagli ? "WINDOW-DEPENDENT" : null}
                   />
                   {bolum.alanlar.map(([anahtar, etiket]) => {
                     const durum = hamDurum(ham, anahtar);
                     const metin = !durum.gonderildi
-                      ? 'uç göndermedi'
+                      ? "not sent"
                       : durum.deger === null
-                        ? 'ölçemedi'
+                        ? "unavailable"
                         : hamBicim(bolum.birim, durum.deger);
                     return (
                       <Satir
                         key={String(anahtar)}
                         etiket={etiket}
                         not={String(anahtar)}
-                        deger={durum.gonderildi && durum.deger !== null ? metin : EMPTY}
+                        deger={
+                          durum.gonderildi && durum.deger !== null
+                            ? metin
+                            : EMPTY
+                        }
                         erisimEtiketi={
-                          etiket + ': ' + metin + ' (' + BIRIM_NOTU[bolum.birim] + ')'
+                          etiket +
+                          ": " +
+                          metin +
+                          " (" +
+                          BIRIM_NOTU[bolum.birim] +
+                          ")"
                         }
                       />
                     );
@@ -413,12 +459,12 @@ export function TeknikKart({ satir }: TeknikKartProps) {
                   Bilinmeyen kod HAM basılıyor. */}
               <View style={styles.hamBolum}>
                 <OlcumBaslik
-                  baslik="Son mum örüntüsü ve yön kodları"
-                  birim="makine kodu, sayı değil"
-                  not="sabit küme"
+                  baslik="Last candle pattern and direction codes"
+                  birim="machine code, not a number"
+                  not="fixed set"
                 />
                 <Satir
-                  etiket="Mum örüntüsü"
+                  etiket="Candle pattern"
                   not="mumKodu"
                   deger={
                     ham.mumKodu === null || ham.mumKodu === undefined
@@ -426,14 +472,14 @@ export function TeknikKart({ satir }: TeknikKartProps) {
                       : (MUM_ETIKET[ham.mumKodu] ?? ham.mumKodu)
                   }
                   erisimEtiketi={
-                    'Mum örüntüsü: ' +
+                    "Candle pattern: " +
                     (ham.mumKodu == null
-                      ? 'örüntü yok ya da ölçülemedi'
+                      ? "no pattern or unavailable"
                       : (MUM_ETIKET[ham.mumKodu] ?? ham.mumKodu))
                   }
                 />
                 <Satir
-                  etiket="Örüntü yönü"
+                  etiket="Pattern direction"
                   not="mumSinyali"
                   deger={
                     ham.mumSinyali === null || ham.mumSinyali === undefined
@@ -442,8 +488,8 @@ export function TeknikKart({ satir }: TeknikKartProps) {
                   }
                 />
                 <Satir
-                  etiket="Fibonacci penceresinin yönü"
-                  not="fibYon · PENCEREYE BAĞLI"
+                  etiket="Fibonacci window direction"
+                  not="fibYon · WINDOW-DEPENDENT"
                   deger={
                     ham.fibYon === null || ham.fibYon === undefined
                       ? EMPTY
@@ -451,8 +497,8 @@ export function TeknikKart({ satir }: TeknikKartProps) {
                   }
                 />
                 <Text style={[type.micro, { color: colors.textFaint }]}>
-                  Örüntü alanları boş olabilir: son barda örüntü bulunmadığında uç
-                  null döndürüyor — bu bir ölçüm cevabı, hata değil.
+                  Pattern fields may be empty: when the last bar has no pattern
+                  the endpoint returns null — that is an answer, not an error.
                 </Text>
               </View>
             </View>

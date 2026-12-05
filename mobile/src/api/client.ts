@@ -36,6 +36,7 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
+import { motorMetniReviver } from "@/lib/motorMetni";
 import {
   ADIMLAR,
   ARALIKLAR,
@@ -138,9 +139,9 @@ import {
   type WatchlistResponse,
   type WatchlistYazGovde,
   type WatchlistYazResponse,
-} from './types';
+} from "./types";
 
-export * from './types';
+export * from "./types";
 
 /**
  * Motorun tabanı. `EXPO_PUBLIC_API_URL` ile geçersiz kılınabilir
@@ -152,13 +153,14 @@ export * from './types';
  * `API_BASE_SOURCE` söylüyor ki tanı ekranı "ortamdan mı geldi,
  * varsayılan mı" sorusunu tahmine bırakmasın.
  */
-export const API_BASE_SOURCE: 'env' | 'varsayilan' = process.env.EXPO_PUBLIC_API_URL
-  ? 'env'
-  : 'varsayilan';
+export const API_BASE_SOURCE: "env" | "varsayilan" = process.env
+  .EXPO_PUBLIC_API_URL
+  ? "env"
+  : "varsayilan";
 
 export const API_BASE_URL = (
-  process.env.EXPO_PUBLIC_API_URL ?? 'https://day-starter.vercel.app'
-).replace(/\/+$/, '');
+  process.env.EXPO_PUBLIC_API_URL ?? "https://day-starter.vercel.app"
+).replace(/\/+$/, "");
 
 /**
  * Uç adresleri — TEK YER. Motor uçları ELITE_ROADMAP FAZ 1'de
@@ -168,44 +170,44 @@ export const API_BASE_URL = (
  * yönetilmesi demek.
  */
 export const ENDPOINTS = {
-  score: '/api/score',
-  recommend: '/api/recommend',
-  analyze: '/api/analyze',
-  theme: '/api/theme',
-  causal: '/api/causal',
-  compare: '/api/compare',
-  yfin: '/api/yfin',
-  watchlist: '/api/watchlist',
-  chart: '/api/chart',
+  score: "/api/score",
+  recommend: "/api/recommend",
+  analyze: "/api/analyze",
+  theme: "/api/theme",
+  causal: "/api/causal",
+  compare: "/api/compare",
+  yfin: "/api/yfin",
+  watchlist: "/api/watchlist",
+  chart: "/api/chart",
   // Haber ucu SKOR ZİNCİRİNİN İÇİNDE DEĞİL, yanında (api/news.js
   // başlığı): metin döner, hiçbir skora girdi vermez. Yol adı İngilizce,
   // öteki uçlarla aynı dilde.
-  news: '/api/news',
+  news: "/api/news",
   // ⚡ Makro Nabız ucu. TEK POST UCU (bkz. `apiPost` gerekçesi): gövdesi
   // manşet LİSTESİ taşıyabildiği için sorgu dizgisine sığmıyor
   // (api/pulse.js başlığı). Yol adı İngilizce, öteki uçlarla aynı dilde.
-  pulse: '/api/pulse',
+  pulse: "/api/pulse",
   // ----- Keşif beşlisi (api/_kesif.js) -----
   // BEŞİ DE `api/proxy.js` yeniden-yazımıyla taşınıyor (vercel.json 25-29):
   // Vercel Hobby'nin 12 fonksiyon tavanı yüzünden ayrı dosya AÇILMADI. Yol
   // adları istemci açısından gerçek uç gibi davranıyor — yeniden-yazım
   // sunucuda, istemci bilmiyor.
-  tarama: '/api/tarama',
-  sektor: '/api/sektor',
-  radar: '/api/radar',
-  backtest: '/api/backtest',
-  deger: '/api/deger',
+  tarama: "/api/tarama",
+  sektor: "/api/sektor",
+  radar: "/api/radar",
+  backtest: "/api/backtest",
+  deger: "/api/deger",
   // ÇOK PAZARLI ADAY ARAMASI (api/_kesif.js `aramaHandler`). Altıncı keşif
   // rotası, o beşle AYNI yeniden-yazımdan geçiyor (vercel.json:30 →
   // `/api/proxy?__rota=arama`) — yeni Vercel fonksiyonu AÇILMADI.
-  arama: '/api/arama',
+  arama: "/api/arama",
   // KAP DUYURULARI + BIST TEMETTÜ TAKVİMİ (api/_kesif.js `takvimHandler`,
   // taşıyıcı api/_takvim.js). Yedinci keşif rotası, o altıyla AYNI
   // yeniden-yazımdan geçiyor (vercel.json → `/api/proxy?__rota=takvim`) —
   // yeni Vercel fonksiyonu AÇILMADI, `api/*.js` uç dosyası sayısı 12'de
   // KALDI (Hobby tavanı). İstemci yeniden-yazımı bilmiyor: yol adı
   // gerçek uç gibi davranıyor.
-  takvim: '/api/takvim',
+  takvim: "/api/takvim",
   // GÜNDEM KONSEPTLERİ (api/_gundem.js `gundemHandler`). AYRI taşıyıcı:
   // `_kesif.js`e GİRMEDİ çünkü kaynağı yayıncı RSS'leri, motor/tarama
   // ailesi değil. `vercel.json` → `/api/proxy?__rota=gundem`; yeni Vercel
@@ -213,57 +215,57 @@ export const ENDPOINTS = {
   //
   // `news` ile KARIŞTIRILMASIN: `/api/news?gundem=1` MANŞET döner, bu uç
   // aynı manşetlerden motorun çıkardığı KONSEPTİ döner.
-  gundem: '/api/gundem',
+  gundem: "/api/gundem",
   // COK DONEMLI DEGISIM · KRIPTO PAZARI · MADEN HABERI. Ucu de AYNI
   // yeniden-yazimdan geciyor (`vercel.json` -> `/api/proxy?__rota=X`);
   // yeni Vercel fonksiyonu ACILMADI, `api/*.js` sayisi 12'de KALDI.
   //
   // `metal` ADI YANILTICI: bu uc FIYAT DONMUYOR, uc maden icin HABER
   // MADDESI donuyor. Altin fiyati `degisim` + `GC=F` ile olculur.
-  degisim: '/api/degisim',
-  kripto: '/api/kripto',
-  metal: '/api/metal',
+  degisim: "/api/degisim",
+  kripto: "/api/kripto",
+  metal: "/api/metal",
   // DOVIZ/GRAM METAL KURU — AYNI yeniden-yazimdan geciyor
   // (`vercel.json` -> `/api/proxy?__rota=kur`); yeni Vercel fonksiyonu
   // ACILMADI, `api/*.js` sayisi 12'de KALDI.
-  kur: '/api/kur',
+  kur: "/api/kur",
   // ICERIDEN ISLEMLER (SEC Form 4 / KAP) — AYNI yeniden-yazim
   // (`vercel.json` -> `/api/proxy?__rota=iceriden`); yeni Vercel
   // fonksiyonu ACILMADI, `api/*.js` sayisi 12'de KALDI.
-  iceriden: '/api/iceriden',
+  iceriden: "/api/iceriden",
   // "NEDEN HAREKET EDIYOR?" — AYNI yeniden-yazim (`vercel.json` ->
   // `/api/proxy?__rota=neden`); yeni Vercel fonksiyonu ACILMADI,
   // `api/*.js` sayisi 12'de KALDI. Webde bu kart TARAYICIDA
   // hesapliyordu; karar uca tasindi.
-  neden: '/api/neden',
+  neden: "/api/neden",
   // KATALIZOR / RISK -> YAKLASAN TEMETTU. AYNI yeniden-yazim
   // (`vercel.json` -> `/api/proxy?__rota=katalizor`); yeni Vercel
   // fonksiyonu ACILMADI, `api/*.js` sayisi 12'de KALDI. Gun farki ve
   // 45 gun esigi webde TARAYICIDAYDI; karar motora, hesap uca tasindi.
-  katalizor: '/api/katalizor',
+  katalizor: "/api/katalizor",
   // MALI TABLOLAR (bilanco/gelir tablosu HAM kalemleri: SEC XBRL
   // companyconcept + Is Yatirim MaliTablo) — AYNI yeniden-yazim
   // (`vercel.json` -> `/api/proxy?__rota=mali`); yeni Vercel fonksiyonu
   // ACILMADI, `api/*.js` sayisi 12'de KALDI (Hobby tavani). Webde bu
   // kalemler TARAYICIDA cekilip orada marj/oran hesaplaniyordu; olcum
   // uca tasindi, hesap motorda kaldi.
-  mali: '/api/mali',
+  mali: "/api/mali",
   // ANI HAREKET TARAMASI (gun ici mum olcumu: sudden/bigDay/breakout)
   // — AYNI yeniden-yazim yolu (`vercel.json` -> `/api/proxy?__rota=
   // hareket`); yeni Vercel fonksiyonu ACILMADI, `api/*.js` sayisi 12'de
   // KALDI (Hobby tavani). Webde bu tarama TARAYICIDA donuyordu; olcum
   // uca tasindi, esik motorda kaldi.
-  hareket: '/api/hareket',
+  hareket: "/api/hareket",
   // PUSH JETON KAYDI (cihazin Expo jetonunu buluta yazar, kayitli cihaz
   // sayisini dondurur) — AYNI yeniden-yazim yolundan geciyor, bu yuzden
   // YENI Vercel fonksiyonu ACILMADI; `api/*.js` sayisi 12'de KALDI
   // (Hobby tavani). Webde karsiligi YOK: push yalniz native yuzeyde var.
-  bildirim: '/api/bildirim',
+  bildirim: "/api/bildirim",
   // KURUMSAL SAHIPLIK + ICERIDEKILER (Yahoo quoteSummary sahiplik
   // modulleri) — AYNI yeniden-yazim (`vercel.json` ->
   // `/api/proxy?__rota=sahipler`); yeni Vercel fonksiyonu ACILMADI,
   // `api/*.js` sayisi 12'de KALDI (Hobby tavani).
-  sahipler: '/api/sahipler',
+  sahipler: "/api/sahipler",
 } as const;
 
 /**
@@ -276,18 +278,21 @@ export const ENDPOINTS = {
  *
  * Bu bir EŞİK/FORMÜL DEĞİL, sunucunun beyaz listesinin kopyası.
  */
-export const ENDEKS_SEMBOLLER = ['^GSPC', '^IXIC', 'GC=F', 'XU100'] as const;
+export const ENDEKS_SEMBOLLER = ["^GSPC", "^IXIC", "GC=F", "XU100"] as const;
 export type EndeksSembol = (typeof ENDEKS_SEMBOLLER)[number];
 
 /** Sembol sunucunun endeks sözlüğünde mi? (büyük harfe çevirerek bakar) */
 export function endeksMi(symbol: string | null | undefined): boolean {
-  const s = String(symbol ?? '').trim().toUpperCase();
+  const s = String(symbol ?? "")
+    .trim()
+    .toUpperCase();
   return (ENDEKS_SEMBOLLER as readonly string[]).includes(s);
 }
 
 export type EndpointName = keyof typeof ENDPOINTS;
 
-export type ApiErrorKind = 'no-data' | 'unmeasured' | 'bad-request' | 'canceled';
+export type ApiErrorKind =
+  "no-data" | "unmeasured" | "bad-request" | "canceled";
 
 export type ApiError = {
   kind: ApiErrorKind;
@@ -307,7 +312,8 @@ export type ApiError = {
  * (FAZ 3 kuralı: "Tasarlanmış boş / hata / offline / yükleniyor
  * durumları").
  */
-export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
+export type ApiResult<T> =
+  { ok: true; data: T } | { ok: false; error: ApiError };
 
 /** Varsayılan zaman aşımı. Motor uçları soğuk başlangıçta yavaş olabilir. */
 export const DEFAULT_TIMEOUT_MS = 12_000;
@@ -333,11 +339,11 @@ export type RequestOptions = {
   signal?: AbortSignal;
 };
 
-function buildUrl(path: string, query?: RequestOptions['query']): string {
+function buildUrl(path: string, query?: RequestOptions["query"]): string {
   const url = new URL(API_BASE_URL + path);
   if (query) {
     for (const [k, v] of Object.entries(query)) {
-      if (v == null || v === '') continue;
+      if (v == null || v === "") continue;
       url.searchParams.set(k, String(v));
     }
   }
@@ -350,134 +356,167 @@ function buildUrl(path: string, query?: RequestOptions['query']): string {
  * kod), ve metni sunucuya bağlamak dili sunucu yerelinde kilitlerdi.
  * Bilinmeyen kod → genel cümle; kodu yutmuyoruz, `error.code`'da kalır.
  */
-function kodMetni(code: string | undefined, azami?: number, istenen?: number): string | null {
+function kodMetni(
+  code: string | undefined,
+  azami?: number,
+  istenen?: number,
+): string | null {
   switch (code) {
-    case 'symbols_yok':
-    case 'symbols_bos':
-      return 'Sembol verilmedi.';
-    case 'symbol_yok':
+    case "symbols_yok":
+    case "symbols_bos":
+      return "Sembol verilmedi.";
+    case "symbol_yok":
       // Grafik ucunun TEKİL kodu: `symbols_yok` değil `symbol_yok`.
       // ÖLÇÜLDÜ (2026-10-24): ?symbol= → 400 {"error":"symbol_yok"}
-      return 'Sembol verilmedi.';
-    case 'cok_sembol':
+      return "Sembol verilmedi.";
+    case "cok_sembol":
       // Grafik ucunda `azami: 1` geliyor (ÖLÇÜLDÜ: ?symbol=AAPL,MSFT →
       // 400 {"error":"cok_sembol","azami":1}, `istenen` alanı YOK).
       // Tekil durumda çoğul cümle ("en çok 1 sembol sorulabilir")
       // bilgisizce kurulmuş görünür — ayrı cümle hak ediyor.
-      if ((azami ?? AZAMI_SEMBOL) === 1) return 'Bu uç tek sembol alır; birden çok sembol verildi.';
-      return 'En çok ' + (azami ?? AZAMI_SEMBOL) + ' sembol sorulabilir (' + (istenen ?? 0) + ' istendi).';
-    case 'bad_range':
-      return 'Geçersiz aralık.';
-    case 'bad_interval':
-      return 'Geçersiz adım (mum periyodu).';
-    case 'grafik_alinamadi':
-      return 'Fiyat serisi alınamadı — ölçüm yapılamadı.';
-    case 'too_long':
-      return 'Sembol listesi çok uzun.';
-    case 'bad_vade':
-      return 'Geçersiz vade.';
-    case 'bad_market':
-      return 'Geçersiz pazar.';
-    case 'bad_symbol':
-      return 'Sembol biçimi geçersiz.';
-    case 'method_not_allowed':
-      return 'İstek yöntemi desteklenmiyor.';
+      if ((azami ?? AZAMI_SEMBOL) === 1)
+        return "This endpoint takes one ticker; several were given.";
+      return (
+        "At most " +
+        (azami ?? AZAMI_SEMBOL) +
+        " tickers can be requested (" +
+        (istenen ?? 0) +
+        " requested)."
+      );
+    case "bad_range":
+      return "Invalid range.";
+    case "bad_interval":
+      return "Invalid interval (candle period).";
+    case "grafik_alinamadi":
+      return "Price series unavailable — not measured.";
+    case "too_long":
+      return "Ticker list too long.";
+    case "bad_vade":
+      return "Invalid horizon.";
+    case "bad_market":
+      return "Invalid market.";
+    case "bad_symbol":
+      return "Invalid ticker format.";
+    case "method_not_allowed":
+      return "Request method not supported.";
     // --- /api/news kodları (api/news.js). `too_long` BİLEREK burada
     // yeniden tanımlanmadı: skor tarafında "sembol listesi", haber
     // tarafında "sorgu metni" demek. Aynı koda iki anlam yüklemek yerine
     // haber tarafı kendi cümlesini `fetchNews` kapısında veriyor.
-    case 'missing_q':
-      return 'Haber sorgusu verilmedi.';
-    case 'bad_limit':
-      return 'Geçersiz madde sayısı.';
-    case 'limit_buyuk':
-      return 'En çok ' + (azami ?? AZAMI_MADDE) + ' manşet istenebilir (' + (istenen ?? 0) + ' istendi).';
-    case 'haber_alinamadi':
-      return 'Haber beslemesi okunamadı — ölçüm yapılamadı.';
+    case "missing_q":
+      return "Haber sorgusu verilmedi.";
+    case "bad_limit":
+      return "Invalid item count.";
+    case "limit_buyuk":
+      return (
+        "At most " +
+        (azami ?? AZAMI_MADDE) +
+        " headlines can be requested (" +
+        (istenen ?? 0) +
+        " requested)."
+      );
+    case "haber_alinamadi":
+      return "News feed unreadable — not measured.";
     // --- /api/pulse kodları (api/pulse.js). `too_long` ve `cok_sembol`
     // BİLEREK burada yeniden tanımlanmadı: skor tarafında "sembol
     // listesi" demek, nabız tarafında "sorgu metni". Nabız kendi
     // cümlesini `fetchPulse` kapısında veriyor.
-    case 'govde_yok':
-    case 'bozuk_json':
-      return 'İstek gövdesi okunamadı.';
-    case 'govde_buyuk':
-      return 'İstek gövdesi çok büyük.';
-    case 'faizHaberleri_yok':
-    case 'enflasyonHaberleri_yok':
-    case 'girdi_yok':
-      return 'Nabız için girdi verilmedi.';
-    case 'cok_baslik':
+    case "govde_yok":
+    case "bozuk_json":
+      return "Request body unreadable.";
+    case "govde_buyuk":
+      return "Request body too large.";
+    case "faizHaberleri_yok":
+    case "enflasyonHaberleri_yok":
+    case "girdi_yok":
+      return "No input given for Pulse.";
+    case "cok_baslik":
       return azami == null
-        ? 'Gönderilen manşet sayısı ucun sınırını aştı.'
-        : 'En çok ' + azami + ' manşet gönderilebilir (' + (istenen ?? 0) + ' gönderildi).';
-    case 'bad_baslik':
-      return 'Manşet biçimi geçersiz.';
-    case 'bad_haberPazari':
-      return 'Geçersiz pazar.';
-    case 'bad_semboller':
-      return 'Sembol listesi biçimi geçersiz.';
-    case 'bad_genislik':
-    case 'bad_enflasyonBaskisi':
-    case 'bad_risk':
-    case 'bad_simdi':
-      return 'Konjonktür girdisi geçersiz.';
+        ? "Too many headlines sent for this endpoint."
+        : "At most " +
+            azami +
+            " headlines can be sent (" +
+            (istenen ?? 0) +
+            " sent).";
+    case "bad_baslik":
+      return "Invalid headline format.";
+    case "bad_haberPazari":
+      return "Invalid market.";
+    case "bad_semboller":
+      return "Invalid ticker list format.";
+    case "bad_genislik":
+    case "bad_enflasyonBaskisi":
+    case "bad_risk":
+    case "bad_simdi":
+      return "Invalid macro input.";
     // Fiyat-yalanlama girdileri (api/pulse.js). Bu istemci ŞU AN
     // göndermiyor (satır ölçümü sunucu işi), ama kod eşlemesi ucun
     // sözleşmesinin PARÇASI — eksik bırakmak 400'ü "bilinmeyen hata"
     // diye göstermek olurdu.
-    case 'bad_genislikYas':
-    case 'bad_gunDegisimleri':
-      return 'Fiyat gerçekliği girdisi geçersiz.';
-    case 'cok_gunDegisimleri':
+    case "bad_genislikYas":
+    case "bad_gunDegisimleri":
+      return "Invalid price-reality input.";
+    case "cok_gunDegisimleri":
       return azami == null
-        ? 'Gönderilen gün değişimi sayısı ucun sınırını aştı.'
-        : 'En çok ' + azami + ' gün değişimi gönderilebilir.';
+        ? "Too many daily changes sent for this endpoint."
+        : "At most " + azami + " daily changes can be sent.";
     // Makro ETİKET girdisi (`satirlar`). Bu istemci ŞU AN göndermiyor
     // — ama kod eşlemesi ucun sözleşmesinin PARÇASI.
-    case 'bad_satirlar':
-      return 'Ani-hareket satırı biçimi geçersiz.';
-    case 'cok_satir':
+    case "bad_satirlar":
+      return "Invalid sudden-move row format.";
+    case "cok_satir":
       return azami == null
-        ? 'Gönderilen satır sayısı ucun sınırını aştı.'
-        : 'En çok ' + azami + ' satır gönderilebilir.';
-    case 'nabiz_hesaplanamadi':
-      return 'Nabız hesaplanamadı — ölçüm alınamadı.';
+        ? "Too many rows sent for this endpoint."
+        : "At most " + azami + " rows can be sent.";
+    case "nabiz_hesaplanamadi":
+      return "Pulse could not be computed — not measured.";
     // --- /api/causal kodları (api/causal.js:144-201). `govde_yok`,
     // `bozuk_json`, `govde_buyuk`, `method_not_allowed` ve
     // `motor_kurulamadi` YUKARIDA zaten tanımlı ve BU UÇTA DA AYNI
     // anlamı taşıyor (gövde okunamadı / çok büyük / yöntem / motor) —
     // ikinci kez yazmak aynı koda iki cümle vermek olurdu.
-    case 'hareketler_yok':
-      return 'Endeks hareketi verilmedi.';
-    case 'gundem_yok':
-      return 'Gündem verilmedi.';
-    case 'cok_hareket':
-      return 'En çok ' + (azami ?? AZAMI_HAREKET) + ' endeks hareketi gönderilebilir (' + (istenen ?? 0) + ' gönderildi).';
-    case 'cok_konsept':
-      return 'En çok ' + (azami ?? AZAMI_KONSEPT) + ' gündem konsepti gönderilebilir (' + (istenen ?? 0) + ' gönderildi).';
-    case 'bad_hareket':
-    case 'bad_pct':
-    case 'bad_notable':
-      return 'Endeks hareketi biçimi geçersiz.';
-    case 'bad_kind':
-      return 'Endeks türü geçersiz.';
-    case 'bad_konsept':
-    case 'konsept_key_yok':
-      return 'Gündem konsepti biçimi geçersiz.';
-    case 'neden_hesaplanamadi':
-      return 'Nedensellik okuması yapılamadı — ölçüm alınamadı.';
-    case 'katalizor_alinamadi':
-      return 'Temettü takvimi okunamadı — ölçüm alınamadı.';
-    case 'motor_kurulamadi':
-    case 'skor_hesaplanamadi':
-      return 'Motor çalıştırılamadı — ölçüm alınamadı.';
+    case "hareketler_yok":
+      return "Endeks hareketi verilmedi.";
+    case "gundem_yok":
+      return "No agenda given.";
+    case "cok_hareket":
+      return (
+        "At most " +
+        (azami ?? AZAMI_HAREKET) +
+        " index moves can be sent (" +
+        (istenen ?? 0) +
+        " sent)."
+      );
+    case "cok_konsept":
+      return (
+        "At most " +
+        (azami ?? AZAMI_KONSEPT) +
+        " agenda concepts can be sent (" +
+        (istenen ?? 0) +
+        " sent)."
+      );
+    case "bad_hareket":
+    case "bad_pct":
+    case "bad_notable":
+      return "Invalid index move format.";
+    case "bad_kind":
+      return "Invalid index type.";
+    case "bad_konsept":
+    case "konsept_key_yok":
+      return "Invalid agenda concept format.";
+    case "neden_hesaplanamadi":
+      return "Causality read failed — not measured.";
+    case "katalizor_alinamadi":
+      return "Dividend calendar unreadable — not measured.";
+    case "motor_kurulamadi":
+    case "skor_hesaplanamadi":
+      return "Engine could not run — not measured.";
     // `/api/gundem` kodları. `bad_kapsam` HEM yerel kapıdan HEM 400
     // gövdesinden gelebilir — aynı cümle, çünkü kullanıcı için aynı olay.
-    case 'bad_kapsam':
-      return 'Geçersiz kapsam istendi.';
-    case 'gundem_alinamadi':
-      return 'Gündem okunamadı — hiçbir yayın beslemesi yanıt vermedi.';
+    case "bad_kapsam":
+      return "Invalid scope requested.";
+    case "gundem_alinamadi":
+      return "Agenda unreadable — no feed responded.";
     default:
       return null;
   }
@@ -504,7 +543,7 @@ async function hataKodu(res: Response): Promise<ScoreErrorBody | null> {
  * Yöntem ve gövde dışında hiçbir şey değişmiyor.
  */
 type IstekSecenek = RequestOptions & {
-  method?: 'GET' | 'POST';
+  method?: "GET" | "POST";
   /** POST gövdesi. JSON'a çevrilip gönderilir; GET'te yok sayılır. */
   govde?: unknown;
 };
@@ -513,25 +552,31 @@ async function apiIstek<T = unknown>(
   path: string,
   options: IstekSecenek = {},
 ): Promise<ApiResult<T>> {
-  const { query, timeoutMs = DEFAULT_TIMEOUT_MS, signal, method = 'GET', govde } = options;
+  const {
+    query,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    signal,
+    method = "GET",
+    govde,
+  } = options;
   const url = buildUrl(path, query);
 
   // Zaman aşımı + çağıranın iptali birlikte: ikisinden biri tetiklenirse
   // istek düşer. `AbortSignal.any` her RN sürümünde yok, elle bağlıyoruz.
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort('timeout'), timeoutMs);
-  const onOuterAbort = () => controller.abort('caller');
-  signal?.addEventListener('abort', onOuterAbort);
+  const timer = setTimeout(() => controller.abort("timeout"), timeoutMs);
+  const onOuterAbort = () => controller.abort("caller");
+  signal?.addEventListener("abort", onOuterAbort);
 
   try {
     const res = await fetch(url, {
       method,
       headers:
-        method === 'POST'
-          ? { Accept: 'application/json', 'Content-Type': 'application/json' }
-          : { Accept: 'application/json' },
+        method === "POST"
+          ? { Accept: "application/json", "Content-Type": "application/json" }
+          : { Accept: "application/json" },
       // GET'te `undefined` — `fetch` gövdesiz istek kurar.
-      body: method === 'POST' ? JSON.stringify(govde ?? {}) : undefined,
+      body: method === "POST" ? JSON.stringify(govde ?? {}) : undefined,
       signal: controller.signal,
     });
 
@@ -539,8 +584,8 @@ async function apiIstek<T = unknown>(
       return {
         ok: false,
         error: {
-          kind: 'no-data',
-          message: 'Bu sembol için veri bulunamadı.',
+          kind: "no-data",
+          message: "No data found for this ticker.",
           status: res.status,
           endpoint: path,
         },
@@ -550,12 +595,14 @@ async function apiIstek<T = unknown>(
       // Motorun makine kodunu okumayı DENE: 400 gövdesi {error:'...'}.
       // Okunamazsa genel cümleye düşer — hata TÜRÜ değişmez.
       const body = await hataKodu(res);
-      const code = typeof body?.error === 'string' ? body.error : undefined;
+      const code = typeof body?.error === "string" ? body.error : undefined;
       return {
         ok: false,
         error: {
-          kind: 'bad-request',
-          message: kodMetni(code, body?.azami, body?.istenen) ?? 'İstek karşılanamadı.',
+          kind: "bad-request",
+          message:
+            kodMetni(code, body?.azami, body?.istenen) ??
+            "Request could not be completed.",
           status: res.status,
           endpoint: path,
           code,
@@ -565,13 +612,14 @@ async function apiIstek<T = unknown>(
     if (!res.ok) {
       // 5xx = motor ölçemedi. "Veri yok" DEMEK DEĞİL.
       const body = await hataKodu(res);
-      const code = typeof body?.error === 'string' ? body.error : undefined;
+      const code = typeof body?.error === "string" ? body.error : undefined;
       return {
         ok: false,
         error: {
-          kind: 'unmeasured',
+          kind: "unmeasured",
           message:
-            kodMetni(code) ?? 'Motora ulaşıldı ama ölçüm alınamadı. Birazdan tekrar deneyin.',
+            kodMetni(code) ??
+            "Engine reached but nothing measured. Try again shortly.",
           status: res.status,
           endpoint: path,
           code,
@@ -583,20 +631,27 @@ async function apiIstek<T = unknown>(
     if (!text.trim()) {
       return {
         ok: false,
-        error: { kind: 'no-data', message: 'Sonuç boş döndü.', status: res.status, endpoint: path },
+        error: {
+          kind: "no-data",
+          message: "Empty result.",
+          status: res.status,
+          endpoint: path,
+        },
       };
     }
 
     let parsed: unknown;
     try {
-      parsed = JSON.parse(text);
+      // Motorun Türkçe etiketleri burada İngilizce GÖSTERİME çevriliyor
+      // (birebir eşleşme, hesap yok) — `lib/motorMetni.ts`.
+      parsed = JSON.parse(text, motorMetniReviver);
     } catch {
       // Bozuk/HTML gövde (ör. Vercel hata sayfası) — ölçemedik.
       return {
         ok: false,
         error: {
-          kind: 'unmeasured',
-          message: 'Yanıt okunamadı.',
+          kind: "unmeasured",
+          message: "Response unreadable.",
           status: res.status,
           endpoint: path,
         },
@@ -607,24 +662,28 @@ async function apiIstek<T = unknown>(
     if (signal?.aborted) {
       return {
         ok: false,
-        error: { kind: 'canceled', message: 'İstek iptal edildi.', endpoint: path },
+        error: {
+          kind: "canceled",
+          message: "Request canceled.",
+          endpoint: path,
+        },
       };
     }
-    const timedOut = (e as Error | undefined)?.name === 'AbortError';
+    const timedOut = (e as Error | undefined)?.name === "AbortError";
     // Kesilen istek = KESİNTİ. "Düşük skor" ya da "veri yok" DEĞİL.
     return {
       ok: false,
       error: {
-        kind: 'unmeasured',
+        kind: "unmeasured",
         message: timedOut
-          ? 'Zaman aşımı — ölçüm alınamadı.'
-          : 'Bağlantı kurulamadı — ölçüm alınamadı.',
+          ? "Timed out — not measured."
+          : "Could not connect — not measured.",
         endpoint: path,
       },
     };
   } finally {
     clearTimeout(timer);
-    signal?.removeEventListener('abort', onOuterAbort);
+    signal?.removeEventListener("abort", onOuterAbort);
   }
 }
 
@@ -636,7 +695,7 @@ export async function apiGet<T = unknown>(
   path: string,
   options: RequestOptions = {},
 ): Promise<ApiResult<T>> {
-  return apiIstek<T>(path, { ...options, method: 'GET' });
+  return apiIstek<T>(path, { ...options, method: "GET" });
 }
 
 /**
@@ -649,7 +708,7 @@ export async function apiPost<T = unknown>(
   govde: unknown,
   options: RequestOptions = {},
 ): Promise<ApiResult<T>> {
-  return apiIstek<T>(path, { ...options, method: 'POST', govde });
+  return apiIstek<T>(path, { ...options, method: "POST", govde });
 }
 
 /**
@@ -663,7 +722,7 @@ export function apiGetFrom<T = unknown>(
   return apiGet<T>(ENDPOINTS[name], options);
 }
 
-export type ScoreOptions = Omit<RequestOptions, 'query'> & {
+export type ScoreOptions = Omit<RequestOptions, "query"> & {
   /** Varsayılan 'orta' — uç noktanın VARSAYILAN_VADE'si ile aynı. */
   vade?: Vade;
   /** Verilmezse uç nokta 'US' varsayar; '.IS' eki sembolü BIST'e çeker. */
@@ -689,7 +748,7 @@ export async function fetchScore(
   symbols: string[],
   options: ScoreOptions = {},
 ): Promise<ApiResult<ScoreResponse>> {
-  return sembolUcu<ScoreResponse>('score', symbols, options);
+  return sembolUcu<ScoreResponse>("score", symbols, options);
 }
 
 // ---------------------------------------------------------------------
@@ -707,24 +766,31 @@ export async function fetchScore(
 //  recommend ⊂ analyze ⊂ compare) — kapı aynı, yalnız cevap zenginleşiyor.
 // ---------------------------------------------------------------------
 async function sembolUcu<T>(
-  uc: 'score' | 'recommend' | 'analyze' | 'compare',
+  uc: "score" | "recommend" | "analyze" | "compare",
   symbols: string[],
   options: ScoreOptions = {},
 ): Promise<ApiResult<T>> {
-  const { vade = 'orta', market, timeoutMs = SCORE_TIMEOUT_MS, signal } = options;
+  const {
+    vade = "orta",
+    market,
+    timeoutMs = SCORE_TIMEOUT_MS,
+    signal,
+  } = options;
   const path = ENDPOINTS[uc];
 
   // Uç noktanın ayrıştırmasıyla aynı temizlik: trim + boşları at.
-  const liste = symbols.map((s) => String(s).trim().toUpperCase()).filter(Boolean);
+  const liste = symbols
+    .map((s) => String(s).trim().toUpperCase())
+    .filter(Boolean);
 
   if (!liste.length) {
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: 'Sembol verilmedi.',
+        kind: "bad-request",
+        message: "Sembol verilmedi.",
         endpoint: path,
-        code: 'symbols_yok',
+        code: "symbols_yok",
       },
     };
   }
@@ -732,23 +798,25 @@ async function sembolUcu<T>(
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: kodMetni('cok_sembol', AZAMI_SEMBOL, liste.length) ?? 'Çok sembol.',
+        kind: "bad-request",
+        message:
+          kodMetni("cok_sembol", AZAMI_SEMBOL, liste.length) ??
+          "Too many tickers.",
         endpoint: path,
-        code: 'cok_sembol',
+        code: "cok_sembol",
       },
     };
   }
 
-  const ham = liste.join(',');
+  const ham = liste.join(",");
   if (ham.length > AZAMI_SORGU) {
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: 'Sembol listesi çok uzun.',
+        kind: "bad-request",
+        message: "Ticker list too long.",
         endpoint: path,
-        code: 'too_long',
+        code: "too_long",
       },
     };
   }
@@ -774,7 +842,7 @@ export async function fetchRecommend(
   symbols: string[],
   options: ScoreOptions = {},
 ): Promise<ApiResult<RecommendResponse>> {
-  return sembolUcu<RecommendResponse>('recommend', symbols, options);
+  return sembolUcu<RecommendResponse>("recommend", symbols, options);
 }
 
 /**
@@ -785,7 +853,7 @@ export async function fetchAnalyze(
   symbols: string[],
   options: ScoreOptions = {},
 ): Promise<ApiResult<AnalyzeResponse>> {
-  return sembolUcu<AnalyzeResponse>('analyze', symbols, options);
+  return sembolUcu<AnalyzeResponse>("analyze", symbols, options);
 }
 
 /**
@@ -801,7 +869,7 @@ export async function fetchCompare(
   symbols: string[],
   options: ScoreOptions = {},
 ): Promise<ApiResult<CompareResponse>> {
-  return sembolUcu<CompareResponse>('compare', symbols, options);
+  return sembolUcu<CompareResponse>("compare", symbols, options);
 }
 
 /**
@@ -819,17 +887,17 @@ export async function fetchCompare(
  */
 export async function fetchTheme(
   query: string,
-  options: Omit<RequestOptions, 'query'> = {},
+  options: Omit<RequestOptions, "query"> = {},
 ): Promise<ApiResult<ThemeResponse>> {
-  const q = String(query ?? '').trim();
+  const q = String(query ?? "").trim();
   if (!q) {
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: 'Tema yazılmadı.',
+        kind: "bad-request",
+        message: "No theme entered.",
         endpoint: ENDPOINTS.theme,
-        code: 'q_bos',
+        code: "q_bos",
       },
     };
   }
@@ -837,10 +905,10 @@ export async function fetchTheme(
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: 'Tema metni çok uzun (en çok ' + AZAMI_SORGU + ' karakter).',
+        kind: "bad-request",
+        message: "Theme text too long (max " + AZAMI_SORGU + " characters).",
         endpoint: ENDPOINTS.theme,
-        code: 'too_long',
+        code: "too_long",
       },
     };
   }
@@ -860,15 +928,15 @@ export async function fetchTheme(
  */
 export function temaKodMetni(code: string | null | undefined): string | null {
   switch (code) {
-    case 'no_key':
-      return 'Tematik keşif anahtarı sunucuda tanımlı değil — ölçüm yapılamadı.';
-    case 'llm_error':
-      return 'Tematik keşif servisi yanıt vermedi — ölçüm yapılamadı.';
-    case 'q_yok':
-    case 'q_bos':
-      return 'Tema yazılmadı.';
-    case 'too_long':
-      return 'Tema metni çok uzun.';
+    case "no_key":
+      return "Theme discovery key not configured on server — not measured.";
+    case "llm_error":
+      return "Theme discovery service did not respond — not measured.";
+    case "q_yok":
+    case "q_bos":
+      return "No theme entered.";
+    case "too_long":
+      return "Theme text too long.";
     default:
       return null;
   }
@@ -895,7 +963,7 @@ export function temaKodMetni(code: string | null | undefined): string | null {
 //  tavanının hemen üstü: önce sunucu konuşur.
 // ---------------------------------------------------------------------
 
-export type ChartOptions = Omit<RequestOptions, 'query'> & {
+export type ChartOptions = Omit<RequestOptions, "query"> & {
   /** Varsayılan '6mo' — uç noktanın varsayılanıyla aynı. */
   range?: Aralik;
   /** Varsayılan '1d'. */
@@ -928,31 +996,33 @@ export async function fetchChart(
   } = options;
   const path = ENDPOINTS.chart;
 
-  const sym = String(symbol ?? '').trim().toUpperCase();
+  const sym = String(symbol ?? "")
+    .trim()
+    .toUpperCase();
 
   if (!sym) {
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: kodMetni('symbol_yok') ?? 'Sembol verilmedi.',
+        kind: "bad-request",
+        message: kodMetni("symbol_yok") ?? "Sembol verilmedi.",
         endpoint: path,
-        code: 'symbol_yok',
+        code: "symbol_yok",
       },
     };
   }
-  if (sym.includes(',')) {
+  if (sym.includes(",")) {
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: kodMetni('cok_sembol', 1) ?? 'Bu uç tek sembol alır.',
+        kind: "bad-request",
+        message: kodMetni("cok_sembol", 1) ?? "This endpoint takes one ticker.",
         endpoint: path,
-        code: 'cok_sembol',
+        code: "cok_sembol",
       },
     };
   }
-  if ((sym.startsWith('^') || sym.includes('=')) && !endeksMi(sym)) {
+  if ((sym.startsWith("^") || sym.includes("=")) && !endeksMi(sym)) {
     // SÖZLÜK DIŞI özel sembol. ÖLÇÜLDÜ (2026-10-27): `api/chart.js:245`
     // `cozEndeks(ham) || temizleSembol(...)` — sözlükte olmayan `^`/`=`
     // sembolü `SEMBOL_BICIM`e de uymadığı için kesin 400 `bad_symbol`.
@@ -961,10 +1031,10 @@ export async function fetchChart(
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: 'Bu sembol grafik ucunun tanıdığı kümede değil.',
+        kind: "bad-request",
+        message: "This ticker is not supported by the chart endpoint.",
         endpoint: path,
-        code: 'bad_symbol',
+        code: "bad_symbol",
       },
     };
   }
@@ -972,10 +1042,10 @@ export async function fetchChart(
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: kodMetni('too_long') ?? 'Sembol çok uzun.',
+        kind: "bad-request",
+        message: kodMetni("too_long") ?? "Ticker too long.",
         endpoint: path,
-        code: 'too_long',
+        code: "too_long",
       },
     };
   }
@@ -983,10 +1053,10 @@ export async function fetchChart(
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: kodMetni('bad_range') ?? 'Geçersiz aralık.',
+        kind: "bad-request",
+        message: kodMetni("bad_range") ?? "Invalid range.",
         endpoint: path,
-        code: 'bad_range',
+        code: "bad_range",
       },
     };
   }
@@ -994,10 +1064,10 @@ export async function fetchChart(
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: kodMetni('bad_interval') ?? 'Geçersiz adım.',
+        kind: "bad-request",
+        message: kodMetni("bad_interval") ?? "Invalid interval.",
         endpoint: path,
-        code: 'bad_interval',
+        code: "bad_interval",
       },
     };
   }
@@ -1009,7 +1079,7 @@ export async function fetchChart(
   });
 }
 
-export type NewsOptions = Omit<RequestOptions, 'query'> & {
+export type NewsOptions = Omit<RequestOptions, "query"> & {
   /** Besleme yereli. Verilmezse uç noktanın varsayılanı (TR) gönderilir. */
   market?: HaberPazar;
   /** 1..AZAMI_MADDE. Verilmezse uç noktanın varsayılanı (10) kullanılır. */
@@ -1046,13 +1116,15 @@ export type NewsOptions = Omit<RequestOptions, 'query'> & {
 export function temaAdaylarDizgesi(adaylar: ThemeCandidate[]): string {
   return adaylar
     .map((a) => {
-      const sym = String(a.symbol ?? '').trim();
-      const pazar = String(a.market ?? '').trim();
-      const ad = String(a.name ?? '').replace(/;/g, ' ').trim();
-      return sym + '|' + pazar + '|' + ad;
+      const sym = String(a.symbol ?? "").trim();
+      const pazar = String(a.market ?? "").trim();
+      const ad = String(a.name ?? "")
+        .replace(/;/g, " ")
+        .trim();
+      return sym + "|" + pazar + "|" + ad;
     })
-    .filter((p) => !p.startsWith('|'))
-    .join(';');
+    .filter((p) => !p.startsWith("|"))
+    .join(";");
 }
 
 /**
@@ -1085,24 +1157,27 @@ export async function fetchNews(
   options: NewsOptions = {},
 ): Promise<ApiResult<NewsResponse>> {
   const {
-    market = VARSAYILAN_HABER_PAZAR, limit, adaylar,
-    timeoutMs = DEFAULT_TIMEOUT_MS, signal,
+    market = VARSAYILAN_HABER_PAZAR,
+    limit,
+    adaylar,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    signal,
   } = options;
   const path = ENDPOINTS.news;
 
   // `q` SERBEST METİN: sembol kapısından (büyük harfe çevirme, biçim
   // denetimi) GEÇİRİLMİYOR — "Fed faiz kararı" geçerli bir haber sorgusu
   // (gerekçe: api/news.js:32-36).
-  const q = String(query ?? '').trim();
+  const q = String(query ?? "").trim();
 
   if (!q) {
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: kodMetni('missing_q') ?? 'Haber sorgusu verilmedi.',
+        kind: "bad-request",
+        message: kodMetni("missing_q") ?? "Haber sorgusu verilmedi.",
         endpoint: path,
-        code: 'missing_q',
+        code: "missing_q",
       },
     };
   }
@@ -1110,12 +1185,13 @@ export async function fetchNews(
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
+        kind: "bad-request",
         // `kodMetni('too_long')` SKOR cümlesini ("sembol listesi çok
         // uzun") döndürür; haber sorgusu için yanlış olur.
-        message: 'Haber sorgusu çok uzun (en çok ' + AZAMI_HABER_SORGU + ' karakter).',
+        message:
+          "News query too long (max " + AZAMI_HABER_SORGU + " characters).",
         endpoint: path,
-        code: 'too_long',
+        code: "too_long",
       },
     };
   }
@@ -1123,10 +1199,10 @@ export async function fetchNews(
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: kodMetni('bad_market') ?? 'Geçersiz pazar.',
+        kind: "bad-request",
+        message: kodMetni("bad_market") ?? "Invalid market.",
         endpoint: path,
-        code: 'bad_market',
+        code: "bad_market",
       },
     };
   }
@@ -1135,10 +1211,10 @@ export async function fetchNews(
       return {
         ok: false,
         error: {
-          kind: 'bad-request',
-          message: kodMetni('bad_limit') ?? 'Geçersiz madde sayısı.',
+          kind: "bad-request",
+          message: kodMetni("bad_limit") ?? "Invalid item count.",
           endpoint: path,
-          code: 'bad_limit',
+          code: "bad_limit",
         },
       };
     }
@@ -1146,10 +1222,12 @@ export async function fetchNews(
       return {
         ok: false,
         error: {
-          kind: 'bad-request',
-          message: kodMetni('limit_buyuk', AZAMI_MADDE, limit) ?? 'Çok fazla manşet istendi.',
+          kind: "bad-request",
+          message:
+            kodMetni("limit_buyuk", AZAMI_MADDE, limit) ??
+            "Too many headlines requested.",
           endpoint: path,
-          code: 'limit_buyuk',
+          code: "limit_buyuk",
         },
       };
     }
@@ -1158,16 +1236,22 @@ export async function fetchNews(
   // Aday YOKSA parametre HİÇ gönderilmiyor: boş `adaylar=` ucu
   // "sormadım" dalından "ölçemedim" dalına geçirmez, ama gereksiz
   // parametre önbellek anahtarını bölerdi.
-  const adayDizgesi = adaylar && adaylar.length ? temaAdaylarDizgesi(adaylar) : '';
+  const adayDizgesi =
+    adaylar && adaylar.length ? temaAdaylarDizgesi(adaylar) : "";
 
   return apiGet<NewsResponse>(path, {
-    query: { q, market, limit, ...(adayDizgesi ? { adaylar: adayDizgesi } : {}) },
+    query: {
+      q,
+      market,
+      limit,
+      ...(adayDizgesi ? { adaylar: adayDizgesi } : {}),
+    },
     timeoutMs,
     signal,
   });
 }
 
-export type HisseHaberleriOptions = Omit<RequestOptions, 'query'> & {
+export type HisseHaberleriOptions = Omit<RequestOptions, "query"> & {
   /** SEMBOL pazarı (haber yereli DEĞİL). Verilmezse uç 'US' varsayar. */
   market?: Market;
   /** SEMBOL BAŞINA madde sınırı, 1..25. */
@@ -1224,16 +1308,18 @@ export async function fetchHisseHaberleri(
   const path = ENDPOINTS.news;
 
   // Uç noktanın ayrıştırmasıyla aynı temizlik: trim + boşları at.
-  const liste = symbols.map((s) => String(s).trim().toUpperCase()).filter(Boolean);
+  const liste = symbols
+    .map((s) => String(s).trim().toUpperCase())
+    .filter(Boolean);
 
   if (!liste.length) {
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: 'Sembol verilmedi.',
+        kind: "bad-request",
+        message: "Sembol verilmedi.",
         endpoint: path,
-        code: 'symbols_yok',
+        code: "symbols_yok",
       },
     };
   }
@@ -1241,25 +1327,27 @@ export async function fetchHisseHaberleri(
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: kodMetni('cok_sembol', AZAMI_SEMBOL, liste.length) ?? 'Çok sembol.',
+        kind: "bad-request",
+        message:
+          kodMetni("cok_sembol", AZAMI_SEMBOL, liste.length) ??
+          "Too many tickers.",
         endpoint: path,
-        code: 'cok_sembol',
+        code: "cok_sembol",
       },
     };
   }
 
   // `query` DİZİ KABUL ETMİYOR (RequestOptions): liste virgülle
   // birleştirilip ucun beklediği HAM dizge olarak gidiyor.
-  const ham = liste.join(',');
+  const ham = liste.join(",");
   if (ham.length > AZAMI_SORGU) {
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: 'Sembol listesi çok uzun.',
+        kind: "bad-request",
+        message: "Ticker list too long.",
         endpoint: path,
-        code: 'too_long',
+        code: "too_long",
       },
     };
   }
@@ -1269,10 +1357,10 @@ export async function fetchHisseHaberleri(
       return {
         ok: false,
         error: {
-          kind: 'bad-request',
-          message: kodMetni('bad_limit') ?? 'Geçersiz madde sayısı.',
+          kind: "bad-request",
+          message: kodMetni("bad_limit") ?? "Invalid item count.",
           endpoint: path,
-          code: 'bad_limit',
+          code: "bad_limit",
         },
       };
     }
@@ -1280,10 +1368,12 @@ export async function fetchHisseHaberleri(
       return {
         ok: false,
         error: {
-          kind: 'bad-request',
-          message: kodMetni('limit_buyuk', AZAMI_MADDE, limit) ?? 'Çok fazla manşet istendi.',
+          kind: "bad-request",
+          message:
+            kodMetni("limit_buyuk", AZAMI_MADDE, limit) ??
+            "Too many headlines requested.",
           endpoint: path,
-          code: 'limit_buyuk',
+          code: "limit_buyuk",
         },
       };
     }
@@ -1296,7 +1386,7 @@ export async function fetchHisseHaberleri(
   });
 }
 
-export type PulseOptions = Omit<RequestOptions, 'query'> & {
+export type PulseOptions = Omit<RequestOptions, "query"> & {
   /** Sembol haberinin yereli. Verilmezse uç noktanın varsayılanı (TR). */
   haberPazari?: HaberPazar;
 };
@@ -1340,21 +1430,25 @@ export async function fetchPulse(
   query: string,
   options: PulseOptions = {},
 ): Promise<ApiResult<PulseResponse>> {
-  const { haberPazari = VARSAYILAN_HABER_PAZAR, timeoutMs = DEFAULT_TIMEOUT_MS, signal } = options;
+  const {
+    haberPazari = VARSAYILAN_HABER_PAZAR,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    signal,
+  } = options;
   const path = ENDPOINTS.pulse;
 
   // `q` SERBEST METİN — sembol kapısından geçirilmiyor ("Fed faiz"
   // geçerli bir makro sorgu).
-  const q = String(query ?? '').trim();
+  const q = String(query ?? "").trim();
 
   if (!q) {
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: kodMetni('girdi_yok') ?? 'Nabız için girdi verilmedi.',
+        kind: "bad-request",
+        message: kodMetni("girdi_yok") ?? "No input given for Pulse.",
         endpoint: path,
-        code: 'girdi_yok',
+        code: "girdi_yok",
       },
     };
   }
@@ -1362,12 +1456,13 @@ export async function fetchPulse(
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
+        kind: "bad-request",
         // `kodMetni('too_long')` SKOR cümlesini ("sembol listesi çok
         // uzun") döndürür; makro sorgu için yanlış olur.
-        message: 'Nabız sorgusu çok uzun (en çok ' + AZAMI_HABER_SORGU + ' karakter).',
+        message:
+          "Pulse query too long (max " + AZAMI_HABER_SORGU + " characters).",
         endpoint: path,
-        code: 'too_long',
+        code: "too_long",
       },
     };
   }
@@ -1375,15 +1470,19 @@ export async function fetchPulse(
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: kodMetni('bad_haberPazari') ?? 'Geçersiz pazar.',
+        kind: "bad-request",
+        message: kodMetni("bad_haberPazari") ?? "Invalid market.",
         endpoint: path,
-        code: 'bad_haberPazari',
+        code: "bad_haberPazari",
       },
     };
   }
 
-  return apiPost<PulseResponse>(path, { q, haberPazari }, { timeoutMs, signal });
+  return apiPost<PulseResponse>(
+    path,
+    { q, haberPazari },
+    { timeoutMs, signal },
+  );
 }
 
 /**
@@ -1434,7 +1533,7 @@ export async function fetchPulse(
  */
 export async function fetchCausal(
   govde: CausalRequest,
-  options: Omit<RequestOptions, 'query'> = {},
+  options: Omit<RequestOptions, "query"> = {},
 ): Promise<ApiResult<CausalResponse>> {
   const { timeoutMs = DEFAULT_TIMEOUT_MS, signal } = options;
   const path = ENDPOINTS.causal;
@@ -1442,8 +1541,8 @@ export async function fetchCausal(
   const kapi = (code: string, message?: string): ApiResult<CausalResponse> => ({
     ok: false,
     error: {
-      kind: 'bad-request',
-      message: message ?? kodMetni(code) ?? 'İstek karşılanamadı.',
+      kind: "bad-request",
+      message: message ?? kodMetni(code) ?? "Request could not be completed.",
       endpoint: path,
       code,
     },
@@ -1452,33 +1551,40 @@ export async function fetchCausal(
   const hareketler = govde?.hareketler;
   const gundem = govde?.gundem;
 
-  if (!Array.isArray(hareketler)) return kapi('hareketler_yok');
-  if (!Array.isArray(gundem)) return kapi('gundem_yok');
+  if (!Array.isArray(hareketler)) return kapi("hareketler_yok");
+  if (!Array.isArray(gundem)) return kapi("gundem_yok");
   if (hareketler.length > AZAMI_HAREKET) {
     return kapi(
-      'cok_hareket',
-      kodMetni('cok_hareket', AZAMI_HAREKET, hareketler.length) ?? undefined,
+      "cok_hareket",
+      kodMetni("cok_hareket", AZAMI_HAREKET, hareketler.length) ?? undefined,
     );
   }
   if (gundem.length > AZAMI_KONSEPT) {
-    return kapi('cok_konsept', kodMetni('cok_konsept', AZAMI_KONSEPT, gundem.length) ?? undefined);
+    return kapi(
+      "cok_konsept",
+      kodMetni("cok_konsept", AZAMI_KONSEPT, gundem.length) ?? undefined,
+    );
   }
 
   for (const h of hareketler) {
-    if (!h || typeof h !== 'object') return kapi('bad_hareket');
-    if (!(NEDEN_KINDLER as readonly string[]).includes(h.kind)) return kapi('bad_kind');
+    if (!h || typeof h !== "object") return kapi("bad_hareket");
+    if (!(NEDEN_KINDLER as readonly string[]).includes(h.kind))
+      return kapi("bad_kind");
     // HAM SAYI: yuvarlama/ölçekleme YOK — yalnız "sonlu mu" sorusu.
-    if (!Number.isFinite(h.pct)) return kapi('bad_pct');
+    if (!Number.isFinite(h.pct)) return kapi("bad_pct");
     // `notable` SEÇİMLİK (2026-11-03): yoksa uç motorun `INDEX_ESIK`
     // tablosundan okuyor. Burada YOKLUK hata DEĞİL; VARSA yine
     // denetleniyor çünkü ucun kendi kapısı (`bad_notable`) değişmedi.
-    if (h.notable !== undefined && (!Number.isFinite(h.notable) || h.notable < 0)) {
-      return kapi('bad_notable');
+    if (
+      h.notable !== undefined &&
+      (!Number.isFinite(h.notable) || h.notable < 0)
+    ) {
+      return kapi("bad_notable");
     }
   }
   for (const c of gundem) {
-    if (!c || typeof c !== 'object') return kapi('bad_konsept');
-    if (!String(c.key ?? '').trim()) return kapi('konsept_key_yok');
+    if (!c || typeof c !== "object") return kapi("bad_konsept");
+    if (!String(c.key ?? "").trim()) return kapi("konsept_key_yok");
   }
 
   // Gövde OLDUĞU GİBİ gidiyor: alan budama/normalleştirme YAPILMIYOR.
@@ -1528,19 +1634,22 @@ export async function fetchCausal(
 // ---------------------------------------------------------------------
 
 /** Yerel `code` kapısı — ucun KENDİ biçim kuralı (api/watchlist.js:31). */
-function watchlistKodKapisi(code: string): { kod: string } | { hata: ApiError } {
-  const kod = String(code ?? '').trim();
+function watchlistKodKapisi(
+  code: string,
+): { kod: string } | { hata: ApiError } {
+  const kod = String(code ?? "").trim();
   if (!WATCHLIST_CODE_BICIM.test(kod)) {
     return {
       hata: {
-        kind: 'bad-request',
+        kind: "bad-request",
         // Kullanıcıya KODUN KENDİSİ tekrar edilmiyor (ekran kaydına /
         // hata günlüğüne sır düşmesin); yalnız kural anlatılıyor.
-        message: 'Senkron kodu geçersiz: 4-40 karakter, harf/rakam/alt çizgi/kısa çizgi.',
+        message:
+          "Invalid sync code: 4–40 characters, letters/digits/underscore/hyphen.",
         endpoint: ENDPOINTS.watchlist,
         // Ucun makine kodu YOK (İngilizce cümle dönüyor); yerel kapı
         // kendi adını taşıyor ki iki yerde iki ad olmasın.
-        code: 'bad_code',
+        code: "bad_code",
       },
     };
   }
@@ -1564,10 +1673,10 @@ function watchlistKodKapisi(code: string): { kod: string } | { hata: ApiError } 
  */
 export async function fetchWatchlist(
   code: string,
-  options: Omit<RequestOptions, 'query'> = {},
+  options: Omit<RequestOptions, "query"> = {},
 ): Promise<ApiResult<WatchlistResponse>> {
   const kapi = watchlistKodKapisi(code);
-  if ('hata' in kapi) return { ok: false, error: kapi.hata };
+  if ("hata" in kapi) return { ok: false, error: kapi.hata };
 
   return apiGet<WatchlistResponse>(ENDPOINTS.watchlist, {
     query: { code: kapi.kod },
@@ -1606,10 +1715,10 @@ export async function fetchWatchlist(
 export async function pushWatchlist(
   code: string,
   govde: WatchlistYazGovde,
-  options: Omit<RequestOptions, 'query'> = {},
+  options: Omit<RequestOptions, "query"> = {},
 ): Promise<ApiResult<WatchlistYazResponse>> {
   const kapi = watchlistKodKapisi(code);
-  if ('hata' in kapi) return { ok: false, error: kapi.hata };
+  if ("hata" in kapi) return { ok: false, error: kapi.hata };
 
   const list = govde?.list;
   const portfolio = govde?.portfolio;
@@ -1617,10 +1726,10 @@ export async function pushWatchlist(
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: 'Yazılacak liste verilmedi.',
+        kind: "bad-request",
+        message: "No list given to save.",
         endpoint: ENDPOINTS.watchlist,
-        code: 'liste_yok',
+        code: "liste_yok",
       },
     };
   }
@@ -1684,14 +1793,14 @@ export const BACKTEST_TIMEOUT_MS = 28_000;
  * reddediyor. Aynı kodu yerelde üretmek kullanıcıya aynı cümleyi
  * anında gösterir. Karar değil, beyaz liste.
  */
-const KESIF_PAZARLAR: readonly Market[] = ['US', 'BIST'];
+const KESIF_PAZARLAR: readonly Market[] = ["US", "BIST"];
 
 /**
  * Vade beyaz listesi — motorun `TA_HORIZON` anahtarları
  * (api/_motor.js:1996). `Vade` türü derleme zamanında zorluyor; bu dizi
  * ÇALIŞMA ZAMANI kapısı (JS tarafından, tipsiz çağrıyla gelen değer).
  */
-const KESIF_VADELER: readonly Vade[] = ['gunici', 'kisa', 'orta', 'uzun'];
+const KESIF_VADELER: readonly Vade[] = ["gunici", "kisa", "orta", "uzun"];
 
 /**
  * Keşif uçlarının makine kodu → Türkçe cümle.
@@ -1711,90 +1820,92 @@ export function kesifKodMetni(
 ): string | null {
   switch (code) {
     // ----- ortak kapı (api/_kesif.js kapi/govdeAl) -----
-    case 'method_not_allowed':
-      return 'Bu uç bu yöntemi kabul etmiyor.';
-    case 'motor_kurulamadi':
-      return 'Hesap motoru yüklenemedi — ölçüm yapılamadı.';
-    case 'govde_yok':
-      return 'İstek gövdesi boş.';
-    case 'bozuk_json':
-      return 'İstek gövdesi okunamadı.';
-    case 'govde_buyuk':
-      return 'İstek gövdesi çok büyük.';
+    case "method_not_allowed":
+      return "This endpoint does not accept this method.";
+    case "motor_kurulamadi":
+      return "Engine failed to load — not measured.";
+    case "govde_yok":
+      return "Request body empty.";
+    case "bozuk_json":
+      return "Request body unreadable.";
+    case "govde_buyuk":
+      return "Request body too large.";
 
     // ----- ölçüm listesi (tarama + sektör) -----
-    case 'olcumler_yok':
-      return 'Ölçüm listesi verilmedi.';
-    case 'olcumler_bos':
-      return 'Ölçüm listesi boş.';
-    case 'cok_olcum':
+    case "olcumler_yok":
+      return "No measurement list given.";
+    case "olcumler_bos":
+      return "Measurement list empty.";
+    case "cok_olcum":
       return (
-        'En çok ' +
+        "At most " +
         (azami ?? AZAMI_OLCUM) +
-        ' ölçüm kaydı gönderilebilir (' +
+        " measurement records can be sent (" +
         (istenen ?? 0) +
-        ' gönderildi).'
+        " sent)."
       );
-    case 'bad_olcum':
-      return 'Ölçüm kaydı okunamadı.';
-    case 'symbols_bos':
-      return 'Ölçüm kaydında sembol yok.';
-    case 'bad_market':
-      return 'Geçersiz pazar.';
-    case 'bad_symbol':
-      return 'Sembol biçimi tanınmadı.';
-    case 'too_long':
-      return 'Girdi çok uzun.';
+    case "bad_olcum":
+      return "Measurement record unreadable.";
+    case "symbols_bos":
+      return "Measurement record has no ticker.";
+    case "bad_market":
+      return "Invalid market.";
+    case "bad_symbol":
+      return "Ticker format not recognized.";
+    case "too_long":
+      return "Input too long.";
 
     // ----- tarama -----
-    case 'bad_preset':
-      return 'Tanınmayan tarama önayarı.';
-    case 'tarama_hesaplanamadi':
-      return 'Tarama hesaplanamadı — ölçüm yapılamadı.';
+    case "bad_preset":
+      return "Unknown screener preset.";
+    case "tarama_hesaplanamadi":
+      return "Screener could not run — not measured.";
 
     // ----- sektör -----
-    case 'bad_sira':
-      return 'Tanınmayan sıralama kipi.';
-    case 'sektor_hesaplanamadi':
-      return 'Sektör dağılımı hesaplanamadı — ölçüm yapılamadı.';
+    case "bad_sira":
+      return "Unknown sort mode.";
+    case "sektor_hesaplanamadi":
+      return "Sector breakdown could not be computed — not measured.";
 
     // ----- radar -----
-    case 'bad_tema':
-      return 'Tanınmayan tema.';
-    case 'bad_sektor':
-      return 'Tanınmayan sektör.';
-    case 'radar_alinamadi':
-      return 'Radar sözlüğü okunamadı — ölçüm yapılamadı.';
+    case "bad_tema":
+      return "Unknown theme.";
+    case "bad_sektor":
+      return "Unknown sector.";
+    case "radar_alinamadi":
+      return "Radar dictionary unreadable — not measured.";
 
     // ----- backtest -----
-    case 'symbol_yok':
-      return 'Sembol verilmedi.';
-    case 'cok_sembol':
-      return 'Bu uç tek sembol alır; birden çok sembol verildi.';
-    case 'bad_vade':
-      return 'Tanınmayan vade.';
-    case 'bad_range':
-      return 'Tanınmayan aralık.';
-    case 'bad_interval':
-      return 'Tanınmayan adım.';
-    case 'backtest_hesaplanamadi':
-      return 'Geçmiş ölçümü hesaplanamadı — ölçüm yapılamadı.';
+    case "symbol_yok":
+      return "Sembol verilmedi.";
+    case "cok_sembol":
+      return "This endpoint takes one ticker; several were given.";
+    case "bad_vade":
+      return "Unknown horizon.";
+    case "bad_range":
+      return "Unknown range.";
+    case "bad_interval":
+      return "Unknown interval.";
+    case "backtest_hesaplanamadi":
+      return "History could not be computed — not measured.";
 
     // ----- değer -----
-    case 'bad_tur':
-      return 'Tanınmayan tür.';
-    case 'belge_yok':
-      return 'Değerleme belgesi verilmedi.';
-    case 'deger_hesaplanamadi':
-      return 'Değer ölçümü hesaplanamadı — ölçüm yapılamadı.';
+    case "bad_tur":
+      return "Unknown type.";
+    case "belge_yok":
+      return "No valuation input given.";
+    case "deger_hesaplanamadi":
+      return "Valuation could not be computed — not measured.";
 
     // ----- arama (api/_kesif.js aramaHandler) -----
-    case 'q_yok':
-      return 'Arama terimi verilmedi.';
-    case 'bad_limit':
-      return 'Geçersiz aday sayısı (en az ' + 1 + ', en çok ' + ARAMA_AZAMI + ').';
-    case 'arama_yapilamadi':
-      return 'Arama yapılamadı — ölçüm yapılamadı.';
+    case "q_yok":
+      return "Arama terimi verilmedi.";
+    case "bad_limit":
+      return (
+        "Invalid candidate count (min " + 1 + ", max " + ARAMA_AZAMI + ")."
+      );
+    case "arama_yapilamadi":
+      return "Search failed — not measured.";
 
     default:
       return null;
@@ -1810,8 +1921,9 @@ function kesifKapi<T>(
   return {
     ok: false,
     error: {
-      kind: 'bad-request',
-      message: message ?? kesifKodMetni(code) ?? 'İstek karşılanamadı.',
+      kind: "bad-request",
+      message:
+        message ?? kesifKodMetni(code) ?? "Request could not be completed.",
       endpoint: path,
       code,
     },
@@ -1829,29 +1941,29 @@ function kesifKapi<T>(
  * uydurulmadı. `null` → kapı açık.
  */
 function olcumKapisi<T>(path: string, olcumler: unknown): ApiResult<T> | null {
-  if (!Array.isArray(olcumler)) return kesifKapi<T>(path, 'olcumler_yok');
-  if (!olcumler.length) return kesifKapi<T>(path, 'olcumler_bos');
+  if (!Array.isArray(olcumler)) return kesifKapi<T>(path, "olcumler_yok");
+  if (!olcumler.length) return kesifKapi<T>(path, "olcumler_bos");
   if (olcumler.length > AZAMI_OLCUM) {
     return kesifKapi<T>(
       path,
-      'cok_olcum',
-      kesifKodMetni('cok_olcum', AZAMI_OLCUM, olcumler.length) ?? undefined,
+      "cok_olcum",
+      kesifKodMetni("cok_olcum", AZAMI_OLCUM, olcumler.length) ?? undefined,
     );
   }
   for (const o of olcumler) {
-    if (!o || typeof o !== 'object') return kesifKapi<T>(path, 'bad_olcum');
+    if (!o || typeof o !== "object") return kesifKapi<T>(path, "bad_olcum");
     const kayit = o as OlcumKayit;
-    const ham = String(kayit.symbol ?? '').trim();
-    if (!ham) return kesifKapi<T>(path, 'symbols_bos');
-    if (ham.length > AZAMI_SORGU) return kesifKapi<T>(path, 'too_long');
+    const ham = String(kayit.symbol ?? "").trim();
+    if (!ham) return kesifKapi<T>(path, "symbols_bos");
+    if (ham.length > AZAMI_SORGU) return kesifKapi<T>(path, "too_long");
     if (kayit.market != null && !KESIF_PAZARLAR.includes(kayit.market)) {
-      return kesifKapi<T>(path, 'bad_market');
+      return kesifKapi<T>(path, "bad_market");
     }
   }
   return null;
 }
 
-export type TaramaOptions = Omit<RequestOptions, 'query'>;
+export type TaramaOptions = Omit<RequestOptions, "query">;
 
 /**
  * Tarama çağrısı: POST /api/tarama
@@ -1910,16 +2022,20 @@ export async function fetchTarama(
   const path = ENDPOINTS.tarama;
 
   if (!(TARAMA_PRESETLER as readonly string[]).includes(String(preset))) {
-    return kesifKapi<TaramaResponse>(path, 'bad_preset');
+    return kesifKapi<TaramaResponse>(path, "bad_preset");
   }
 
   const kapali = olcumKapisi<TaramaResponse>(path, olcumler);
   if (kapali) return kapali;
 
-  return apiPost<TaramaResponse>(path, { preset, olcumler }, { timeoutMs, signal });
+  return apiPost<TaramaResponse>(
+    path,
+    { preset, olcumler },
+    { timeoutMs, signal },
+  );
 }
 
-export type SektorOptions = Omit<RequestOptions, 'query'> & {
+export type SektorOptions = Omit<RequestOptions, "query"> & {
   /** Varsayılan 'cheap' — ucun `VARSAYILAN_SIRA`sı ile aynı. */
   sira?: SiraKip;
 };
@@ -1957,20 +2073,28 @@ export async function fetchSektor(
   olcumler: OlcumKayit[],
   options: SektorOptions = {},
 ): Promise<ApiResult<SektorResponse>> {
-  const { sira = VARSAYILAN_SIRA, timeoutMs = DEFAULT_TIMEOUT_MS, signal } = options;
+  const {
+    sira = VARSAYILAN_SIRA,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    signal,
+  } = options;
   const path = ENDPOINTS.sektor;
 
   if (!(SIRA_KIPLERI as readonly string[]).includes(String(sira))) {
-    return kesifKapi<SektorResponse>(path, 'bad_sira');
+    return kesifKapi<SektorResponse>(path, "bad_sira");
   }
 
   const kapali = olcumKapisi<SektorResponse>(path, olcumler);
   if (kapali) return kapali;
 
-  return apiPost<SektorResponse>(path, { olcumler, sira }, { timeoutMs, signal });
+  return apiPost<SektorResponse>(
+    path,
+    { olcumler, sira },
+    { timeoutMs, signal },
+  );
 }
 
-export type RadarOptions = Omit<RequestOptions, 'query'> & {
+export type RadarOptions = Omit<RequestOptions, "query"> & {
   /** Tek temayı süzmek için — verilmezse TÜM temalar döner. */
   tema?: string;
   /** Verilirse cevaba o sektörün MOTOR SÖZLÜĞÜNDEKİ sembolleri eklenir. */
@@ -2010,14 +2134,14 @@ export async function fetchRadar(
   const { tema, sektor, timeoutMs = DEFAULT_TIMEOUT_MS, signal } = options;
   const path = ENDPOINTS.radar;
 
-  const t = tema == null ? '' : String(tema).trim();
-  const s = sektor == null ? '' : String(sektor).trim();
+  const t = tema == null ? "" : String(tema).trim();
+  const s = sektor == null ? "" : String(sektor).trim();
 
   if (t.length > AZAMI_SORGU || s.length > AZAMI_SORGU) {
     return kesifKapi<RadarResponse>(
       path,
-      'too_long',
-      'Radar parametresi çok uzun (en çok ' + AZAMI_SORGU + ' karakter).',
+      "too_long",
+      "Radar parameter too long (max " + AZAMI_SORGU + " characters).",
     );
   }
 
@@ -2028,7 +2152,7 @@ export async function fetchRadar(
   });
 }
 
-export type BacktestOptions = Omit<RequestOptions, 'query'> & {
+export type BacktestOptions = Omit<RequestOptions, "query"> & {
   /** Varsayılan 'orta' — ucun varsayılanıyla aynı. */
   vade?: Vade;
   /** Verilmezse SUNUCU vadeye göre seçer (gün-içi: '1y', değilse '5y'). */
@@ -2091,7 +2215,7 @@ export async function fetchBacktest(
   options: BacktestOptions = {},
 ): Promise<ApiResult<BacktestResponse>> {
   const {
-    vade = 'orta',
+    vade = "orta",
     range,
     interval,
     market,
@@ -2100,22 +2224,25 @@ export async function fetchBacktest(
   } = options;
   const path = ENDPOINTS.backtest;
 
-  const sym = String(symbol ?? '').trim().toUpperCase();
+  const sym = String(symbol ?? "")
+    .trim()
+    .toUpperCase();
 
-  if (!sym) return kesifKapi<BacktestResponse>(path, 'symbol_yok');
-  if (sym.includes(',')) return kesifKapi<BacktestResponse>(path, 'cok_sembol');
+  if (!sym) return kesifKapi<BacktestResponse>(path, "symbol_yok");
+  if (sym.includes(",")) return kesifKapi<BacktestResponse>(path, "cok_sembol");
   if (sym.length > AZAMI_SORGU) {
-    return kesifKapi<BacktestResponse>(path, 'too_long', 'Sembol çok uzun.');
+    return kesifKapi<BacktestResponse>(path, "too_long", "Ticker too long.");
   }
-  if (!KESIF_VADELER.includes(vade)) return kesifKapi<BacktestResponse>(path, 'bad_vade');
+  if (!KESIF_VADELER.includes(vade))
+    return kesifKapi<BacktestResponse>(path, "bad_vade");
   if (range != null && !(ARALIKLAR as readonly string[]).includes(range)) {
-    return kesifKapi<BacktestResponse>(path, 'bad_range');
+    return kesifKapi<BacktestResponse>(path, "bad_range");
   }
   if (interval != null && !(ADIMLAR as readonly string[]).includes(interval)) {
-    return kesifKapi<BacktestResponse>(path, 'bad_interval');
+    return kesifKapi<BacktestResponse>(path, "bad_interval");
   }
   if (market != null && !KESIF_PAZARLAR.includes(market)) {
-    return kesifKapi<BacktestResponse>(path, 'bad_market');
+    return kesifKapi<BacktestResponse>(path, "bad_market");
   }
 
   return apiGet<BacktestResponse>(path, {
@@ -2135,9 +2262,9 @@ export async function fetchBacktest(
  */
 export type DegerIstek =
   | { tur: MetalTur; olcumler?: MetalOlcumler }
-  | { tur: 'kripto'; belge: Record<string, unknown> };
+  | { tur: "kripto"; belge: Record<string, unknown> };
 
-export type DegerOptions = Omit<RequestOptions, 'query'>;
+export type DegerOptions = Omit<RequestOptions, "query">;
 
 /**
  * Değer ölçümü: GET /api/deger?tur=gram-altin&...  ·  POST /api/deger
@@ -2190,21 +2317,23 @@ export async function fetchDeger(
   const tur = istek?.tur;
 
   // ----- POST dalı: kripto -----
-  if (tur === 'kripto') {
+  if (tur === "kripto") {
     const belge = (istek as { belge?: unknown }).belge;
-    if (!belge || typeof belge !== 'object' || Array.isArray(belge)) {
-      return kesifKapi<DegerResponse>(path, 'belge_yok');
+    if (!belge || typeof belge !== "object" || Array.isArray(belge)) {
+      return kesifKapi<DegerResponse>(path, "belge_yok");
     }
     return apiPost<DegerResponse>(path, { tur, belge }, { timeoutMs, signal });
   }
 
   // ----- GET dalı: metal -----
   if (!(METAL_TURLER as readonly string[]).includes(String(tur))) {
-    return kesifKapi<DegerResponse>(path, 'bad_tur');
+    return kesifKapi<DegerResponse>(path, "bad_tur");
   }
 
   const olcumler = (istek as { olcumler?: MetalOlcumler }).olcumler ?? {};
-  const query: Record<string, string | number | undefined> = { tur: String(tur) };
+  const query: Record<string, string | number | undefined> = {
+    tur: String(tur),
+  };
 
   for (const alan of METAL_OLCUM_ALANLAR) {
     const v = olcumler[alan];
@@ -2214,8 +2343,8 @@ export async function fetchDeger(
     if (!Number.isFinite(v)) {
       return kesifKapi<DegerResponse>(
         path,
-        'bad_olcum',
-        'Makro ölçüm sayı değil: ' + alan + '.',
+        "bad_olcum",
+        "Macro value is not a number: " + alan + ".",
       );
     }
     query[alan] = v;
@@ -2224,7 +2353,7 @@ export async function fetchDeger(
   return apiGet<DegerResponse>(path, { query, timeoutMs, signal });
 }
 
-export type GundemOptions = Omit<RequestOptions, 'query'> & {
+export type GundemOptions = Omit<RequestOptions, "query"> & {
   /** Besleme yereli. Verilmezse uç noktanın varsayılanı (TR) gönderilir. */
   yerel?: GundemYerel;
   /** 1..AZAMI_MADDE. Verilmezse uç noktanın varsayılanı (10) kullanılır. */
@@ -2279,10 +2408,10 @@ export async function fetchGundem(
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: kodMetni('bad_market') ?? 'Geçersiz pazar.',
+        kind: "bad-request",
+        message: kodMetni("bad_market") ?? "Invalid market.",
         endpoint: path,
-        code: 'bad_market',
+        code: "bad_market",
       },
     };
   }
@@ -2291,10 +2420,10 @@ export async function fetchGundem(
       return {
         ok: false,
         error: {
-          kind: 'bad-request',
-          message: kodMetni('bad_limit') ?? 'Geçersiz madde sayısı.',
+          kind: "bad-request",
+          message: kodMetni("bad_limit") ?? "Invalid item count.",
           endpoint: path,
-          code: 'bad_limit',
+          code: "bad_limit",
         },
       };
     }
@@ -2302,10 +2431,12 @@ export async function fetchGundem(
       return {
         ok: false,
         error: {
-          kind: 'bad-request',
-          message: kodMetni('limit_buyuk', AZAMI_MADDE, limit) ?? 'Çok fazla manşet istendi.',
+          kind: "bad-request",
+          message:
+            kodMetni("limit_buyuk", AZAMI_MADDE, limit) ??
+            "Too many headlines requested.",
           endpoint: path,
-          code: 'limit_buyuk',
+          code: "limit_buyuk",
         },
       };
     }
@@ -2314,13 +2445,13 @@ export async function fetchGundem(
   return apiGet<GundemResponse>(path, {
     // `gundem` KAPALI KÜME: uç yalnız '1'/'true' kabul ediyor
     // (api/news.js:232-240). '1' gönderiliyor, kullanıcıdan alınmıyor.
-    query: { gundem: '1', market: yerel, limit },
+    query: { gundem: "1", market: yerel, limit },
     timeoutMs,
     signal,
   });
 }
 
-export type GundemKonseptOptions = Omit<RequestOptions, 'query'> & {
+export type GundemKonseptOptions = Omit<RequestOptions, "query"> & {
   /** 'TR' | 'US' | 'HEPSI'. Verilmezse ucun varsayılanı ('HEPSI'). */
   kapsam?: GundemKapsam;
 };
@@ -2374,10 +2505,10 @@ export async function fetchGundemKonsept(
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: kodMetni('bad_kapsam') ?? 'Geçersiz kapsam.',
+        kind: "bad-request",
+        message: kodMetni("bad_kapsam") ?? "Invalid scope.",
         endpoint: path,
-        code: 'bad_kapsam',
+        code: "bad_kapsam",
       },
     };
   }
@@ -2389,7 +2520,7 @@ export async function fetchGundemKonsept(
   });
 }
 
-export type AramaOptions = Omit<RequestOptions, 'query'> & {
+export type AramaOptions = Omit<RequestOptions, "query"> & {
   /** 1..ARAMA_AZAMI (25). Verilmezse ucun varsayılanı (10) kullanılır. */
   limit?: number;
 };
@@ -2428,22 +2559,25 @@ export async function fetchArama(
   // `q` SERBEST METİN: sembol kapısından (büyük harfe çevirme, biçim
   // denetimi) GEÇİRİLMİYOR — "aselsan" da, "ASELS" de, "bitcoin" de
   // geçerli arama terimi (api/_kesif.js `aramaHandler` ham `q` alıyor).
-  const q = String(query ?? '').trim();
+  const q = String(query ?? "").trim();
 
   if (!q) {
-    return kesifKapi<AramaResponse>(path, 'q_yok');
+    return kesifKapi<AramaResponse>(path, "q_yok");
   }
   if (q.length > AZAMI_SORGU) {
     return kesifKapi<AramaResponse>(
       path,
-      'too_long',
+      "too_long",
       // `kesifKodMetni('too_long')` TARAMA cümlesini döndürür; arama
       // terimi için yanlış olur.
-      'Arama terimi çok uzun (en çok ' + AZAMI_SORGU + ' karakter).',
+      "Search term too long (max " + AZAMI_SORGU + " characters).",
     );
   }
-  if (limit !== undefined && (!Number.isInteger(limit) || limit < 1 || limit > ARAMA_AZAMI)) {
-    return kesifKapi<AramaResponse>(path, 'bad_limit');
+  if (
+    limit !== undefined &&
+    (!Number.isInteger(limit) || limit < 1 || limit > ARAMA_AZAMI)
+  ) {
+    return kesifKapi<AramaResponse>(path, "bad_limit");
   }
 
   return apiGet<AramaResponse>(path, {
@@ -2481,7 +2615,7 @@ export async function fetchArama(
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-export type DegisimOptions = Omit<RequestOptions, 'query'> & {
+export type DegisimOptions = Omit<RequestOptions, "query"> & {
   /**
    * İstenen dönemler. VERİLMEZSE uç HEPSİNİ ölçüyor — bu yüzden
    * varsayılan burada DOLDURULMUYOR: boş bırakmak "hepsini sor" demek,
@@ -2512,51 +2646,65 @@ export async function fetchDegisim(
 
   // Ucun ayrıştırmasıyla aynı temizlik: trim + boşları at. Büyük harfe
   // ÇEVİRMİYORUZ — bunu uç kendi sembol kapısında yapıyor.
-  const liste = (symbols ?? []).map((s) => String(s ?? '').trim()).filter(Boolean);
+  const liste = (symbols ?? [])
+    .map((s) => String(s ?? "").trim())
+    .filter(Boolean);
 
   if (!liste.length) {
     return kesifKapi<DegisimResponse>(
       path,
-      'semboller_yok',
-      'Değişim ölçümü için sembol verilmedi.',
+      "semboller_yok",
+      "No tickers given for performance.",
     );
   }
   if (liste.length > DEGISIM_AZAMI_SEMBOL) {
     return kesifKapi<DegisimResponse>(
       path,
-      'cok_sembol',
-      'Tek çağrıda en çok ' +
+      "cok_sembol",
+      "At most " +
         DEGISIM_AZAMI_SEMBOL +
-        ' sembol sorulabilir (' +
+        " tickers can be requested (" +
         liste.length +
-        ' istendi).',
+        " requested).",
     );
   }
 
   let donemSorgu: string | undefined;
   if (donemler !== undefined) {
-    const istenen = donemler.map((d) => String(d ?? '').trim().toLowerCase()).filter(Boolean);
-    const kacak = istenen.find((d) => !(DEGISIM_DONEMLER as readonly string[]).includes(d));
+    const istenen = donemler
+      .map((d) =>
+        String(d ?? "")
+          .trim()
+          .toLowerCase(),
+      )
+      .filter(Boolean);
+    const kacak = istenen.find(
+      (d) => !(DEGISIM_DONEMLER as readonly string[]).includes(d),
+    );
     if (kacak) {
       return kesifKapi<DegisimResponse>(
         path,
-        'bad_donem',
-        'Tanınmayan dönem: ' + kacak + ' (izinli: ' + DEGISIM_DONEMLER.join(', ') + ').',
+        "bad_donem",
+        "Unknown period: " +
+          kacak +
+          " (allowed: " +
+          DEGISIM_DONEMLER.join(", ") +
+          ").",
       );
     }
     // Boş dizi İSTENEREK verilmişse uca GÖNDERMİYORUZ: uç boş değeri
     // "hepsi" sayıyor, biz de aynı yola düşüyoruz (sessiz fark yok).
-    if (istenen.length) donemSorgu = istenen.join(',');
+    if (istenen.length) donemSorgu = istenen.join(",");
   }
 
   return apiGet<DegisimResponse>(path, {
-    query: { semboller: liste.join(','), donemler: donemSorgu },
+    query: { semboller: liste.join(","), donemler: donemSorgu },
     timeoutMs,
     signal,
   });
 }
 
-export type KriptoOptions = Omit<RequestOptions, 'query'> & {
+export type KriptoOptions = Omit<RequestOptions, "query"> & {
   /** 7 günlük fiyat dizisi istenir mi (gövdeyi büyütür). */
   sparkline?: boolean;
   /**
@@ -2582,31 +2730,48 @@ export async function fetchKripto(
   idler: string[],
   options: KriptoOptions = {},
 ): Promise<ApiResult<KriptoResponse>> {
-  const { sparkline, kuresel, timeoutMs = DEFAULT_TIMEOUT_MS, signal } = options;
+  const {
+    sparkline,
+    kuresel,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    signal,
+  } = options;
   const path = ENDPOINTS.kripto;
 
-  const liste = (idler ?? []).map((s) => String(s ?? '').trim().toLowerCase()).filter(Boolean);
+  const liste = (idler ?? [])
+    .map((s) =>
+      String(s ?? "")
+        .trim()
+        .toLowerCase(),
+    )
+    .filter(Boolean);
 
   if (!liste.length) {
-    return kesifKapi<KriptoResponse>(path, 'kripto_id_yok', 'Kripto kimliği verilmedi.');
+    return kesifKapi<KriptoResponse>(
+      path,
+      "kripto_id_yok",
+      "No crypto ID given.",
+    );
   }
   if (liste.length > KRIPTO_AZAMI_ID) {
     return kesifKapi<KriptoResponse>(
       path,
-      'cok_id',
-      'Tek çağrıda en çok ' +
+      "cok_id",
+      "At most " +
         KRIPTO_AZAMI_ID +
-        ' kimlik sorulabilir (' +
+        " IDs can be requested (" +
         liste.length +
-        ' istendi).',
+        " requested).",
     );
   }
   const bozuk = liste.find((id) => !KRIPTO_ID_BICIM.test(id));
   if (bozuk) {
     return kesifKapi<KriptoResponse>(
       path,
-      'bad_id',
-      'Geçersiz kripto kimliği: ' + bozuk + ' (sembol değil, CoinGecko kimliği bekleniyor).',
+      "bad_id",
+      "Invalid crypto ID: " +
+        bozuk +
+        " (expected a CoinGecko ID, not a ticker).",
     );
   }
 
@@ -2614,16 +2779,16 @@ export async function fetchKripto(
     // Varsayılanlar UCUN varsayılanı: `undefined` bırakılan parametre
     // sorguya hiç girmiyor, uç kendi varsayılanını uyguluyor.
     query: {
-      idler: liste.join(','),
-      sparkline: sparkline === true ? '1' : undefined,
-      kuresel: kuresel === false ? '0' : undefined,
+      idler: liste.join(","),
+      sparkline: sparkline === true ? "1" : undefined,
+      kuresel: kuresel === false ? "0" : undefined,
     },
     timeoutMs,
     signal,
   });
 }
 
-export type MetalOptions = Omit<RequestOptions, 'query'> & {
+export type MetalOptions = Omit<RequestOptions, "query"> & {
   /** Verilmezse uç ÜÇÜNÜ birlikte ölçüyor. */
   madenler?: MetalMaden[];
   kapsam?: MetalKapsam;
@@ -2642,7 +2807,9 @@ export type MetalOptions = Omit<RequestOptions, 'query'> & {
  * kapalı küme, varsayılan `hepsi`; tavanı aşan limit SESSİZCE
  * KIRPILMIYOR, 400 `bad_limit` oluyor.
  */
-export async function fetchMetal(options: MetalOptions = {}): Promise<ApiResult<MetalResponse>> {
+export async function fetchMetal(
+  options: MetalOptions = {},
+): Promise<ApiResult<MetalResponse>> {
   const {
     madenler,
     kapsam = VARSAYILAN_METAL_KAPSAM,
@@ -2654,17 +2821,29 @@ export async function fetchMetal(options: MetalOptions = {}): Promise<ApiResult<
 
   let madenSorgu: string | undefined;
   if (madenler !== undefined) {
-    const istenen = madenler.map((m) => String(m ?? '').trim().toLowerCase()).filter(Boolean);
-    const kacak = istenen.find((m) => !(METAL_MADENLER as readonly string[]).includes(m));
+    const istenen = madenler
+      .map((m) =>
+        String(m ?? "")
+          .trim()
+          .toLowerCase(),
+      )
+      .filter(Boolean);
+    const kacak = istenen.find(
+      (m) => !(METAL_MADENLER as readonly string[]).includes(m),
+    );
     if (kacak) {
       return kesifKapi<MetalResponse>(
         path,
-        'bad_maden',
-        'Tanınmayan maden: ' + kacak + ' (izinli: ' + METAL_MADENLER.join(', ') + ').',
+        "bad_maden",
+        "Unknown metal: " +
+          kacak +
+          " (allowed: " +
+          METAL_MADENLER.join(", ") +
+          ").",
       );
     }
     // Boş dizi → parametre gönderilmiyor; uç ÜÇÜNÜ ölçüyor.
-    if (istenen.length) madenSorgu = istenen.join(',');
+    if (istenen.length) madenSorgu = istenen.join(",");
   }
 
   if (!(METAL_KAPSAMLAR as readonly string[]).includes(kapsam)) {
@@ -2672,8 +2851,8 @@ export async function fetchMetal(options: MetalOptions = {}): Promise<ApiResult<
     // ve geçersiz kapsam ucta 400 `bad_kapsam` ediyor.
     return kesifKapi<MetalResponse>(
       path,
-      'bad_kapsam',
-      'Geçersiz kapsam (izinli: ' + METAL_KAPSAMLAR.join(', ') + ').',
+      "bad_kapsam",
+      "Invalid scope (allowed: " + METAL_KAPSAMLAR.join(", ") + ").",
     );
   }
 
@@ -2683,8 +2862,8 @@ export async function fetchMetal(options: MetalOptions = {}): Promise<ApiResult<
   ) {
     return kesifKapi<MetalResponse>(
       path,
-      'bad_limit',
-      'Geçersiz madde sayısı (en az 1, en çok ' + METAL_AZAMI_LIMIT + ').',
+      "bad_limit",
+      "Invalid item count (min 1, max " + METAL_AZAMI_LIMIT + ").",
     );
   }
 
@@ -2699,7 +2878,7 @@ export async function fetchMetal(options: MetalOptions = {}): Promise<ApiResult<
 //  /api/kur — DÖVİZ / GRAM METAL KURU
 // ---------------------------------------------------------------------
 
-export type KurOptions = Omit<RequestOptions, 'query'>;
+export type KurOptions = Omit<RequestOptions, "query">;
 
 /**
  * Kur satırları: GET /api/kur?kodlar=USD,EUR,gram-altin
@@ -2726,33 +2905,35 @@ export async function fetchKur(
   const path = ENDPOINTS.kur;
 
   // `trim` VAR, `toLowerCase` YOK — bilinçli (bkz. KUR_KOD_BICIM).
-  const liste = (kodlar ?? []).map((s) => String(s ?? '').trim()).filter(Boolean);
+  const liste = (kodlar ?? [])
+    .map((s) => String(s ?? "").trim())
+    .filter(Boolean);
 
   if (!liste.length) {
-    return kesifKapi<KurResponse>(path, 'kur_kod_yok', 'Kur kodu verilmedi.');
+    return kesifKapi<KurResponse>(path, "kur_kod_yok", "Kur kodu verilmedi.");
   }
   if (liste.length > KUR_AZAMI_KOD) {
     return kesifKapi<KurResponse>(
       path,
-      'cok_kod',
-      'Tek çağrıda en çok ' +
+      "cok_kod",
+      "At most " +
         KUR_AZAMI_KOD +
-        ' kod sorulabilir (' +
+        " codes can be requested (" +
         liste.length +
-        ' istendi).',
+        " requested).",
     );
   }
   const bozuk = liste.find((kod) => !KUR_KOD_BICIM.test(kod));
   if (bozuk) {
     return kesifKapi<KurResponse>(
       path,
-      'bad_kod',
-      'Geçersiz kur kodu: ' + bozuk + '.',
+      "bad_kod",
+      "Invalid currency code: " + bozuk + ".",
     );
   }
 
   return apiGet<KurResponse>(path, {
-    query: { kodlar: liste.join(',') },
+    query: { kodlar: liste.join(",") },
     timeoutMs,
     signal,
   });
@@ -2762,7 +2943,7 @@ export async function fetchKur(
 //  /api/iceriden — İÇERİDEN İŞLEMLER (SEC Form 4 · KAP bildirimi)
 // ---------------------------------------------------------------------
 
-export type IceridenOptions = Omit<RequestOptions, 'query'>;
+export type IceridenOptions = Omit<RequestOptions, "query">;
 
 /**
  * İçeriden işlemler: GET /api/iceriden?sembol=AAPL&pazar=US
@@ -2785,32 +2966,28 @@ export type IceridenOptions = Omit<RequestOptions, 'query'>;
  */
 export async function fetchIceriden(
   sembol: string,
-  pazar: IceridenPazar = 'US',
+  pazar: IceridenPazar = "US",
   options: IceridenOptions = {},
 ): Promise<ApiResult<IceridenResponse>> {
   const { timeoutMs = DEFAULT_TIMEOUT_MS, signal } = options;
   const path = ENDPOINTS.iceriden;
 
-  const s = String(sembol ?? '').trim();
+  const s = String(sembol ?? "").trim();
   if (!s) {
-    return kesifKapi<IceridenResponse>(
-      path,
-      'sembol_yok',
-      'Sembol verilmedi.',
-    );
+    return kesifKapi<IceridenResponse>(path, "sembol_yok", "Sembol verilmedi.");
   }
   if (!ICERIDEN_SEMBOL_BICIM.test(s)) {
     return kesifKapi<IceridenResponse>(
       path,
-      'bad_sembol',
-      'Geçersiz sembol: ' + s + '.',
+      "bad_sembol",
+      "Invalid ticker: " + s + ".",
     );
   }
   if (!ICERIDEN_PAZARLAR.includes(pazar)) {
     return kesifKapi<IceridenResponse>(
       path,
-      'bad_pazar',
-      'Tanınmayan pazar: ' + String(pazar) + '.',
+      "bad_pazar",
+      "Unknown market: " + String(pazar) + ".",
     );
   }
 
@@ -2845,24 +3022,28 @@ export type SahiplerOptions = { timeoutMs?: number; signal?: AbortSignal };
 
 export async function fetchSahipler(
   sembol: string,
-  pazar: SahiplerPazar = 'US',
+  pazar: SahiplerPazar = "US",
   options: SahiplerOptions = {},
 ): Promise<ApiResult<SahiplerResponse>> {
   const { timeoutMs = DEFAULT_TIMEOUT_MS, signal } = options;
   const path = ENDPOINTS.sahipler;
 
-  const s = String(sembol ?? '').trim();
+  const s = String(sembol ?? "").trim();
   if (!s) {
-    return kesifKapi<SahiplerResponse>(path, 'symbol_yok', 'Sembol verilmedi.');
+    return kesifKapi<SahiplerResponse>(path, "symbol_yok", "Sembol verilmedi.");
   }
   if (!SAHIPLER_SEMBOL_BICIM.test(s)) {
-    return kesifKapi<SahiplerResponse>(path, 'bad_symbol', 'Geçersiz sembol: ' + s + '.');
+    return kesifKapi<SahiplerResponse>(
+      path,
+      "bad_symbol",
+      "Invalid ticker: " + s + ".",
+    );
   }
   if (!SAHIPLER_PAZARLAR.includes(pazar)) {
     return kesifKapi<SahiplerResponse>(
       path,
-      'bad_market',
-      'Tanınmayan pazar: ' + String(pazar) + '.',
+      "bad_market",
+      "Unknown market: " + String(pazar) + ".",
     );
   }
 
@@ -2887,28 +3068,28 @@ export type NedenOptions = { timeoutMs?: number; signal?: AbortSignal };
 
 export async function fetchNeden(
   sembol: string,
-  pazar: NedenPazar = 'US',
+  pazar: NedenPazar = "US",
   options: NedenOptions = {},
 ): Promise<ApiResult<NedenResponse>> {
   const { timeoutMs = DEFAULT_TIMEOUT_MS, signal } = options;
   const path = ENDPOINTS.neden;
 
-  const s = String(sembol ?? '').trim();
+  const s = String(sembol ?? "").trim();
   if (!s) {
-    return kesifKapi<NedenResponse>(path, 'symbol_yok', 'Sembol verilmedi.');
+    return kesifKapi<NedenResponse>(path, "symbol_yok", "Sembol verilmedi.");
   }
   if (!NEDEN_SEMBOL_BICIM.test(s)) {
     return kesifKapi<NedenResponse>(
       path,
-      'bad_symbol',
-      'Geçersiz sembol: ' + s + '.',
+      "bad_symbol",
+      "Invalid ticker: " + s + ".",
     );
   }
   if (!NEDEN_PAZARLAR.includes(pazar)) {
     return kesifKapi<NedenResponse>(
       path,
-      'bad_market',
-      'Tanınmayan pazar: ' + String(pazar) + '.',
+      "bad_market",
+      "Unknown market: " + String(pazar) + ".",
     );
   }
 
@@ -2940,28 +3121,32 @@ export type KatalizorOptions = { timeoutMs?: number; signal?: AbortSignal };
 
 export async function fetchKatalizor(
   sembol: string,
-  pazar: KatalizorPazar = 'US',
+  pazar: KatalizorPazar = "US",
   options: KatalizorOptions = {},
 ): Promise<ApiResult<KatalizorResponse>> {
   const { timeoutMs = DEFAULT_TIMEOUT_MS, signal } = options;
   const path = ENDPOINTS.katalizor;
 
-  const s = String(sembol ?? '').trim();
+  const s = String(sembol ?? "").trim();
   if (!s) {
-    return kesifKapi<KatalizorResponse>(path, 'symbol_yok', 'Sembol verilmedi.');
+    return kesifKapi<KatalizorResponse>(
+      path,
+      "symbol_yok",
+      "Sembol verilmedi.",
+    );
   }
   if (!NEDEN_SEMBOL_BICIM.test(s)) {
     return kesifKapi<KatalizorResponse>(
       path,
-      'bad_symbol',
-      'Geçersiz sembol: ' + s + '.',
+      "bad_symbol",
+      "Invalid ticker: " + s + ".",
     );
   }
   if (!KATALIZOR_PAZARLAR.includes(pazar)) {
     return kesifKapi<KatalizorResponse>(
       path,
-      'bad_market',
-      'Tanınmayan pazar: ' + String(pazar) + '.',
+      "bad_market",
+      "Unknown market: " + String(pazar) + ".",
     );
   }
 
@@ -2976,7 +3161,7 @@ export async function fetchKatalizor(
 //  Mali tablolar  ·  GET /api/mali
 // ---------------------------------------------------------------------
 
-export type MaliOptions = Omit<RequestOptions, 'query'>;
+export type MaliOptions = Omit<RequestOptions, "query">;
 
 /**
  * Bir sembolün YILLIK mali tablo HAM kalemlerini getirir
@@ -3004,28 +3189,28 @@ export type MaliOptions = Omit<RequestOptions, 'query'>;
  */
 export async function fetchMali(
   sembol: string,
-  pazar: MaliPazar = 'US',
+  pazar: MaliPazar = "US",
   options: MaliOptions = {},
 ): Promise<ApiResult<MaliResponse>> {
   const { timeoutMs = DEFAULT_TIMEOUT_MS, signal } = options;
   const path = ENDPOINTS.mali;
 
-  const s = String(sembol ?? '').trim();
+  const s = String(sembol ?? "").trim();
   if (!s) {
-    return kesifKapi<MaliResponse>(path, 'sembol_yok', 'Sembol verilmedi.');
+    return kesifKapi<MaliResponse>(path, "sembol_yok", "Sembol verilmedi.");
   }
   if (!MALI_SEMBOL_BICIM.test(s)) {
     return kesifKapi<MaliResponse>(
       path,
-      'bad_sembol',
-      'Geçersiz sembol: ' + s + '.',
+      "bad_sembol",
+      "Invalid ticker: " + s + ".",
     );
   }
   if (!MALI_PAZARLAR.includes(pazar)) {
     return kesifKapi<MaliResponse>(
       path,
-      'bad_pazar',
-      'Tanınmayan pazar: ' + String(pazar) + '.',
+      "bad_pazar",
+      "Unknown market: " + String(pazar) + ".",
     );
   }
 
@@ -3037,7 +3222,7 @@ export async function fetchMali(
 }
 
 /** `fetchHareket` seçenekleri — sorgu uç tarafında kuruluyor. */
-export type HareketOptions = Omit<RequestOptions, 'query'>;
+export type HareketOptions = Omit<RequestOptions, "query">;
 
 /**
  * Verilen sembollerin GÜN İÇİ ani-hareket ölçümünü getirir
@@ -3076,35 +3261,34 @@ export async function fetchHareket(
   const path = ENDPOINTS.hareket;
 
   const liste = (semboller ?? [])
-    .map((s) => String(s ?? '').trim())
+    .map((s) => String(s ?? "").trim())
     .filter(Boolean);
 
   if (!liste.length) {
     return kesifKapi<HareketResponse>(
       path,
-      'semboller_yok',
-      'Hareket ölçümü için sembol verilmedi.',
+      "semboller_yok",
+      "No tickers given for moves.",
     );
   }
   if (liste.length > HAREKET_AZAMI_SEMBOL) {
     return kesifKapi<HareketResponse>(
       path,
-      'cok_sembol',
-      'Tek çağrıda en çok ' +
+      "cok_sembol",
+      "At most " +
         HAREKET_AZAMI_SEMBOL +
-        ' sembol sorulabilir (' +
+        " tickers can be requested (" +
         liste.length +
-        ' istendi).',
+        " requested).",
     );
   }
 
   return apiGet<HareketResponse>(path, {
-    query: { semboller: liste.join(',') },
+    query: { semboller: liste.join(",") },
     timeoutMs,
     signal,
   });
 }
-
 
 // =====================================================================
 //  PUSH JETON KAYDI — /api/bildirim                     (şerit B)
@@ -3139,10 +3323,10 @@ export async function fetchHareket(
  */
 export async function fetchBildirimDurum(
   code: string,
-  options: Omit<RequestOptions, 'query'> = {},
+  options: Omit<RequestOptions, "query"> = {},
 ): Promise<ApiResult<BildirimDurumResponse>> {
   const kapi = watchlistKodKapisi(code);
-  if ('hata' in kapi) return { ok: false, error: kapi.hata };
+  if ("hata" in kapi) return { ok: false, error: kapi.hata };
 
   return apiGet<BildirimDurumResponse>(ENDPOINTS.bildirim, {
     query: { code: kapi.kod },
@@ -3166,33 +3350,34 @@ export async function fetchBildirimDurum(
 export async function pushJetonKaydet(
   code: string,
   govde: BildirimKayitGovde,
-  options: Omit<RequestOptions, 'query'> = {},
+  options: Omit<RequestOptions, "query"> = {},
 ): Promise<ApiResult<BildirimKayitResponse>> {
   const kapi = watchlistKodKapisi(code);
-  if ('hata' in kapi) return { ok: false, error: kapi.hata };
+  if ("hata" in kapi) return { ok: false, error: kapi.hata };
 
-  const jeton = String(govde?.token ?? '').trim();
-  if (jeton === '') {
+  const jeton = String(govde?.token ?? "").trim();
+  if (jeton === "") {
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: 'Bu cihazın bildirim adresi alınamadı, gönderilecek kayıt yok.',
+        kind: "bad-request",
+        message:
+          "Could not get this device’s notification address; nothing to register.",
         endpoint: ENDPOINTS.bildirim,
-        code: 'jeton_yok',
+        code: "jeton_yok",
       },
     };
   }
 
   const platform = govde?.platform;
-  if (platform !== 'ios' && platform !== 'android') {
+  if (platform !== "ios" && platform !== "android") {
     return {
       ok: false,
       error: {
-        kind: 'bad-request',
-        message: 'Bildirim kaydı yalnız telefon uygulamasından yapılabilir.',
+        kind: "bad-request",
+        message: "Notifications can only be registered from the phone app.",
         endpoint: ENDPOINTS.bildirim,
-        code: 'bad_platform',
+        code: "bad_platform",
       },
     };
   }

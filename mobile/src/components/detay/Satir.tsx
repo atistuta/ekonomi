@@ -19,4 +19,7 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-export { OlcumSatiri as Satir, type OlcumSatiriProps as SatirProps } from '../OlcumSatiri';
+export {
+  OlcumSatiri as Satir,
+  type OlcumSatiriProps as SatirProps,
+} from "../OlcumSatiri";

@@ -61,6 +61,7 @@ export {
   VARSAYILAN_TAKVIM_KAPSAM,
   fetchTakvim,
   type TakvimErrorCode,
+  type TakvimAbdMadde,
   type TakvimKapMadde,
   type TakvimKapsam,
   type TakvimOptions,
@@ -73,11 +74,7 @@ export { useIstek, type IstekAyar, type IstekDurum, type IstekSonuc } from './is
 // ölçümünü `/api/causal` isteğinin `gundem` alanına çeviriyor. İki uç
 // SÖZLEŞMESİ ARASINDA durduğu için ne `client.ts`e ne `types.ts`e ait;
 // gerekçe dosyanın başlığında yazılı.
-export {
-  gundemdenKonseptler,
-  type GundemKopruOlcum,
-  type GundemKopruSonuc,
-} from './neden';
+export { gundemdenKonseptler, type GundemKopruOlcum, type GundemKopruSonuc } from './neden';
 
 // NEDEN AYRI SATIR: `hareket.ts` AĞA ÇIKAR (`/api/chart` ×4) ama
 // `client.ts`e GİRMEDİ — orada her dosya TEK uç sarmalıyor, bu ise
@@ -278,9 +275,4 @@ export {
 // uc uctan (`/api/kur`, `/api/kripto`, `/api/degisim`) toplu getiriyor.
 // `./sepet` ile BIRLESTIRILMEDI: sepet adet/maliyet tasiyan kayitlari
 // fiyatliyor, serit yalniz fiyat basiyor; gerekce dosya basliginda.
-export {
-  seritFiyatlari,
-  SERIT_YERLESIK_IDLER,
-  type SeritKalem,
-  type SeritSonuc,
-} from './serit';
+export { seritFiyatlari, SERIT_YERLESIK_IDLER, type SeritKalem, type SeritSonuc } from './serit';

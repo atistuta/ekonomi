@@ -53,8 +53,7 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
   : null;
 
 export type SupabaseState =
-  | { ok: true; client: SupabaseClient }
-  | { ok: false; reason: 'not-configured'; message: string };
+  { ok: true; client: SupabaseClient } | { ok: false; reason: 'not-configured'; message: string };
 
 /**
  * Senkron katmanına erişim. "Yapılandırılmadı" bir HATA değil, geçerli
@@ -66,7 +65,7 @@ export function getSupabase(): SupabaseState {
     ok: false,
     reason: 'not-configured',
     message:
-      'Bulut senkronu yapılandırılmadı — listeler yalnız bu cihazda tutuluyor. ' +
-      'Senkron FAZ 2/FAZ 4 ile açılacak.',
+      'Cloud sync not configured — lists are kept on this device only. ' +
+      'Sync will open in a later phase.',
   };
 }

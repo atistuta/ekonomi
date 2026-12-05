@@ -65,9 +65,9 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useMemo, useState } from "react";
+import { StyleSheet, View } from "react-native";
 
 import {
   VARSAYILAN_ARALIK,
@@ -78,7 +78,7 @@ import {
   type AnalyzeRow,
   type Aralik,
   type Vade,
-} from '@/api';
+} from "@/api";
 import {
   Card,
   Durum,
@@ -87,7 +87,7 @@ import {
   ScreenShell,
   VadeSecici,
   VeriYok,
-} from '@/components';
+} from "@/components";
 import {
   BacktestKart,
   DegerKart,
@@ -109,13 +109,13 @@ import {
   TemettuKart,
   TezKart,
   degerTuruOf,
-} from '@/components/detay';
-import { space } from '@/theme';
+} from "@/components/detay";
+import { space } from "@/theme";
 
 /** Sembolün sonek'siz gövdesi — YALNIZ karşılaştırma için. */
 function anahtar(sym: string): string {
   const s = String(sym).trim().toUpperCase();
-  return s.endsWith('.IS') ? s.slice(0, -3) : s;
+  return s.endsWith(".IS") ? s.slice(0, -3) : s;
 }
 
 export default function HisseDetayScreen() {
@@ -126,34 +126,42 @@ export default function HisseDetayScreen() {
   // Rota parçası diziye de dönüşebilir (expo-router sözleşmesi); tek
   // dizgi değilse sembol YOK sayılır — yarım bir istek atılmaz.
   const sembol = useMemo(() => {
-    const ham = typeof params.sembol === 'string' ? params.sembol.trim() : '';
+    const ham = typeof params.sembol === "string" ? params.sembol.trim() : "";
     if (!ham) return null;
     const buyuk = ham.toUpperCase();
     // Zaten sonekliyse dokunulmuyor.
-    if (buyuk.endsWith('.IS')) return buyuk;
+    if (buyuk.endsWith(".IS")) return buyuk;
     // 1) Listede aynı gövdeyle bir kayıt varsa KULLANICININ yazımı kazanır.
     const eslesen = liste.find((l) => anahtar(l) === buyuk);
     if (eslesen) return eslesen;
     // 2) Liste bilmiyorsa (Arama sonucu) çağıranın bildirdiği pazara bak.
-    if (typeof params.pazar === 'string' && params.pazar.toUpperCase() === 'BIST') {
-      return buyuk + '.IS';
+    if (
+      typeof params.pazar === "string" &&
+      params.pazar.toUpperCase() === "BIST"
+    ) {
+      return buyuk + ".IS";
     }
     return buyuk;
   }, [params.sembol, params.pazar, liste]);
 
   // VARSAYILAN 'orta' KORUNDU: eski davranış seçim yapılmadığında
   // birebir aynı. Vade bu ekranın durumu — kart değil ekran soruyor.
-  const [vade, setVade] = useState<Vade>('orta');
+  const [vade, setVade] = useState<Vade>("orta");
 
   const cagri = useCallback(
-    (signal: AbortSignal) => fetchAnalyze(sembol ? [sembol] : [], { vade, signal }),
+    (signal: AbortSignal) =>
+      fetchAnalyze(sembol ? [sembol] : [], { vade, signal }),
     [sembol, vade],
   );
   // ANAHTAR VADEYİ TAŞIYOR: çıplak `sembol` anahtarı vade değişince
   // önceki vadenin önbellekli satırını basardı.
-  const { durum, veri, hata, yenile } = useIstek(cagri, (sembol ?? '') + '|' + vade, {
-    etkin: Boolean(sembol),
-  });
+  const { durum, veri, hata, yenile } = useIstek(
+    cagri,
+    (sembol ?? "") + "|" + vade,
+    {
+      etkin: Boolean(sembol),
+    },
+  );
 
   const satir: AnalyzeRow | null = veri?.sonuclar?.[0] ?? null;
 
@@ -163,12 +171,13 @@ export default function HisseDetayScreen() {
   // kuralı). `^` ile başlayan endeks sembollerinde uç seri vermiyor,
   // o yüzden istek HİÇ atılmıyor.
   const [aralik, setAralik] = useState<Aralik>(VARSAYILAN_ARALIK);
-  const grafiklenebilir = Boolean(sembol) && !(sembol ?? '').startsWith('^');
+  const grafiklenebilir = Boolean(sembol) && !(sembol ?? "").startsWith("^");
   const grafikCagri = useCallback(
-    (signal: AbortSignal) => fetchChart(sembol ?? '', { range: aralik, interval: '1d', signal }),
+    (signal: AbortSignal) =>
+      fetchChart(sembol ?? "", { range: aralik, interval: "1d", signal }),
     [sembol, aralik],
   );
-  const grafik = useIstek(grafikCagri, (sembol ?? '') + '|' + aralik, {
+  const grafik = useIstek(grafikCagri, (sembol ?? "") + "|" + aralik, {
     etkin: grafiklenebilir,
   });
 
@@ -177,19 +186,28 @@ export default function HisseDetayScreen() {
   // `back()` hiçbir şey yapmaz — kullanıcı ekranda kilitlenir.
   const geri = useCallback(() => {
     if (router.canGoBack()) router.back();
-    else router.replace('/');
+    else router.replace("/");
   }, [router]);
 
   return (
     <DetayKabuk sembol={sembol}>
       <View style={styles.ustCubuk}>
-        <Dugme label="‹ Geri" onPress={geri} size="md" variant="outline" tone="neutral" />
+        <Dugme
+          label="‹ Back"
+          onPress={geri}
+          size="md"
+          variant="outline"
+          tone="neutral"
+        />
       </View>
 
       {/* Sembol hiç gelmediyse istek atılmadı; 'bos' hâli bunu söyler. */}
       {!sembol ? (
-        <Card title="Sembol yok" subtitle="Adreste sembol parçası bulunamadı.">
-          <VeriYok metin="Bu adres bir sembol taşımıyor; listeden bir hisse seçin." kartsiz />
+        <Card title="No ticker" subtitle="The address has no ticker part.">
+          <VeriYok
+            metin="This address carries no ticker; pick a stock from a list."
+            kartsiz
+          />
         </Card>
       ) : (
         <>
@@ -197,8 +215,9 @@ export default function HisseDetayScreen() {
               sürüyor ve seçici iskeletin ARKASINDA kalsaydı kullanıcı
               bekleme boyunca vadeyi değiştiremezdi. */}
           <Card
-            title="Vade"
-            subtitle="Motorun hangi penceresi sorulacak — teknik skor, plan ve geçmiş ölçüm bu seçime göre gelir.">
+            title="Horizon"
+            subtitle="Which engine window to query — technical score, plan and history follow this choice."
+          >
             <VadeSecici deger={vade} onDegis={setVade} />
           </Card>
 
@@ -245,11 +264,14 @@ export default function HisseDetayScreen() {
             bosMetin="Sembol bekleniyor."
           />
 
-          {durum === 'veri' && !satir ? (
+          {durum === "veri" && !satir ? (
             // Tur koştu ama kayıt gelmedi: HATA DEĞİL, veri cevabı —
             // sembol uçta tanınmamış olabilir.
-            <Card title={sembol} subtitle="Motor bu sembol için kayıt döndürmedi.">
-              <VeriYok metin="Bu sembol için analiz kaydı yok." kartsiz />
+            <Card
+              title={sembol}
+              subtitle="The engine returned no record for this ticker."
+            >
+              <VeriYok metin="No analysis record for this ticker." kartsiz />
             </Card>
           ) : null}
 
@@ -399,14 +421,15 @@ function DetayKabuk({
 }) {
   return (
     <ScreenShell
-      title={sembol ?? 'Hisse'}
-      subtitle="Tek turda teknik, temel, tez ve seviyeler — tüm sayılar motor API'den."
-      note="Skorlar, bantlar ve seviyeler motorda hesaplanır; bu ekran yalnız biçimler.">
+      title={sembol ?? "Hisse"}
+      subtitle="Technical, fundamental, thesis and levels in one round — all numbers from the engine API."
+      note="Scores, bands and levels are computed by the engine; this screen only formats them."
+    >
       {children}
     </ScreenShell>
   );
 }
 
 const styles = StyleSheet.create({
-  ustCubuk: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  ustCubuk: { flexDirection: "row", alignItems: "center", gap: space.sm },
 });

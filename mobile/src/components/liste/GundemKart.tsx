@@ -49,30 +49,29 @@ export function GundemKart() {
   }
 
   return (
-    <Card title="🌍 Gündemden haberdar et">
+    <Card title="Market news">
       {hazir ? (
         <View style={styles.satir}>
           <View style={styles.metin}>
-            <Text style={[type.body, { color: colors.text }]}>Faiz, enflasyon, jeopolitik</Text>
+            <Text style={[type.body, { color: colors.text }]}>Rates, inflation, geopolitics</Text>
             <Text style={[type.micro, { color: colors.textFaint }]}>
-              Dünya gündemi — hiçbir listeye bağlı değil.
+              Global news, not tied to any list.
             </Text>
           </View>
           <Switch
             value={acik}
             onValueChange={yaz}
-            accessibilityLabel={'Gündem bildirimi: ' + (acik ? 'açık' : 'kapalı')}
+            accessibilityLabel={'News alerts: ' + (acik ? 'on' : 'off')}
             trackColor={{ true: colors.vurguSoft, false: colors.neutralSoft }}
             thumbColor={acik ? colors.vurgu : colors.textFaint}
           />
         </View>
       ) : (
-        <Text style={[type.small, { color: colors.textDim }]}>Cihazdaki kayıt okunuyor…</Text>
+        <Text style={[type.small, { color: colors.textDim }]}>Reading saved data…</Text>
       )}
       {/* Dürüst dipnot: ölçülen durum, vaat değil (bkz. başlık). */}
       <Text style={[type.micro, { color: colors.textFaint }]}>
-        Bu seçim şimdilik yalnız bu cihazda saklanıyor. Bildirim ucu konu başına tercih
-        taşımıyor; gündem bildirimleri henüz ayrı süzülmüyor.
+        This choice is saved on this device only. News alerts are not filtered separately yet.
       </Text>
     </Card>
   );

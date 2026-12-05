@@ -126,12 +126,18 @@ export type EndeksTanim = {
  * Web'in `INDEX_PULSE` listesi, birebir aynı sıra ve aynı semboller.
  * Yalnız `sharp`/`notable` eşikleri yok (gerekçe dosya başlığında).
  */
-export const ENDEKS_NABIZ: readonly EndeksTanim[] = [
+export const ENDEKS_NABIZ_TUMU: readonly EndeksTanim[] = [
   { key: 'XU100', ad: 'BIST 100', emoji: '🇹🇷', sembol: 'XU100', pazar: 'BIST', destekli: true },
   { key: 'GSPC', ad: 'S&P 500', emoji: '🇺🇸', sembol: '^GSPC', pazar: 'US', destekli: true },
   { key: 'IXIC', ad: 'NASDAQ', emoji: '💻', sembol: '^IXIC', pazar: 'US', destekli: true },
-  { key: 'GOLD', ad: 'Altın (ons)', emoji: '🥇', sembol: 'GC=F', pazar: 'US', destekli: true },
+  { key: 'GOLD', ad: 'Gold (oz)', emoji: '🥇', sembol: 'GC=F', pazar: 'US', destekli: true },
 ];
+
+// ABD PİVOTU: BIST 100 ve ons altın SİLİNMEDİ (yukarıda duruyor); ekran ve
+// bugun.tsx'teki sıralı çekim yalnız ABD endekslerini görüyor.
+export const ENDEKS_NABIZ: readonly EndeksTanim[] = ENDEKS_NABIZ_TUMU.filter(
+  (t) => t.key === 'GSPC' || t.key === 'IXIC',
+);
 
 /**
  * Ekranın bir endeks için topladığı sonuç. `veri` ve `hata` İKİSİ DE
@@ -172,12 +178,12 @@ export function EndeksNabziKarti({
 
   return (
     <Card
-      title="📊 Endeks Nabzı"
-      subtitle="Büyük endekslerin gün içi hareketi — /api/chart 5 dakikalık serisi"
+      title="Index Pulse"
+      subtitle="Intraday moves of major US indices · 5-minute bars"
       right={
         durum === 'veri' ? (
           <Pill
-            label={desteklenen.length + ' / ' + ENDEKS_NABIZ.length + ' ölçülebilir'}
+            label={desteklenen.length + ' / ' + ENDEKS_NABIZ.length + ' measurable'}
             tone="info"
             glyph={null}
             size="sm"
@@ -191,7 +197,7 @@ export function EndeksNabziKarti({
         iskelet={ENDEKS_NABIZ.length}
         sekil="satir"
         kartsiz
-        bosMetin="Endeks serileri henüz istenmedi."
+        bosMetin="Not loaded yet."
       />
 
       {durum === 'veri' ? (
@@ -203,7 +209,7 @@ export function EndeksNabziKarti({
           {!desteklenen.length ? (
             <VeriYok
               kartsiz
-              metin="Listedeki endekslerin hiçbiri grafik ucunun sembol biçimine uymuyor; ölçülecek seri yok."
+              metin="None of these indices match the chart symbol format; nothing to measure."
             />
           ) : null}
 
@@ -213,7 +219,7 @@ export function EndeksNabziKarti({
           {turMs != null && Number.isFinite(turMs) ? (
             <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
               {desteklenen.length +
-                ' seri sırayla istendi — ölçülen tur süresi ' +
+                ' series requested in sequence — measured round time ' +
                 String(Math.round(turMs)) +
                 ' ms.'}
             </Text>
@@ -265,56 +271,61 @@ function EndeksSatiri({ tanim, olcum }: { tanim: EndeksTanim; olcum: EndeksOlcum
   const a11y =
     tanim.ad +
     (!tanim.destekli
-      ? ', bu sembol ölçülemedi'
+      ? ', this symbol is unavailable'
       : istekHatasi
-        ? ', ölçüm düştü'
+        ? ', request failed'
         : !veri
-          ? ', ölçüm yok'
+          ? ', no data'
           : !mumlar.length
-            ? ', bu aralıkta mum yok'
+            ? ', no bars in this range'
             : yuzde == null
-              ? ', günlük değişim ölçülemedi'
-              : ', günlük ' +
+              ? ', daily change unavailable'
+              : ', today ' +
                 isaret.a11yLabel +
                 ' ' +
                 formatPercent(yuzde) +
                 (nabizCumle ? ', ' + nabizCumle : ''));
 
   return (
-    <View style={[styles.satir, { borderColor: colors.border }]} accessible accessibilityLabel={a11y}>
+    <View
+      style={[styles.satir, { borderColor: colors.border }]}
+      accessible
+      accessibilityLabel={a11y}>
       <View style={styles.sol}>
         <Text style={[type.smallBold, { color: colors.text }]} numberOfLines={1}>
           {tanim.emoji + ' ' + tanim.ad}
         </Text>
         <Text style={[type.micro, { color: colors.textFaint }]} numberOfLines={1}>
-          {tanim.sembol + ' · ' + (tanim.pazar === 'BIST' ? 'Borsa İstanbul' : 'ABD piyasası')}
+          {tanim.sembol + ' · ' + (tanim.pazar === 'BIST' ? 'Borsa Istanbul' : 'US market')}
         </Text>
         {/* Her hâlin KENDİ cümlesi var; "—" tek başına hangi hâl
             olduğunu anlatmaz. */}
         {!tanim.destekli ? (
           <Text style={[type.micro, { color: colors.textDim }]}>
-            {'bu sembol ölçülemedi — ' + (tanim.red ?? 'uç bu sembol biçimini kabul etmiyor')}
+            {'unavailable — ' + (tanim.red ?? 'the endpoint does not accept this symbol format')}
           </Text>
         ) : istekHatasi ? (
           <Text style={[type.micro, { color: colors.textDim }]}>
-            {'ölçemedim — ' + istekHatasi.message}
+            {'request failed — ' + istekHatasi.message}
           </Text>
         ) : !veri ? (
-          <Text style={[type.micro, { color: colors.textDim }]}>bu kalem için ölçüm gelmedi.</Text>
+          <Text style={[type.micro, { color: colors.textDim }]}>
+            No data returned for this item.
+          </Text>
         ) : !mumlar.length ? (
           <Text style={[type.micro, { color: colors.textDim }]}>
-            {'ölçüldü, bu aralıkta mum yok (adet ' + String(veri.adet) + ') — kapalı pazar olabilir.'}
+            {'no bars in this range (count ' + String(veri.adet) + ') — market may be closed.'}
           </Text>
         ) : (
           <>
             <Text style={[type.micro, { color: colors.textFaint }]}>
-              {(gunici ? 'önceki kapanıştan şimdiye · ' : 'ilk açılıştan son kapanışa · ') +
+              {(gunici ? 'since previous close · ' : 'first open to last close · ') +
                 String(mumlar.length) +
-                ' mum · ' +
+                ' bars · ' +
                 veri.range +
                 '/' +
                 veri.interval +
-                (son ? ' · son mum ' + formatGunAy(son.time) : '')}
+                (son ? ' · last bar ' + formatGunAy(son.time) : '')}
             </Text>
             {/* Nabız cümlesi: motorun boolean'ı varsa yazılır, üçü de
                 `false` ise SATIR YOK (uydurma "sakin" cümlesi basmıyoruz). */}
@@ -325,7 +336,7 @@ function EndeksSatiri({ tanim, olcum }: { tanim: EndeksTanim; olcum: EndeksOlcum
                 ortalama. Eşiği YOK, yorumu YOK. */}
             {gunici && Number.isFinite(gunici.rvol) ? (
               <Text style={[type.micro, numeric, { color: colors.textFaint }]}>
-                {'son barın hacmi / ortalama · ' + formatOran(gunici.rvol, 2)}
+                {'last bar volume / average · ' + formatOran(gunici.rvol, 2)}
               </Text>
             ) : null}
             {/* `mum_az` = ÖLÇEMEDİM, yazılır. `adim_uygun_degil` =
@@ -339,14 +350,14 @@ function EndeksSatiri({ tanim, olcum }: { tanim: EndeksTanim; olcum: EndeksOlcum
 
       <View style={styles.sag}>
         {!tanim.destekli || istekHatasi || !veri || yuzde == null ? (
-          <Pill label="ölçülemedi" tone="vurgu" glyph={null} size="sm" />
+          <Pill label="unavailable" tone="vurgu" glyph={null} size="sm" />
         ) : (
           <>
             {/* Yön RENKLE DEĞİL okla da: `signalOf` ikisini birlikte
                 veriyor (theme/signal.ts gerekçesi). */}
             <Pill label={formatPercent(yuzde)} tone={isaret.tone} glyph={isaret.arrow} size="sm" />
             <Text style={[type.micro, numeric, { color: colors.textFaint }]}>
-              {'son ' +
+              {'last ' +
                 formatPrice(
                   gunici && Number.isFinite(gunici.price) ? gunici.price : son ? son.close : null,
                   kur,

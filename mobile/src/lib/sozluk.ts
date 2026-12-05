@@ -50,22 +50,22 @@ import type {
  * motorda; burada sayı YOK, yalnız bandın ADI geçiyor.
  */
 export const FIRSAT_SOZLUK: Record<FirsatCls, string> = {
-  strong: 'Bileşik skor en üst bantta',
-  good: 'Bileşik skor üst bantta',
-  watch: 'Bileşik skor orta-üst bantta',
-  neutral: 'Bileşik skor nötr bantta',
-  weak: 'Bileşik skor alt bantta',
-  risk: 'Bileşik skor en alt bantta',
+  strong: 'Composite score in the top band',
+  good: 'Composite score in the upper band',
+  watch: 'Composite score in the upper-middle band',
+  neutral: 'Composite score in the neutral band',
+  weak: 'Composite score in the lower band',
+  risk: 'Composite score in the bottom band',
 };
 
 /** Rozete sığan kısa biçim — aynı kapalı küme, aynı ton. */
 export const FIRSAT_ROZET: Record<FirsatCls, string> = {
-  strong: 'en üst bant',
-  good: 'üst bant',
-  watch: 'orta-üst bant',
-  neutral: 'nötr bant',
-  weak: 'alt bant',
-  risk: 'en alt bant',
+  strong: 'top band',
+  good: 'upper band',
+  watch: 'upper-middle band',
+  neutral: 'neutral band',
+  weak: 'lower band',
+  risk: 'bottom band',
 };
 
 /**
@@ -75,22 +75,22 @@ export const FIRSAT_ROZET: Record<FirsatCls, string> = {
  * götürdüğünü söyler — ikisi de `cls: 'neutral'`, ayrı cümle.
  */
 export const DUYARLILIK_SOZLUK: Record<DuyarlilikKod, string> = {
-  pos_guclu: 'Pozitif haber akışı',
-  pos_hafif: 'Hafif pozitif haber akışı',
-  notr: 'Nötr haber akışı (sinyaller birbirini dengeledi)',
-  neg_hafif: 'Hafif negatif haber akışı',
-  neg_guclu: 'Negatif haber akışı',
-  yok: 'Haber sinyali yok',
+  pos_guclu: 'Positive news flow',
+  pos_hafif: 'Slightly positive news flow',
+  notr: 'Neutral news flow (signals offset each other)',
+  neg_hafif: 'Slightly negative news flow',
+  neg_guclu: 'Negative news flow',
+  yok: 'No news signal',
 };
 
 /** Rozete sığan kısa biçim. */
 export const DUYARLILIK_ROZET: Record<DuyarlilikKod, string> = {
-  pos_guclu: 'pozitif',
-  pos_hafif: 'hafif pozitif',
-  notr: 'nötr',
-  neg_hafif: 'hafif negatif',
-  neg_guclu: 'negatif',
-  yok: 'sinyal yok',
+  pos_guclu: 'positive',
+  pos_hafif: 'slightly positive',
+  notr: 'neutral',
+  neg_hafif: 'slightly negative',
+  neg_guclu: 'negative',
+  yok: 'no signal',
 };
 
 /**
@@ -101,16 +101,16 @@ export const DUYARLILIK_ROZET: Record<DuyarlilikKod, string> = {
  * ÖLÇÜM. Ne yapılacağını söylemiyor.
  */
 export const OYNAKLIK_SOZLUK: Record<string, string> = {
-  yuksek: 'Yüksek oynaklık bandında',
-  orta: 'Orta oynaklık bandında',
-  dusuk: 'Düşük oynaklık bandında',
+  yuksek: 'In the high-volatility band',
+  orta: 'In the medium-volatility band',
+  dusuk: 'In the low-volatility band',
 };
 
 /** Rozete / satır notuna sığan kısa biçim — aynı kapalı küme. */
 export const OYNAKLIK_ROZET: Record<string, string> = {
-  yuksek: 'yüksek oynaklık',
-  orta: 'orta oynaklık',
-  dusuk: 'düşük oynaklık',
+  yuksek: 'high volatility',
+  orta: 'medium volatility',
+  dusuk: 'low volatility',
 };
 
 /**
@@ -121,8 +121,8 @@ export const OYNAKLIK_ROZET: Record<string, string> = {
  * SESSİZLİĞİ bozardı.
  */
 export const ATR_PLAN_SOZLUK: Record<string, string> = {
-  genis: 'Fiyat bölgeleri geniş ölçülüyor — giriş ve çıkış aralıkları açık',
-  sakin: 'Seyir sakin ölçülüyor — bölge sınırları birbirine yakın',
+  genis: 'Price zones measure wide — entry and exit ranges are spread out',
+  sakin: 'Price action measures calm — zone boundaries sit close together',
 };
 
 /**
@@ -138,9 +138,9 @@ export const ATR_PLAN_SOZLUK: Record<string, string> = {
  * (ATR orta bandıyla aynı kural — ölçüm var, söylenecek bir şey yok).
  */
 export const GUNICI_SOZLUK: Record<string, string> = {
-  gun_buyuk: 'Günlük hareket motorun eşiğini aştı',
-  ani_saatlik: 'Son saatlik hareket motorun eşiğini aştı',
-  kirilim: 'Fiyat gün içi önceki en yükseği aştı',
+  gun_buyuk: 'Daily move crossed the engine threshold',
+  ani_saatlik: 'Last hourly move crossed the engine threshold',
+  kirilim: 'Price broke above the prior intraday high',
 };
 
 /**
@@ -169,7 +169,7 @@ export function guniciNabizKodu(
  *     "ölçemedim" diye yazmak yalan olurdu.
  */
 export const GUNICI_SESSIZLIK_SOZLUK: Record<string, string> = {
-  mum_az: 'gün içi nabız ölçülemedi — seride 3 mumdan az veri var',
+  mum_az: 'intraday pulse unavailable — fewer than 3 bars in the series',
 };
 
 /**
@@ -180,10 +180,10 @@ export const GUNICI_SESSIZLIK_SOZLUK: Record<string, string> = {
  * bir evren üzerinden alınıyor.
  */
 export const GERCEKLIK_SOZLUK: Record<string, string> = {
-  genislik_zayif: 'piyasa genişliği zayıf — ölçülen evrenin ortalama teknik skoru nötrün altında',
-  genislik_guclu: 'piyasa genişliği güçlü — ölçülen evrenin ortalama teknik skoru nötrün üstünde',
-  satirlar_eksi: 'ölçülen sembollerin büyük bölümü bugün ekside',
-  satirlar_arti: 'ölçülen sembollerin büyük bölümü bugün artıda',
+  genislik_zayif: 'weak breadth — average technical score below neutral',
+  genislik_guclu: 'strong breadth — average technical score above neutral',
+  satirlar_eksi: 'most measured symbols are down today',
+  satirlar_arti: 'most measured symbols are up today',
 };
 
 /**
@@ -192,9 +192,9 @@ export const GERCEKLIK_SOZLUK: Record<string, string> = {
  * onayladı" DEĞİL, "ölçemedim" demek.
  */
 export const GERCEKLIK_EKSIK_SOZLUK: Record<string, string> = {
-  genislik: 'piyasa genişliği ölçümü alınmadı',
-  genislikYas: 'piyasa genişliğinin yaşı bilinmiyor — bayat ölçüm fiyat gerçekliği sayılmıyor',
-  gunDegisimleri: 'sembollerin gününü ölçen veri alınmadı',
+  genislik: 'breadth not measured',
+  genislikYas: 'breadth age unknown — stale data not used',
+  gunDegisimleri: 'daily moves not measured',
 };
 
 /**
@@ -205,10 +205,10 @@ export const GERCEKLIK_EKSIK_SOZLUK: Record<string, string> = {
  * `inflSoguma` boolean'ı gelir.
  */
 export const MAKRO_YORUM_SOZLUK: Record<string, string> = {
-  sakin: 'öne çıkan faiz/enflasyon manşeti yok — makro cephe sakin',
-  hawk: 'faiz tarafında şahin/sıkılaşma okunuyor',
-  dove: 'faiz tarafında güvercin/gevşeme okunuyor',
-  notr: 'faiz yönü net değil — şahin ve güvercin manşetler dengede',
+  sakin: 'no notable rates/inflation headlines — macro is quiet',
+  hawk: 'rates headlines read hawkish',
+  dove: 'rates headlines read dovish',
+  notr: 'rates direction unclear — hawkish and dovish headlines balance out',
 };
 
 /**
@@ -216,17 +216,17 @@ export const MAKRO_YORUM_SOZLUK: Record<string, string> = {
  * basacağını uctan gelen boolean'a göre seçiyor, cümle kurmuyor.
  */
 export const MAKRO_YORUM_EK_SOZLUK: Record<string, string> = {
-  inflIsinma: 'enflasyon tarafı da ısınıyor',
-  inflSoguma: 'enflasyon tarafı da soğuyor',
-  taze: 'yön son 2 günün manşetlerinden okundu',
-  bayat: 'yön son 2 günün dışındaki manşetlerden okundu',
+  inflIsinma: 'inflation also heating up',
+  inflSoguma: 'inflation also cooling',
+  taze: 'from the last 2 days',
+  bayat: 'from older headlines',
 };
 
 /**
  * `eksikYorum` kodları → NESİ ÖLÇÜLMEDİ cümlesi.
  */
 export const MAKRO_YORUM_EKSIK_SOZLUK: Record<string, string> = {
-  satirlar: 'ani-hareket satırları gönderilmedi — duruşla uyumlu sembol ARANMADI',
+  satirlar: 'big-mover rows not sent — alignment not checked',
 };
 
 /**
@@ -235,8 +235,8 @@ export const MAKRO_YORUM_EKSIK_SOZLUK: Record<string, string> = {
  * yapıldı; burada yalnız kodun karşılığı var.
  */
 export const MAKRO_ETIKET_SOZLUK: Record<string, string> = {
-  faiz_baski: 'faiz/enflasyon baskısı',
-  faiz_ruzgar: 'faiz/enflasyon rüzgârı',
+  faiz_baski: 'rates/inflation headwind',
+  faiz_ruzgar: 'rates/inflation tailwind',
 };
 
 /**
@@ -251,29 +251,29 @@ export const MAKRO_ETIKET_SOZLUK: Record<string, string> = {
  * `sozcuk`u OLDUĞU GİBİ basar, sözlükten cümle aramaz.
  */
 export const GUNDEM_KONSEPT_SOZLUK: Record<string, string> = {
-  rates: 'Faiz / Merkez Bankaları',
-  inflation: 'Enflasyon / Fiyat Baskısı',
-  oil: 'Petrol / Enerji Arzı',
-  gold: 'Altın / Güvenli Liman',
-  geopolitics: 'Jeopolitik / Çatışma',
-  trade: 'Ticaret / Tarifeler',
-  'ai-boom': 'Yapay Zeka Yatırımı / Çip',
-  'ai-risk': 'YZ Düzenleme / Güvenlik Riski',
-  rotation: 'Değer Rotasyonu / Piyasa Tepesi',
-  crypto: 'Kripto / Bitcoin',
-  software: 'Yazılım / Siber Güvenlik / Bulut',
-  biotech: 'İlaç / Biyoteknoloji / Sağlık',
-  materials: 'Metal / Madencilik / Nadir Toprak',
-  earnings: 'Bilanço / Kâr Sezonu',
-  recession: 'Resesyon / Büyüme Endişesi',
-  jobs: 'İstihdam / İşgücü',
-  currency: 'Kur / Dolar / Lira',
-  realestate: 'Konut / Gayrimenkul',
-  'energy-transition': 'Temiz Enerji / EV',
-  china: 'Çin Ekonomisi',
-  bigtech: 'Büyük Teknoloji / Regülasyon',
-  defense: 'Savunma / NATO',
-  politics: 'Seçim / Siyaset / Bütçe',
+  rates: 'Rates / Central Banks',
+  inflation: 'Inflation / Price Pressure',
+  oil: 'Oil / Energy Supply',
+  gold: 'Gold / Safe Haven',
+  geopolitics: 'Geopolitics / Conflict',
+  trade: 'Trade / Tariffs',
+  'ai-boom': 'AI Investment / Chips',
+  'ai-risk': 'AI Regulation / Safety Risk',
+  rotation: 'Value Rotation / Market Top',
+  crypto: 'Crypto / Bitcoin',
+  software: 'Software / Cybersecurity / Cloud',
+  biotech: 'Pharma / Biotech / Health',
+  materials: 'Metals / Mining / Rare Earths',
+  earnings: 'Earnings Season',
+  recession: 'Recession / Growth Worries',
+  jobs: 'Jobs / Labor',
+  currency: 'FX / Dollar',
+  realestate: 'Housing / Real Estate',
+  'energy-transition': 'Clean Energy / EV',
+  china: 'China Economy',
+  bigtech: 'Big Tech / Regulation',
+  defense: 'Defense / NATO',
+  politics: 'Elections / Politics / Budget',
 };
 
 /**
@@ -283,30 +283,30 @@ export const GUNDEM_KONSEPT_SOZLUK: Record<string, string> = {
  * KISA kod kümesi.
  */
 export const GUNDEM_SEKTOR_SOZLUK: Record<string, string> = {
-  energy: 'Enerji/Petrol',
-  defense: 'Savunma',
-  tech: 'Teknoloji',
-  semis: 'Çip/Yarı İletken',
-  clean: 'Temiz Enerji',
-  gold: 'Altın/Değerli Maden',
-  banks: 'Banka/Finans',
-  staples: 'Temel Tüketim',
-  auto: 'Otomotiv',
-  reit: 'Gayrimenkul',
-  utilities: 'Elektrik/Altyapı',
-  space: 'Uzay/Uydu',
-  biotech: 'Biyotek/Sağlık',
-  industrials: 'Sanayi',
-  intl: 'Global/Gelişen Piyasa',
-  software: 'Yazılım/Siber',
-  crypto: 'Kripto/Blok Zinciri',
-  materials: 'Metal/Madencilik',
+  energy: 'Energy/Oil',
+  defense: 'Defense',
+  tech: 'Technology',
+  semis: 'Semiconductors',
+  clean: 'Clean Energy',
+  gold: 'Gold/Precious Metals',
+  banks: 'Banks/Financials',
+  staples: 'Consumer Staples',
+  auto: 'Autos',
+  reit: 'Real Estate',
+  utilities: 'Utilities/Infrastructure',
+  space: 'Space/Satellite',
+  biotech: 'Biotech/Health',
+  industrials: 'Industrials',
+  intl: 'Global/Emerging Markets',
+  software: 'Software/Cyber',
+  crypto: 'Crypto/Blockchain',
+  materials: 'Metals/Mining',
 };
 
 /** Sektör çiftinin YÖNÜ (`'up'`/`'down'`) → ölçüm dili. */
 export const GUNDEM_YON_SOZLUK: Record<string, string> = {
-  up: 'ilgi yönünde',
-  down: 'baskı yönünde',
+  up: 'in focus',
+  down: 'under pressure',
 };
 
 /**
@@ -314,15 +314,15 @@ export const GUNDEM_YON_SOZLUK: Record<string, string> = {
  * ağırlığı); burada yalnız bandın ADI.
  */
 export const GUNDEM_ISI_SOZLUK: Record<string, string> = {
-  hot: 'yoğun manşet akışı',
-  warm: 'orta yoğunlukta manşet akışı',
-  cool: 'seyrek manşet akışı',
+  hot: 'heavy headline flow',
+  warm: 'moderate headline flow',
+  cool: 'light headline flow',
 };
 
 /** Konseptin risk yönü (`AGENDA_LEXICON[].risk`). */
 export const GUNDEM_RISK_SOZLUK: Record<string, string> = {
-  on: 'risk alma eğilimiyle anılan konsept',
-  off: 'riskten kaçınmayla anılan konsept',
+  on: 'concept cited with risk-on tone',
+  off: 'concept cited with risk-off tone',
 };
 
 /**
@@ -330,9 +330,9 @@ export const GUNDEM_RISK_SOZLUK: Record<string, string> = {
  * EŞİK MOTORDA (risk-on/risk-off ağırlık farkı); burada sayı YOK.
  */
 export const GUNDEM_HAVA_SOZLUK: Record<string, string> = {
-  bull: 'Manşetlerde risk alma eğilimi önde',
-  bear: 'Manşetlerde riskten kaçınma önde',
-  neutral: 'Manşetlerde iki yön dengede',
+  bull: 'Headlines lean risk-on',
+  bear: 'Headlines lean risk-off',
+  neutral: 'Headlines balanced between both sides',
 };
 
 /**
@@ -341,9 +341,9 @@ export const GUNDEM_HAVA_SOZLUK: Record<string, string> = {
  * tamamını, bu TEK konseptin manşet tonunu anlatıyor.
  */
 export const GUNDEM_TON_SOZLUK: Record<string, string> = {
-  bull: 'pozitif manşet tonu',
-  bear: 'negatif manşet tonu',
-  neutral: 'nötr manşet tonu',
+  bull: 'positive headline tone',
+  bear: 'negative headline tone',
+  neutral: 'neutral headline tone',
 };
 
 /**
@@ -353,7 +353,7 @@ export const GUNDEM_TON_SOZLUK: Record<string, string> = {
  * basmaz — "ölçtüm, eşleşme yok" demek yanıltıcı olurdu.
  */
 export const GUNDEM_EVREN_SOZLUK: Record<string, string> = {
-  evren_olculmedi: 'Hisse eşlemesi ölçülmedi (sabit evren bu uçta yok)',
+  evren_olculmedi: 'Stock mapping not measured (no fixed universe on this endpoint)',
 };
 
 /**
@@ -376,15 +376,15 @@ export const GUNDEM_EVREN_SOZLUK: Record<string, string> = {
  * KOD SÖZLÜKTE YOKSA ETİKET DE YOK (`sozluktenSec` → `null`).
  */
 export const ABD_TAKVIM_TUR_SOZLUK: Record<string, string> = {
-  fomc: 'FOMC toplantısı',
-  veri: 'Veri yayımı',
-  bej: 'Bej Kitap',
-  konusma: 'Konuşma',
-  ifade: 'Kongre ifadesi',
-  kurul: 'Kurul toplantısı',
-  konferans: 'Konferans',
-  etkinlik: 'Etkinlik',
-  diger: 'Diğer',
+  fomc: 'FOMC meeting',
+  veri: 'Data release',
+  bej: 'Beige Book',
+  konusma: 'Speech',
+  ifade: 'Congressional testimony',
+  kurul: 'Board meeting',
+  konferans: 'Conference',
+  etkinlik: 'Event',
+  diger: 'Other',
 };
 
 /**
@@ -404,9 +404,9 @@ export const ABD_TAKVIM_TUR_SOZLUK: Record<string, string> = {
  * ölçemediğini söylüyor.
  */
 export const FAIZ_KOD_SOZLUK: Record<string, string> = {
-  toplanti_yok: 'Takvimde yaklaşan faiz kararı yok',
-  onceki_ay_toplantili: 'Önceki ayda da karar var — vadeli fiyat ayrıştırılamıyor',
-  fiyat_okunamadi: 'Vadeli sözleşme fiyatı okunamadı',
+  toplanti_yok: 'No upcoming rate decision on the calendar',
+  onceki_ay_toplantili: 'Prior month also has a decision — futures price cannot be separated',
+  fiyat_okunamadi: 'Futures price could not be read',
 };
 
 /**
@@ -415,9 +415,9 @@ export const FAIZ_KOD_SOZLUK: Record<string, string> = {
  * işaret okunuyor. `null` → cümle yok.
  */
 export const FAIZ_YON_SOZLUK: Record<string, string> = {
-  '1': 'Faiz artışı fiyatlanıyor',
-  '0': 'Faizde değişim fiyatlanmıyor',
-  '-1': 'Faiz indirimi fiyatlanıyor',
+  '1': 'Rate hike priced in',
+  '0': 'No rate change priced in',
+  '-1': 'Rate cut priced in',
 };
 
 /**
@@ -425,8 +425,8 @@ export const FAIZ_YON_SOZLUK: Record<string, string> = {
  * geçerli sayıldığını söylüyor; EŞİK DEĞİL, sayma kuralı.
  */
 export const FAIZ_AGIRLIK_SOZLUK: Record<string, string> = {
-  'ertesi-gun': 'Yeni oran kararın ertesi gününden sayıldı',
-  'toplanti-gunu': 'Yeni oran karar gününden sayıldı',
+  'ertesi-gun': 'New rate counted from the day after the decision',
+  'toplanti-gunu': 'New rate counted from decision day',
 };
 
 /**
@@ -462,48 +462,47 @@ export function sozluktenSec<K extends string>(
  * dal eklediğinde ekran uydurma cümle basmaz, sessizce hiçbir şey yazmaz.
  */
 export const FA_KRITER_SOZLUK: Record<string, string> = {
-  'netMargin.saglikli': 'Net kâr marjı güçlü kademede',
-  'netMargin.ince': 'Net kâr marjı pozitif ama ince kademede',
-  'netMargin.zarar': 'Net kâr marjı negatif — dönem zararı',
-  'ocfMargin.olculdu': 'Faaliyet nakit akışı marjı ölçüldü',
-  'ebitdaMargin.olculdu': 'FAVÖK marjı ölçüldü',
-  'roe.olculdu': 'Özkaynak kârlılığı ölçüldü',
+  'netMargin.saglikli': 'Net margin in the strong tier',
+  'netMargin.ince': 'Net margin positive but thin',
+  'netMargin.zarar': 'Net margin negative — loss for the period',
+  'ocfMargin.olculdu': 'Operating cash flow margin measured',
+  'ebitdaMargin.olculdu': 'EBITDA margin measured',
+  'roe.olculdu': 'Return on equity measured',
   // BIST ayağının TL ölçümü enflasyondan ARINDIRILMADI; motor bunu ayrı
   // bir kodla söylüyor çünkü aynı sayı ABD ayağında başka şey anlatıyor.
-  'roe.nominal-try': 'Özkaynak kârlılığı nominal TL — enflasyon arındırılmadı',
-  'roa.olculdu': 'Aktif kârlılığı ölçüldü',
-  'revYoY.olculdu': 'Yıllık gelir değişimi ölçüldü',
-  'revYoY.nominal-try': 'Gelir değişimi nominal TL — enflasyon arındırılmadı',
-  'revCagr.olculdu': 'Üç yıllık bileşik gelir büyümesi ölçüldü',
-  'revCagr.nominal-try': 'Üç yıllık büyüme nominal TL — enflasyon arındırılmadı',
-  'netTrend.artti': 'Net kâr bir önceki döneme göre arttı',
-  'netTrend.azaldi': 'Net kâr bir önceki döneme göre azaldı',
+  'roe.nominal-try': 'Return on equity in nominal TRY — not inflation-adjusted',
+  'roa.olculdu': 'Return on assets measured',
+  'revYoY.olculdu': 'Year-over-year revenue change measured',
+  'revYoY.nominal-try': 'Revenue change in nominal TRY — not inflation-adjusted',
+  'revCagr.olculdu': 'Three-year revenue CAGR measured',
+  'revCagr.nominal-try': 'Three-year growth in nominal TRY — not inflation-adjusted',
+  'netTrend.artti': 'Net income rose vs. the prior period',
+  'netTrend.azaldi': 'Net income fell vs. the prior period',
   // "ölçemedim" DEĞİL: borç kalemi sıfır olduğu için oran KURULAMIYOR.
-  'cashLt.borc-yok': 'Uzun vadeli finansal borç yok — oran kurulamıyor',
-  'cashLt.oran': 'Nakit / uzun vadeli borç oranı ölçüldü',
-  'ndEbitda.net-nakit': 'Net borç yok — şirket net nakit pozisyonda',
-  'ndEbitda.dusuk': 'Net borç / FAVÖK düşük kademede',
-  'ndEbitda.orta': 'Net borç / FAVÖK orta kademede',
-  'ndEbitda.yuksek': 'Net borç / FAVÖK yüksek kademede',
-  'd2e.saglikli': 'Borç / özkaynak düşük kademede',
-  'd2e.orta': 'Borç / özkaynak orta kademede',
-  'd2e.yuksek': 'Borç / özkaynak yüksek kademede',
-  'curRatio.olculdu': 'Cari oran ölçüldü',
-  'quickRatio.olculdu': 'Asit-test oranı ölçüldü — stok hariç',
-  'fcfPos.pozitif': 'Serbest nakit akışı pozitif',
-  'fcfPos.negatif': 'Serbest nakit akışı negatif',
-  'accruals.nakit-destekli': 'Faaliyet nakit akışı net kârın üzerinde',
-  'accruals.donusmuyor': 'Faaliyet nakit akışı net kârın altında',
-  'roaUp.iyilesiyor': 'Aktif kârlılığı bir önceki döneme göre yükseldi',
-  'roaUp.geriliyor': 'Aktif kârlılığı bir önceki döneme göre geriledi',
-  'gmUp.gucleniyor': 'Brüt marj bir önceki döneme göre yükseldi',
-  'gmUp.zayifliyor': 'Brüt marj bir önceki döneme göre geriledi',
-  'crUp.gucleniyor': 'Cari oran bir önceki döneme göre yükseldi',
-  'crUp.zayifliyor': 'Cari oran bir önceki döneme göre geriledi',
-  'pe.olculdu': 'Fiyat / kazanç oranı ölçüldü',
-  'pe.negatif': 'F/K negatif — zarar eden şirkette oran yorumlanamaz',
+  'cashLt.borc-yok': 'No long-term debt — ratio cannot be built',
+  'cashLt.oran': 'Cash / long-term debt measured',
+  'ndEbitda.net-nakit': 'No net debt — company holds net cash',
+  'ndEbitda.dusuk': 'Net debt / EBITDA in the low tier',
+  'ndEbitda.orta': 'Net debt / EBITDA in the middle tier',
+  'ndEbitda.yuksek': 'Net debt / EBITDA in the high tier',
+  'd2e.saglikli': 'Debt / equity in the low tier',
+  'd2e.orta': 'Debt / equity in the middle tier',
+  'd2e.yuksek': 'Debt / equity in the high tier',
+  'curRatio.olculdu': 'Current ratio measured',
+  'quickRatio.olculdu': 'Quick ratio measured — excludes inventory',
+  'fcfPos.pozitif': 'Free cash flow positive',
+  'fcfPos.negatif': 'Free cash flow negative',
+  'accruals.nakit-destekli': 'Operating cash flow above net income',
+  'accruals.donusmuyor': 'Operating cash flow below net income',
+  'roaUp.iyilesiyor': 'Return on assets rose vs. the prior period',
+  'roaUp.geriliyor': 'Return on assets fell vs. the prior period',
+  'gmUp.gucleniyor': 'Gross margin rose vs. the prior period',
+  'gmUp.zayifliyor': 'Gross margin fell vs. the prior period',
+  'crUp.gucleniyor': 'Current ratio rose vs. the prior period',
+  'crUp.zayifliyor': 'Current ratio fell vs. the prior period',
+  'pe.olculdu': 'Price / earnings measured',
+  'pe.negatif': 'P/E negative — ratio not meaningful for a loss-making company',
 };
-
 
 // ---------------------------------------------------------------------
 //  BENJAMIN GRAHAM FORMULU — BİLEŞKE SKORA DAHİL DEĞİL
@@ -522,16 +521,16 @@ export const FA_KRITER_SOZLUK: Record<string, string> = {
 
 /** Fiyatın, formülün verdiği değere göre konumu. */
 export const GRAHAM_ROZET_SOZLUK: Record<GrahamRozet, string> = {
-  cheap: 'Fiyat, formülün verdiği değerin altında',
-  fair: 'Fiyat, formülün verdiği değere yakın',
-  expensive: 'Fiyat, formülün verdiği değerin üstünde',
+  cheap: 'Price is below the formula value',
+  fair: 'Price is near the formula value',
+  expensive: 'Price is above the formula value',
 };
 
 /** Aynı konum, rozet boyunda. */
 export const GRAHAM_ROZET: Record<GrahamRozet, string> = {
-  cheap: 'değerin altında',
-  fair: 'değere yakın',
-  expensive: 'değerin üstünde',
+  cheap: 'below value',
+  fair: 'near value',
+  expensive: 'above value',
 };
 
 /**
@@ -540,37 +539,38 @@ export const GRAHAM_ROZET: Record<GrahamRozet, string> = {
  * basılmaz"). Kod sözlükte yoksa cümle de yok.
  */
 export const GRAHAM_NEDEN_SOZLUK: Record<GrahamNeden, string> = {
-  'no-data': 'Fiyat ya da hisse başına kâr ölçülemedi — formül kurulamadı.',
-  'neg-eps': 'Hisse başına kâr pozitif değil; büyüme formülü bu hisseye uygulanamaz.',
-  'no-growth': 'Beklenen büyüme ölçülemedi — formülün büyüme girdisi yok.',
+  'no-data': 'Price or EPS unavailable — formula could not be built.',
+  'neg-eps': 'EPS is not positive; the growth formula does not apply to this stock.',
+  'no-growth': 'Expected growth unavailable — the formula has no growth input.',
 };
 
 /** Aynı neden, rozet boyunda. */
 export const GRAHAM_NEDEN_ROZET: Record<GrahamNeden, string> = {
-  'no-data': 'veri yok',
-  'neg-eps': 'HBK pozitif değil',
-  'no-growth': 'büyüme yok',
+  'no-data': 'no data',
+  'neg-eps': 'EPS not positive',
+  'no-growth': 'no growth',
 };
 
 // Etiketler — hepsi RAKAMSIZ: sayıyı uç gönderir, etiket burada durur.
 export const GRAHAM_BASLIK = "Benjamin Graham's Formula";
-export const GRAHAM_ALT_BASLIK = 'Fiyat belirteci — yalnız bilgi, bileşke skora girmez';
-export const GRAHAM_DEGER_ETIKET = 'Formülün verdiği değer';
-export const GRAHAM_FARK_ETIKET = 'Fiyatın değerden sapması';
-export const GRAHAM_CARPAN_ETIKET = 'Uygulanan F/K çarpanı';
-export const GRAHAM_BUYUME_ETIKET = 'Formülde kullanılan büyüme';
-export const GRAHAM_HAM_BUYUME_ETIKET = 'Ölçülen ham büyüme';
-export const GRAHAM_HBK_ETIKET = 'Hisse başına kâr';
-export const GRAHAM_DDB_ETIKET = 'Hisse başına defter değeri';
-export const GRAHAM_SAYI_ETIKET = 'Graham Sayısı';
-export const GRAHAM_SAYI_NOTU = 'Graham Sayısı AYRI ve daha tutucu bir ölçüt; büyüme formülünün parçası değil.';
-export const GRAHAM_KIRPMA_NOTU = 'Ölçülen büyüme formülün üst sınırına kırpıldı.';
-export const GRAHAM_ALTINDA = 'ALTINDA';
-export const GRAHAM_USTUNDE = 'ÜSTÜNDE';
-export const GRAHAM_OLCULEMEDI = 'Formül bu hisse için kurulamadı.';
-export const GRAHAM_GONDERILMEDI = 'Bu ölçüm uçtan gelmedi.';
-export const GRAHAM_UYARI = 'Graham, büyüme formülünü hisse seçimi aracı olarak önermedi; tek başına karar ölçütü değildir. Bilgi amaçlıdır, yatırım tavsiyesi değildir.';
-
+export const GRAHAM_ALT_BASLIK = 'Price marker — information only, not part of the composite score';
+export const GRAHAM_DEGER_ETIKET = 'Formula value';
+export const GRAHAM_FARK_ETIKET = 'Price vs. value';
+export const GRAHAM_CARPAN_ETIKET = 'P/E multiple applied';
+export const GRAHAM_BUYUME_ETIKET = 'Growth used in formula';
+export const GRAHAM_HAM_BUYUME_ETIKET = 'Raw measured growth';
+export const GRAHAM_HBK_ETIKET = 'Earnings per share';
+export const GRAHAM_DDB_ETIKET = 'Book value per share';
+export const GRAHAM_SAYI_ETIKET = 'Graham Number';
+export const GRAHAM_SAYI_NOTU =
+  'The Graham Number is a SEPARATE, more conservative measure; not part of the growth formula.';
+export const GRAHAM_KIRPMA_NOTU = 'Measured growth was capped at the formula limit.';
+export const GRAHAM_ALTINDA = 'BELOW';
+export const GRAHAM_USTUNDE = 'ABOVE';
+export const GRAHAM_OLCULEMEDI = 'Formula could not be built for this stock.';
+export const GRAHAM_GONDERILMEDI = 'This measurement was not returned.';
+export const GRAHAM_UYARI =
+  'Graham did not propose the growth formula as a stock-picking tool; it is not a decision rule on its own. For information only, not investment advice.';
 
 // ---------------------------------------------------------------------
 //  1-100 GENEL SKOR — BİLEŞKE + GRAHAM + HABER
@@ -589,11 +589,11 @@ export const GRAHAM_UYARI = 'Graham, büyüme formülünü hisse seçimi aracı 
 
 /** Bandın tam cümlesi. */
 export const OVERALL_BANT_SOZLUK: Record<OverallBant, string> = {
-  cok_elverisli: 'Koşullar çok elverişli',
-  destekleyici: 'Destekleyici',
-  ilimli: 'Ilımlı / seçici',
-  zayif: 'Zayıf — temkinli',
-  olumsuz: 'Olumsuz',
+  cok_elverisli: 'Conditions very favorable',
+  destekleyici: 'Supportive',
+  ilimli: 'Moderate / selective',
+  zayif: 'Weak — cautious',
+  olumsuz: 'Unfavorable',
 };
 
 /**
@@ -603,28 +603,27 @@ export const OVERALL_BANT_SOZLUK: Record<OverallBant, string> = {
  */
 export const OVERALL_GUVEN_SOZLUK: Record<OverallGuven, string> = {
   tam: '',
-  kismi: 'Ek bileşenlerden biri ölçülemedi — skor ağırlıklı olarak bileşkeyi yansıtıyor.',
-  zayif: 'Ek bileşenlerin ikisi de ölçülemedi — skor yalnız bileşkeden geliyor.',
-  olculemedi: 'Bileşke skor ölçülemedi; genel skor kurulamadı.',
+  kismi: 'One add-on component unavailable — score mostly reflects the composite.',
+  zayif: 'Both add-on components unavailable — score comes from the composite only.',
+  olculemedi: 'Composite score unavailable; overall score could not be built.',
 };
 
 // Etiketler — ±4/±8 dışında RAKAMSIZ; onlar motorun sınırının ADI.
-export const OVERALL_BASLIK = '🧮 Genel Skor';
+export const OVERALL_BASLIK = '🧮 Overall Score';
 export const OVERALL_OLCEK = '/ 100';
 export const OVERALL_ALT_BASLIK =
-  'Bileşke skorun 1-100 ölçeğine gerdirilmiş hali + Graham marjı + haber-gündem-konjonktür.';
-export const OVERALL_TABAN_ETIKET = 'Bileşke taban';
+  'Composite score stretched to a 1–100 scale + Graham margin + news/agenda/macro.';
+export const OVERALL_TABAN_ETIKET = 'Composite base';
 export const OVERALL_TABAN_NOTU =
-  '0-10 bileşke skorun 1-100 ölçeğindeki karşılığı — ölçeği motor çeviriyor.';
-export const OVERALL_GRAHAM_ETIKET = 'Graham marjı (±4)';
-export const OVERALL_HABER_ETIKET = 'Haber-gündem-konjonktür (±8)';
+  'The 0–10 composite mapped to 1–100 — the engine does the scaling.';
+export const OVERALL_GRAHAM_ETIKET = 'Graham margin (±4)';
+export const OVERALL_HABER_ETIKET = 'News / agenda / macro (±8)';
 export const OVERALL_KIRPMA_NOTU =
-  'Ek terimlerin toplamı ±10 puan tavanına dayandı — tek başına bir bandı atlamasın diye kırpıldı.';
-export const OVERALL_EKSIK_NOTU = 'Bu bileşen bu kayıt için ölçülemedi.';
-export const OVERALL_OLCULEMEDI = 'Genel skor bu kayıt için kurulamadı.';
+  'Add-on terms hit the ±10-point cap — clipped so they cannot jump a band on their own.';
+export const OVERALL_EKSIK_NOTU = 'This component is unavailable for this record.';
+export const OVERALL_OLCULEMEDI = 'Overall score could not be built for this record.';
 export const OVERALL_UYARI =
-  'Graham ağırlığı geriye dönük ölçüldü (n=289; ayırt etme gücü zayıf, o yüzden küçük tutuldu). Haber ağırlıkları ÖLÇÜLMEDİ: geçmiş haber arşivi olmadığı için geriye dönük kalibre edilemiyor. Bilgi amaçlıdır, yatırım tavsiyesi değildir.';
-
+  'Graham weight was backtested (n=289; weak discriminating power, so kept small). News weights NOT MEASURED: no historical news archive to calibrate against. For information only, not investment advice.';
 
 // ---------------------------------------------------------------------
 //  ICERIDEN ISLEMLER (SEC Form 4 / KAP) — TEMEL SKORA DAHIL DEGIL
@@ -638,46 +637,46 @@ export const OVERALL_UYARI =
 
 /** Turun hangi dürüst hâlle bittigi. `ok` disindakiler HATA DEGIL. */
 export const ICERIDEN_DURUM_SOZLUK: Record<IceridenDurumKodu, string> = {
-  ok: 'Pencerede içeriden işlem bildirimi bulundu',
+  ok: 'Insider filings found in the window',
   // `cik`/sembol eslesmesi kurulamadi: ust kaynakta BOYLE BIR KAYIT YOK.
-  kayit_yok: 'Bu sembol için içeriden işlem kaydı bulunamadı',
+  kayit_yok: 'No insider records found for this ticker',
   // Kayit var, pencerede bildirim yok. Tur KOSTU, sonuc BOS.
-  bildirim_yok: 'Pencerede yeni bir bildirim yok',
+  bildirim_yok: 'No new filings in the window',
   // Bildirim var ama hepsi hibe/opsiyon gibi acik piyasa disi islem.
-  acik_piyasa_yok: 'Bildirimler açık piyasa alım-satımı içermiyor',
+  acik_piyasa_yok: 'Filings contain no open-market buys or sells',
 };
 
 /** Pencerenin net yonu — ESIK MOTORDA (`yonKoduAl`), burada sayı YOK. */
 export const ICERIDEN_YON_SOZLUK: Record<IceridenYonKodu, string> = {
-  alim: 'Pencerede yalnız alım var',
-  satim: 'Pencerede yalnız satım var',
-  alim_agirlikli: 'Pencerede alım ağırlıklı',
-  satim_agirlikli: 'Pencerede satım ağırlıklı',
-  dengeli: 'Alım ve satım birbirine yakın',
+  alim: 'Only buys in the window',
+  satim: 'Only sells in the window',
+  alim_agirlikli: 'Buy-weighted window',
+  satim_agirlikli: 'Sell-weighted window',
+  dengeli: 'Buys and sells roughly balanced',
 };
 
 /** Rozete sigan kisa bicim — ayni kapali kume. */
 export const ICERIDEN_YON_ROZET: Record<IceridenYonKodu, string> = {
-  alim: 'yalnız alım',
-  satim: 'yalnız satım',
-  alim_agirlikli: 'alım ağırlıklı',
-  satim_agirlikli: 'satım ağırlıklı',
-  dengeli: 'dengeli',
+  alim: 'buys only',
+  satim: 'sells only',
+  alim_agirlikli: 'buy-weighted',
+  satim_agirlikli: 'sell-weighted',
+  dengeli: 'balanced',
 };
 
 /** Bildirimi verenin sirketle iliskisi (Form 4 kutulari). */
 export const ICERIDEN_ILISKI_SOZLUK: Record<IceridenIliskiKodu, string> = {
-  yk: 'yönetim kurulu üyesi',
-  yonetici: 'üst düzey yönetici',
-  ortak10: '%10+ pay sahibi',
+  yk: 'director',
+  yonetici: 'officer',
+  ortak10: '10%+ owner',
 };
 
 /** BIST ayaginda satirlarin HANGI beslemeden geldigi. */
 export const ICERIDEN_KAYNAK_SOZLUK: Record<IceridenKaynakKodu, string> = {
-  kap: 'KAP bildirim beslemesi',
+  kap: 'KAP filing feed',
   // KAP beslemesi sembolu dusurmus; satirlar haber yedeginden.
-  haber: 'haber yedeği (KAP beslemesinde bu sembol yok)',
-  kap_haber: 'KAP beslemesi + haber yedeği',
+  haber: 'news fallback (ticker not in the filing feed)',
+  kap_haber: 'filing feed + news fallback',
 };
 
 // ---------------------------------------------------------------------
@@ -689,27 +688,27 @@ export const ICERIDEN_KAYNAK_SOZLUK: Record<IceridenKaynakKodu, string> = {
 /** Günlük hareketin büyüklüğü. */
 export const NEDEN_HAREKET_SOZLUK: Record<NedenHareketKodu, string> = {
   // Fiyat ya da önceki kapanış gelmedi: ÖLÇEMEDİM. 'sakin' demek yalan olurdu.
-  olcum_yok: 'Günlük değişim ölçülemedi',
-  sakin: 'Günlük hareket sakin',
-  belirgin: 'Günlük hareket belirgin',
-  sert: 'Günlük hareket sert',
+  olcum_yok: 'Daily change unavailable',
+  sakin: 'Daily move is calm',
+  belirgin: 'Daily move is notable',
+  sert: 'Daily move is sharp',
 };
 
 /** Hareketin yönü — rozete sığan kısa biçim. */
 export const NEDEN_YON_SOZLUK: Record<NedenYonKodu, string> = {
-  olcum_yok: 'yön ölçülemedi',
-  yatay: 'yatay',
-  yukselis: 'yükseliş',
-  dusus: 'düşüş',
+  olcum_yok: 'direction unavailable',
+  yatay: 'flat',
+  yukselis: 'up',
+  dusus: 'down',
 };
 
 /** Haber akışının yönü. */
 export const NEDEN_HABER_YON_SOZLUK: Record<NedenHaberYonKodu, string> = {
   // Hiç eşleyen sözcük görülmedi — 'notr' ile AYRI olgu.
-  sinyal_yok: 'Manşetlerde yönlü bir sinyal yok',
-  notr: 'Haber akışı dengeli',
-  pozitif: 'Haber akışı pozitif tarafta',
-  negatif: 'Haber akışı negatif tarafta',
+  sinyal_yok: 'No directional signal in headlines',
+  notr: 'News flow balanced',
+  pozitif: 'News flow leans positive',
+  negatif: 'News flow leans negative',
 };
 
 /**
@@ -719,18 +718,18 @@ export const NEDEN_HABER_YON_SOZLUK: Record<NedenHaberYonKodu, string> = {
  * bildiriyor.
  */
 export const NEDEN_UZLASMA_SOZLUK: Record<NedenUzlasmaKodu, string> = {
-  olcum_yok: 'Günlük değişim ölçülemedi, karşılaştırma yapılamadı',
-  sakin: 'Hareket, haber akışıyla ilişkilendirilecek kadar büyük değil',
-  haber_uyumlu: 'Hareketin yönü haber akışının yönüyle aynı tarafta',
-  celiski: 'Hareketin yönü haber akışının yönüyle ters tarafta',
-  haber_yok: 'Hareket var, manşetlerde buna eşlik eden yönlü sinyal yok',
+  olcum_yok: 'Daily change unavailable; no comparison made',
+  sakin: 'Move too small to relate to news flow',
+  haber_uyumlu: 'Move direction matches news-flow direction',
+  celiski: 'Move direction opposes news-flow direction',
+  haber_yok: 'Move present, but no matching directional signal in headlines',
 };
 
 /** Tek manşetin kutbu. */
 export const NEDEN_KUTUP_SOZLUK: Record<NedenKutupKodu, string> = {
-  notr: 'nötr',
-  pozitif: 'pozitif',
-  negatif: 'negatif',
+  notr: 'neutral',
+  pozitif: 'positive',
+  negatif: 'negative',
 };
 /**
  * `katTemettuKod()` (motor, Ş8 (G)) → yaklaşan temettü cümlesi.
@@ -748,9 +747,9 @@ export const NEDEN_KUTUP_SOZLUK: Record<NedenKutupKodu, string> = {
  * gömmek ölçümü metnin içine saklamak olurdu.
  */
 export const KATALIZOR_TEMETTU_SOZLUK: Record<KatalizorTemettuKodu, string> = {
-  yakin: 'Temettü tarihi yaklaşıyor — tarih civarında fiyatta düzeltme ölçülebilir',
-  uzak: 'Temettü tarihi ölçüldü, henüz uzak',
-  gecti: 'Ölçülen temettü tarihi geçmiş',
+  yakin: 'Dividend date approaching — a price adjustment may show around it',
+  uzak: 'Dividend date measured, still far off',
+  gecti: 'Measured dividend date has passed',
 };
 
 /**
@@ -761,8 +760,8 @@ export const KATALIZOR_TEMETTU_SOZLUK: Record<KatalizorTemettuKodu, string> = {
  * günü aynı gün gibi göstermek olurdu.
  */
 export const KATALIZOR_TARIH_TURU_SOZLUK: Record<KatalizorTarihTuru, string> = {
-  odeme: 'ödeme günü',
-  kesilme: 'hak kesilme (ex) günü',
+  odeme: 'payment date',
+  kesilme: 'ex-dividend date',
 };
 
 /**
@@ -772,8 +771,7 @@ export const KATALIZOR_TARIH_TURU_SOZLUK: Record<KatalizorTarihTuru, string> = {
  * burada sabit olarak duruyor.
  */
 export const KATALIZOR_HABER_UYARISI =
-  'Manşetler ölçüm değildir — başlık sayısı ve yönü sayılır, içeriği doğrulanmaz.';
-
+  'Headlines are not measurements — count and direction are tallied, content is not verified.';
 
 /**
  * VADE SIRASI — motorun `api/_ayar.js` VADELER dizisiyle AYNI sıra.
@@ -787,10 +785,10 @@ export const VADE_SIRASI: readonly Vade[] = ['gunici', 'kisa', 'orta', 'uzun'];
  * eklerse `tsc` kırılır, etiket sessizce eksik kalmaz.
  */
 export const VADE_SOZLUK: Record<Vade, string> = {
-  gunici: 'Gün içi',
-  kisa: 'Kısa',
-  orta: 'Orta-uzun',
-  uzun: 'Uzun',
+  gunici: 'Intraday',
+  kisa: 'Short',
+  orta: 'Medium',
+  uzun: 'Long',
 };
 
 /**
@@ -801,11 +799,10 @@ export const VADE_SOZLUK: Record<Vade, string> = {
  * gösterirdi.
  */
 export const VADE_NOTU: Record<Vade, string> = {
-  gunici:
-    'Gün içi vadede motor teknik ayağı koşturmuyor — teknik skor ve plan ölçülmeden geliyor.',
-  kisa: 'Kısa vade: motor ağırlıklarını bu pencereye göre seçiyor.',
-  orta: 'Orta-uzun vade — motorun varsayılan penceresi.',
-  uzun: 'Uzun vade: motor ağırlıklarını bu pencereye göre seçiyor.',
+  gunici: 'Intraday: the engine skips the technical leg — no technical score or plan.',
+  kisa: 'Short term: the engine picks weights for this window.',
+  orta: 'Medium term — the engine’s default window.',
+  uzun: 'Long term: the engine picks weights for this window.',
 };
 
 /**
@@ -819,13 +816,13 @@ export const VADE_NOTU: Record<Vade, string> = {
  * olurdu (TÜRKÇE TEK YERDE).
  */
 export const VARLIK_SINIFI_SOZLUK: Record<VarlikSinifi, string> = {
-  bist: 'BIST hissesi',
-  us: 'ABD hissesi',
-  crypto: 'Kripto',
+  bist: 'BIST stock',
+  us: 'US stock',
+  crypto: 'Crypto',
   metal: 'Metal',
-  fx: 'Döviz',
-  fund: 'Fon',
-  cash: 'Nakit',
+  fx: 'FX',
+  fund: 'Fund',
+  cash: 'Cash',
 };
 
 /**
@@ -877,12 +874,11 @@ export const GOSTERGE_SINIF_SIRASI: readonly VarlikSinifi[] = ['bist', 'us'];
  * ikisi sözlükte duruyor çünkü günlük aynı türü paylaşıyor.
  */
 export const HAMLE_TURU_SOZLUK: Readonly<Record<string, string>> = {
-  add: 'eklendi',
-  remove: 'çıkarıldı',
-  buy: 'alış kaydı',
-  sell: 'satış kaydı',
+  add: 'added',
+  remove: 'removed',
+  buy: 'buy entry',
+  sell: 'sell entry',
 };
-
 
 // ---------------------------------------------------------------------
 //  MALI TABLOLAR (/api/mali) — TEMEL SKORA DAHIL DEGIL
@@ -897,63 +893,63 @@ export const HAMLE_TURU_SOZLUK: Readonly<Record<string, string>> = {
 /** Turun hangi dürüst hâlle bittigi. `ok` disindakiler HATA DEGIL:
  *  ariza hali AYRI (502 `mali_alinamadi`). */
 export const MALI_DURUM_SOZLUK: Record<MaliDurumKodu, string> = {
-  ok: 'Yıllık mali tablo kalemleri bulundu',
+  ok: 'Annual statement items found',
   // Sembol->CIK eslesmesi kurulamadi: ust kaynakta BOYLE BIR KAYIT YOK
   // (ETF ya da yabanci ozel sirket olabilir).
-  kayit_yok: 'Bu sembol için mali tablo kaydı bulunamadı',
+  kayit_yok: 'No financial statements found for this ticker',
   // Kaynak cevap verdi ama yillik donem cikmadi (yeni halka arz, farkli
   // finansal grup). Tur KOSTU, sonuc BOS.
-  tablo_yok: 'Kaynakta yıllık mali tablo dönemi bulunamadı',
+  tablo_yok: 'No annual period found at the source',
   // Donem bulundu ama hicbir kalem okunamadi.
-  kalem_yok: 'Dönem bulundu ama taşınacak kalem ölçülemedi',
+  kalem_yok: 'Period found, but no items could be measured',
 };
 
 /** Kalem kodu -> kalemin ADI. Isimler ust kaynaklarin kendi
  *  basliklariyla uyumlu tutuldu; yorum/hüküm TASIMIYORLAR. */
 export const MALI_KALEM_SOZLUK: Record<MaliKalemKodu, string> = {
-  gelir: 'Satış gelirleri',
-  brutKar: 'Brüt kâr',
-  faaliyetKari: 'Faaliyet kârı',
-  netKar: 'Net dönem kârı',
-  amortisman: 'Amortisman ve tükenme',
-  faaliyetNakitAkisi: 'Faaliyetlerden nakit akışı',
-  yatirimHarcamasi: 'Maddi duran varlık yatırımı',
-  serbestNakitAkisi: 'Serbest nakit akışı',
-  donenVarliklar: 'Dönen varlıklar',
-  duranVarliklar: 'Duran varlıklar',
-  toplamVarliklar: 'Toplam varlıklar',
-  nakitVeBenzeri: 'Nakit ve nakit benzerleri',
-  kisaVadeliYatirimlar: 'Kısa vadeli yatırımlar',
-  stoklar: 'Stoklar',
-  kisaVadeliYukumlulukler: 'Kısa vadeli yükümlülükler',
-  toplamYukumlulukler: 'Toplam yükümlülükler',
-  kisaVadeliFinansalBorc: 'Kısa vadeli finansal borç',
-  uzunVadeliFinansalBorc: 'Uzun vadeli finansal borç',
-  ozkaynak: 'Özkaynaklar',
+  gelir: 'Revenue',
+  brutKar: 'Gross profit',
+  faaliyetKari: 'Operating income',
+  netKar: 'Net income',
+  amortisman: 'Depreciation & amortization',
+  faaliyetNakitAkisi: 'Operating cash flow',
+  yatirimHarcamasi: 'Capital expenditures',
+  serbestNakitAkisi: 'Free cash flow',
+  donenVarliklar: 'Current assets',
+  duranVarliklar: 'Non-current assets',
+  toplamVarliklar: 'Total assets',
+  nakitVeBenzeri: 'Cash & equivalents',
+  kisaVadeliYatirimlar: 'Short-term investments',
+  stoklar: 'Inventory',
+  kisaVadeliYukumlulukler: 'Current liabilities',
+  toplamYukumlulukler: 'Total liabilities',
+  kisaVadeliFinansalBorc: 'Short-term debt',
+  uzunVadeliFinansalBorc: 'Long-term debt',
+  ozkaynak: "Shareholders' equity",
 };
 
 /** Kalemin HANGI tabloda durdugu — yalnız GRUPLAMA etiketi, hüküm
  *  degil. Kart kalemleri bu uc oberge altinda siralıyor. */
 export const MALI_GRUP_SOZLUK: Record<MaliKalemKodu, string> = {
-  gelir: 'Gelir tablosu',
-  brutKar: 'Gelir tablosu',
-  faaliyetKari: 'Gelir tablosu',
-  netKar: 'Gelir tablosu',
-  amortisman: 'Nakit akışı',
-  faaliyetNakitAkisi: 'Nakit akışı',
-  yatirimHarcamasi: 'Nakit akışı',
-  serbestNakitAkisi: 'Nakit akışı',
-  donenVarliklar: 'Bilanço',
-  duranVarliklar: 'Bilanço',
-  toplamVarliklar: 'Bilanço',
-  nakitVeBenzeri: 'Bilanço',
-  kisaVadeliYatirimlar: 'Bilanço',
-  stoklar: 'Bilanço',
-  kisaVadeliYukumlulukler: 'Bilanço',
-  toplamYukumlulukler: 'Bilanço',
-  kisaVadeliFinansalBorc: 'Bilanço',
-  uzunVadeliFinansalBorc: 'Bilanço',
-  ozkaynak: 'Bilanço',
+  gelir: 'Income statement',
+  brutKar: 'Income statement',
+  faaliyetKari: 'Income statement',
+  netKar: 'Income statement',
+  amortisman: 'Cash flow',
+  faaliyetNakitAkisi: 'Cash flow',
+  yatirimHarcamasi: 'Cash flow',
+  serbestNakitAkisi: 'Cash flow',
+  donenVarliklar: 'Balance sheet',
+  duranVarliklar: 'Balance sheet',
+  toplamVarliklar: 'Balance sheet',
+  nakitVeBenzeri: 'Balance sheet',
+  kisaVadeliYatirimlar: 'Balance sheet',
+  stoklar: 'Balance sheet',
+  kisaVadeliYukumlulukler: 'Balance sheet',
+  toplamYukumlulukler: 'Balance sheet',
+  kisaVadeliFinansalBorc: 'Balance sheet',
+  uzunVadeliFinansalBorc: 'Balance sheet',
+  ozkaynak: 'Balance sheet',
 };
 
 // =====================================================================
@@ -969,17 +965,16 @@ export const MALI_GRUP_SOZLUK: Record<MaliKalemKodu, string> = {
 
 /** `HareketSatir.kodlar` → tam cümle. */
 export const ANI_HAREKET_SOZLUK: Record<HareketKodu, string> = {
-  ani: 'Gün içi fiyat, kendi son mumlarına göre ANİ biçimde ayrıştı.',
-  buyuk_gun:
-    'Günlük değişim, bu sembolün olağan gün içi salınımının dışına çıktı.',
-  kirilma: 'Fiyat, ölçüm penceresindeki önceki tepeyi aştı.',
+  ani: 'Intraday price broke sharply away from its recent bars.',
+  buyuk_gun: 'Daily change is outside this ticker’s usual intraday range.',
+  kirilma: 'Price broke above the prior high in the window.',
 };
 
 /** Aynı kodun ROZET boyu karşılığı — satır başlığında yer dar. */
 export const ANI_HAREKET_ROZET: Record<HareketKodu, string> = {
-  ani: 'ani hareket',
-  buyuk_gun: 'büyük gün',
-  kirilma: 'kırılma',
+  ani: 'sudden move',
+  buyuk_gun: 'big day',
+  kirilma: 'breakout',
 };
 
 /**
@@ -989,12 +984,12 @@ export const ANI_HAREKET_ROZET: Record<HareketKodu, string> = {
  * bir cümle görsün diye.
  */
 export const HAREKET_ARIZA_SOZLUK: Record<HareketErrorCode, string> = {
-  semboller_yok: 'Ölçüm için sembol gönderilmedi.',
-  bad_sembol: 'Gönderilen sembollerden biri uçta çözülemedi.',
-  cok_sembol: 'Tek istekte alınabilecek sembol sayısı aşıldı.',
-  method_not_allowed: 'Uç bu istek biçimini kabul etmiyor.',
-  motor_yok: 'Ölçüm motoru yüklenemedi — ölçüm yapılamadı.',
-  hareket_alinamadi: 'Motora ulaşıldı ama gün içi mumlar okunamadı.',
+  semboller_yok: 'No tickers were sent.',
+  bad_sembol: 'One of the tickers could not be resolved.',
+  cok_sembol: 'Too many tickers for one request.',
+  method_not_allowed: 'The server does not accept this request type.',
+  motor_yok: 'The analysis engine failed to load.',
+  hareket_alinamadi: 'Engine reached, but intraday bars could not be read.',
 };
 
 // =====================================================================
@@ -1014,16 +1009,16 @@ export const HAREKET_ARIZA_SOZLUK: Record<HareketErrorCode, string> = {
 
 /** `PushDurum.izin` → tam cümle. */
 export const PUSH_IZIN_SOZLUK: Record<PushIzin, string> = {
-  bilinmiyor: 'Bildirim izni bu cihazda henüz sorulmadı.',
-  verildi: 'Bu cihaz bildirim göstermeye izinli.',
-  reddedildi: 'Bu cihazda bildirim izni kapalı — telefon ayarlarından açılabilir.',
+  bilinmiyor: 'Notification permission not asked yet.',
+  verildi: 'Notifications are allowed on this device.',
+  reddedildi: 'Notifications are off. Turn them on in Settings.',
 };
 
 /** Aynı hâlin ROZET boyu karşılığı — kart başlığında yer dar. */
 export const PUSH_IZIN_ROZET: Record<PushIzin, string> = {
-  bilinmiyor: 'sorulmadı',
-  verildi: 'izinli',
-  reddedildi: 'kapalı',
+  bilinmiyor: 'not asked',
+  verildi: 'allowed',
+  reddedildi: 'off',
 };
 
 /**
@@ -1032,16 +1027,14 @@ export const PUSH_IZIN_ROZET: Record<PushIzin, string> = {
  * gizlemek olurdu.
  */
 export const PUSH_KUR_SOZLUK: Record<PushKurSebep, string> = {
-  kapali:
-    'Senkron kodu girilmedi — kod olmadan bu cihaz bildirim için kaydedilemiyor.',
-  reddedildi: 'Bildirim izni verilmedi, bu cihaz kaydedilmedi.',
-  sorulamadi: 'Bildirim izni okunamadı — izin durumu ölçülemedi.',
-  cihaz_degil:
-    'Bildirim adresi yalnız gerçek telefonda alınabiliyor; benzeticide ölçüm yapılamıyor.',
-  platform_disi: 'Bu platformda bildirim kaydı yapılamıyor.',
-  proje_yok: 'Uygulama kimliği okunamadı — bildirim adresi istenemedi.',
-  jeton_alinamadi: 'Bu cihazın bildirim adresi alınamadı.',
-  uc_hatasi: 'Kayıt sunucusuna ulaşıldı ama işlem tamamlanamadı.',
+  kapali: 'No sync code. This device cannot register for alerts without one.',
+  reddedildi: 'Permission denied; this device was not registered.',
+  sorulamadi: 'Could not read notification permission.',
+  cihaz_degil: 'Alerts need a real phone; the simulator cannot register.',
+  platform_disi: 'Alerts are not available on this platform.',
+  proje_yok: 'Could not read the app ID; no alert address requested.',
+  jeton_alinamadi: 'Could not get this device’s alert address.',
+  uc_hatasi: 'Reached the server, but registration did not finish.',
 };
 
 /**
@@ -1050,10 +1043,10 @@ export const PUSH_KUR_SOZLUK: Record<PushKurSebep, string> = {
  * bir cümleyle anmak için var.
  */
 export const BILDIRIM_ARIZA_SOZLUK: Record<BildirimErrorCode, string> = {
-  kod_yok: 'Senkron kodu gönderilmedi.',
-  jeton_yok: 'Bildirim adresi gönderilmedi.',
-  bad_jeton: 'Gönderilen bildirim adresi uçta geçerli bulunmadı.',
-  method_not_allowed: 'Uç bu istek biçimini kabul etmiyor.',
-  rate_limited: 'Uç bu kod için çok sık istek aldı, kayıt şimdilik alınmadı.',
-  kv_yok: 'Kayıt deposuna ulaşılamadı — kayıt yapılamadı.',
+  kod_yok: 'No sync code was sent.',
+  jeton_yok: 'No alert address was sent.',
+  bad_jeton: 'The server rejected the alert address.',
+  method_not_allowed: 'The server does not accept this request type.',
+  rate_limited: 'Too many requests for this code. Try again later.',
+  kv_yok: 'Could not reach storage; not registered.',
 };

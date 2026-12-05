@@ -89,7 +89,7 @@ export function RadarKart({ onSembol, baslangicSektor }: RadarKartProps) {
   const semboller = veri?.semboller;
 
   const sektorCipleri = useMemo(
-    () => Object.keys(sektorAdlari).sort((a, b) => a.localeCompare(b, 'tr')),
+    () => Object.keys(sektorAdlari).sort((a, b) => a.localeCompare(b, 'en')),
     [sektorAdlari],
   );
 
@@ -101,7 +101,7 @@ export function RadarKart({ onSembol, baslangicSektor }: RadarKartProps) {
   return (
     <Card
       title="🌍 Radar"
-      subtitle="Motorun tema → sektör sözlüğü — yön etiketi, al/sat işareti değil">
+      subtitle="Engine theme → sector lexicon — a direction label, not a buy/sell signal">
       <Durum
         durum={durum}
         hata={hata}
@@ -109,7 +109,7 @@ export function RadarKart({ onSembol, baslangicSektor }: RadarKartProps) {
         kartsiz
         iskelet={3}
         sekil="sira"
-        bosMetin="Radar sözlüğü henüz sorulmadı."
+        bosMetin="Radar lexicon not requested yet."
       />
 
       {durum === 'veri' ? (
@@ -119,7 +119,7 @@ export function RadarKart({ onSembol, baslangicSektor }: RadarKartProps) {
               {/* "Hepsi" çipi: seçim kaldırıldığında uç `semboller`
                   döndürmüyor, yalnız tema listesi geliyor. */}
               <SektorCipi
-                etiket="tüm temalar"
+                etiket="all themes"
                 aktif={sektor == null}
                 onPress={() => setSektor(null)}
               />
@@ -139,14 +139,12 @@ export function RadarKart({ onSembol, baslangicSektor }: RadarKartProps) {
               kartsiz
               metin={
                 sektor
-                  ? '“' + sektorAdi(sektor) + '” için motor sözlüğünde tema yok.'
-                  : 'Motor sözlüğü tema döndürmedi.'
+                  ? '“' + sektorAdi(sektor) + '”: no themes in the engine lexicon.'
+                  : 'The engine lexicon returned no themes.'
               }
             />
           ) : (
-            temalar.map((t) => (
-              <TemaSatiri key={t.anahtar} tema={t} sektorAdi={sektorAdi} />
-            ))
+            temalar.map((t) => <TemaSatiri key={t.anahtar} tema={t} sektorAdi={sektorAdi} />)
           )}
 
           {/* Sektör sembolleri: motorun SÖZLÜĞÜNDEKİ semboller.
@@ -154,16 +152,16 @@ export function RadarKart({ onSembol, baslangicSektor }: RadarKartProps) {
           {sektor ? (
             semboller === undefined ? (
               <Text style={[type.micro, { color: colors.textFaint }]}>
-                Uç bu sektör için sembol listesi döndürmedi — ÖLÇEMEDİM.
+                No ticker list returned for this sector — UNAVAILABLE.
               </Text>
             ) : !semboller.length ? (
               <Text style={[type.micro, { color: colors.textFaint }]}>
-                {'“' + sektorAdi(sektor) + '” etiketini taşıyan sembol motor sözlüğünde yok.'}
+                {'“' + sektorAdi(sektor) + '”: no tickers carry this tag in the engine lexicon.'}
               </Text>
             ) : (
               <View style={styles.bolum}>
                 <Text style={[type.microBold, { color: colors.textDim }]}>
-                  {sektorAdi(sektor) + ' — motor sözlüğündeki semboller (takip listesi değil)'}
+                  {sektorAdi(sektor) + ' — tickers in the engine lexicon (not your watchlist)'}
                 </Text>
                 <View style={styles.cipler}>
                   {semboller.map((s) => (
@@ -175,7 +173,10 @@ export function RadarKart({ onSembol, baslangicSektor }: RadarKartProps) {
           ) : null}
 
           <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
-            {temalar.length + ' tema · ' + sektorCipleri.length + ' sektör sözlükten okundu.'}
+            {temalar.length +
+              ' themes · ' +
+              sektorCipleri.length +
+              ' sectors read from the lexicon.'}
           </Text>
         </>
       ) : null}
@@ -205,11 +206,11 @@ function TemaSatiri({
         </Text>
         <View style={styles.bosluk} />
         {/* Haber dili uçtan ('tr' | 'en' ölçüldü, küme kapalı değil). */}
-        <Pill label={tema.dil || 'dil bildirilmedi'} tone="neutral" glyph={null} size="sm" />
+        <Pill label={tema.dil || 'tone not given'} tone="neutral" glyph={null} size="sm" />
       </View>
 
       <Text style={[type.micro, { color: colors.textDim }]}>
-        {'haber sorgusu: ' + (tema.sorgu || 'verilmedi')}
+        {'news query: ' + (tema.sorgu || 'not given')}
       </Text>
 
       {etkiler.length ? (
@@ -227,7 +228,7 @@ function TemaSatiri({
         </View>
       ) : (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          Bu tema için sektör etkisi sözlükte yazılı değil.
+          The lexicon lists no sector impact for this theme.
         </Text>
       )}
     </View>
@@ -250,7 +251,7 @@ function SektorCipi({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: aktif }}
-      accessibilityLabel={'Sektör: ' + etiket + (aktif ? ' — seçili' : '')}
+      accessibilityLabel={'Sector: ' + etiket + (aktif ? ' — selected' : '')}
       hitSlop={space.sm}
       style={({ pressed }) => [
         styles.cipKabi,
@@ -278,7 +279,7 @@ function SembolCipi({ sym, onSembol }: { sym: string; onSembol?: (sym: string) =
     <Pressable
       onPress={() => onSembol(sym)}
       accessibilityRole="button"
-      accessibilityLabel={sym + ' — hisse sayfasına git'}
+      accessibilityLabel={sym + ' — open stock page'}
       hitSlop={space.sm}
       style={({ pressed }) => [
         styles.cipKabi,

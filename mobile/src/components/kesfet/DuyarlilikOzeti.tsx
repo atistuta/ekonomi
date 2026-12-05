@@ -73,7 +73,7 @@ export function DuyarlilikOzeti({ duyarlilik, suzuldu = false }: DuyarlilikOzeti
   if (duyarlilik === null) {
     return (
       <Text style={[type.micro, { color: colors.textFaint, marginTop: space.sm }]}>
-        Haber duyarlılığı ölçülemedi — manşetler okundu ama motor kurulamadı.
+        News sentiment unavailable — headlines were read but the engine could not run.
       </Text>
     );
   }
@@ -87,29 +87,26 @@ export function DuyarlilikOzeti({ duyarlilik, suzuldu = false }: DuyarlilikOzeti
   return (
     <View style={styles.kutu}>
       <View style={styles.ust}>
-        {rozet ? <Pill label={'haber: ' + rozet} tone={ton} size="sm" /> : null}
+        {rozet ? <Pill label={'news: ' + rozet} tone={ton} size="sm" /> : null}
         <Text style={[type.smallBold, styles.num, { color: colors.text }]}>
-          {'puan ' + formatOran(duyarlilik.puan)}
+          {'score ' + formatOran(duyarlilik.puan)}
         </Text>
       </View>
 
-      {cumle ? (
-        <Text style={[type.small, { color: colors.textDim }]}>{cumle}</Text>
-      ) : null}
+      {cumle ? <Text style={[type.small, { color: colors.textDim }]}>{cumle}</Text> : null}
 
       {/* HAM SAYILAR — istemci saymıyor, ucun saydığını basıyor. */}
       <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
         {formatScore(duyarlilik.adet) +
-          ' manşetin ' +
+          ' headlines · ' +
           formatScore(duyarlilik.sinyal) +
-          ' tanesi motorun sözlüğünde sinyal verdi' +
-          (alan ? ' · okunan alan: ' + alan : '')}
+          ' gave a signal in the engine lexicon' +
+          (alan ? ' · field read: ' + alan : '')}
       </Text>
 
       {suzuldu ? (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          Puan ucun gönderdiği TÜM manşetler üzerinden — ekrandaki süzgeç bu
-          ölçümü değiştirmiyor.
+          Score uses ALL headlines the endpoint sent — the on-screen filter does not change it.
         </Text>
       ) : null}
     </View>

@@ -80,28 +80,28 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from "react";
 
-import { depoCalisiyorMu } from '@/lib/kalici';
+import { depoCalisiyorMu } from "@/lib/kalici";
 
-import { AZAMI_SEMBOL, WATCHLIST_CODE_BICIM } from './types';
+import { AZAMI_SEMBOL, WATCHLIST_CODE_BICIM } from "./types";
 
 // ---------------------------------------------------------------------
 //  1. ANAHTARLAR — web ile BİREBİR (yukarıdaki ölçüm bloğu)
 // ---------------------------------------------------------------------
 
 export const ANAHTARLAR = {
-  listeler: 'sb:lists',
-  portfoy: 'sb:userPortfolio',
-  gizliPortfoy: 'sb:hiddenPortfolio',
-  sepet: 'sb:basket',
-  sepetGecmis: 'sb:basket:history',
-  hamleler: 'sb:basket:moves',
-  tezler: 'sb:theses',
-  kiyas: 'sb:compare',
-  aramalar: 'sb:recentSearch',
-  gostergeler: 'sb:tickers',
-  gizliGostergeler: 'sb:ticker:hidden',
+  listeler: "sb:lists",
+  portfoy: "sb:userPortfolio",
+  gizliPortfoy: "sb:hiddenPortfolio",
+  sepet: "sb:basket",
+  sepetGecmis: "sb:basket:history",
+  hamleler: "sb:basket:moves",
+  tezler: "sb:theses",
+  kiyas: "sb:compare",
+  aramalar: "sb:recentSearch",
+  gostergeler: "sb:tickers",
+  gizliGostergeler: "sb:ticker:hidden",
   /**
    * NATIVE'E ÖZEL — webde karşılığı YOK. Kümenin başlığı "web ile BİREBİR"
    * diyor; bu satır o kuralın BİLİNÇLİ istisnası ve şerit görevinde
@@ -110,7 +110,7 @@ export const ANAHTARLAR = {
    * döngüyle gezilmiyor (ölçüldü: `Object.values(ANAHTARLAR)` yok), bu
    * yüzden satırın eklenmesi web türlerinin yüklenmesini etkilemiyor.
    */
-  push: 'sb:push',
+  push: "sb:push",
   /**
    * NATIVE'E ÖZEL — webde karşılığı YOK (`push` ile aynı istisna).
    * Kullanıcının anket yanıtları. Bu kayıt EKRAN AYARIDIR: hangi vadenin
@@ -118,20 +118,20 @@ export const ANAHTARLAR = {
    * kutusunun işaretli geleceği. Skora, eşiğe, ağırlığa ASLA girmez —
    * motor bu kaydı görmez (ölçüldü: uca hiçbir profil alanı gitmiyor).
    */
-  profil: 'sb:profil',
+  profil: "sb:profil",
 } as const;
 
 /** Bu katmanın şema sürümü. Web'in kayıt ŞEKLİ değişmez (başlık notu). */
-export const DEPO_SURUM_ANAHTAR = 'sb:depo:surum';
+export const DEPO_SURUM_ANAHTAR = "sb:depo:surum";
 /** Göç bir kez koşsun diye nişan. İdempotentlik buna dayanıyor. */
-export const DEPO_GOC_ANAHTAR = 'sb:depo:goc';
+export const DEPO_GOC_ANAHTAR = "sb:depo:goc";
 /** Göç öncesi HAM kayıt. Göç yarıda kalırsa eski veri burada durur. */
-export const DEPO_YEDEK_ANAHTAR = 'sb:lists:goc-yedek';
+export const DEPO_YEDEK_ANAHTAR = "sb:lists:goc-yedek";
 export const DEPO_SURUM = 2;
 
 /** Göçün varsayılan tek listesi — `kalici.ts:50-51` ile AYNI kimlik/ad. */
-export const VARSAYILAN_LISTE_ID = 'mobil';
-export const VARSAYILAN_LISTE_AD = 'Takip';
+export const VARSAYILAN_LISTE_ID = "mobil";
+export const VARSAYILAN_LISTE_AD = "Takip";
 
 /** Web'in sınırları (app.js ölçümleri). Depo bunları KENDİ İÇİNDE tutar. */
 export const AZAMI_GECMIS = 400; // app.js:2590
@@ -144,10 +144,11 @@ export const AZAMI_GOSTERGE = 4; // app.js:2368-2369
 //  2. TİPLER — web'deki alan adlarıyla BİREBİR (çevirici gerekmesin)
 // ---------------------------------------------------------------------
 
-export type Pazar = 'US' | 'BIST';
+export type Pazar = "US" | "BIST";
 
 /** Sepet varlık sınıfları — app.js:2259 `BASKET_CLASSES`. */
-export type VarlikSinifi = 'fx' | 'us' | 'bist' | 'crypto' | 'metal' | 'fund' | 'cash';
+export type VarlikSinifi =
+  "fx" | "us" | "bist" | "crypto" | "metal" | "fund" | "cash";
 
 export type ListeOge = { symbol: string; market: string; query: string };
 
@@ -207,7 +208,7 @@ export type Hamle = {
   basketFlow: number | null;
 };
 
-export type TezDayanak = { text: string; status: 'ok' | 'watch' | 'bad' };
+export type TezDayanak = { text: string; status: "ok" | "watch" | "bad" };
 export type TezKatalizor = { date: string; text: string };
 export type TezGunluk = { date: string; imp: string; note: string };
 
@@ -218,8 +219,8 @@ export type Tez = {
   symbol: string;
   market: string;
   name: string;
-  position: 'long' | 'short';
-  conviction: 'hi' | 'mid' | 'lo';
+  position: "long" | "short";
+  conviction: "hi" | "mid" | "lo";
   thesis: string;
   pillars: TezDayanak[];
   risks: string[];
@@ -243,7 +244,11 @@ export type Gosterge = {
 /** Reddin SEBEBİ taşınır — `liste.ts:61 EkleSonuc` kalıbı. */
 export type YazSonuc =
   | { ok: true }
-  | { ok: false; sebep: 'bos' | 'zaten_var' | 'dolu' | 'yok' | 'yazilamadi'; mesaj: string };
+  | {
+      ok: false;
+      sebep: "bos" | "zaten_var" | "dolu" | "yok" | "yazilamadi";
+      mesaj: string;
+    };
 
 // ---------------------------------------------------------------------
 //  3. SÜRÜCÜ — AsyncStorage, ama ÇAKILI DEĞİL
@@ -275,13 +280,13 @@ async function surucuAl(): Promise<DepoSurucu | null> {
   if (surucuDenendi) return null;
   surucuDenendi = true;
   try {
-    const mod = await import('@react-native-async-storage/async-storage');
+    const mod = await import("@react-native-async-storage/async-storage");
     const as = (mod as { default?: unknown }).default as {
       getItem(k: string): Promise<string | null>;
       setItem(k: string, v: string): Promise<void>;
       removeItem(k: string): Promise<void>;
     };
-    if (!as || typeof as.getItem !== 'function') return null;
+    if (!as || typeof as.getItem !== "function") return null;
     surucu = {
       oku: (a) => as.getItem(a),
       yaz: (a, d) => as.setItem(a, d),
@@ -334,12 +339,12 @@ async function hamSil(anahtar: string): Promise<boolean> {
  */
 export async function depoYazabilirMi(): Promise<boolean> {
   if (surucu) {
-    const sinama = 'sb:depo:sinama';
-    const yazildi = await hamYaz(sinama, '1');
+    const sinama = "sb:depo:sinama";
+    const yazildi = await hamYaz(sinama, "1");
     if (!yazildi) return false;
     const geri = await hamOku(sinama);
     await hamSil(sinama);
-    return geri === '1';
+    return geri === "1";
   }
   return depoCalisiyorMu();
 }
@@ -348,8 +353,8 @@ export async function depoYazabilirMi(): Promise<boolean> {
 //  4. SÜZGEÇ YARDIMCILARI — hiçbiri FIRLATMAZ
 // ---------------------------------------------------------------------
 
-function metin(ham: unknown, varsayilan = ''): string {
-  return typeof ham === 'string' ? ham : varsayilan;
+function metin(ham: unknown, varsayilan = ""): string {
+  return typeof ham === "string" ? ham : varsayilan;
 }
 
 /**
@@ -357,27 +362,41 @@ function metin(ham: unknown, varsayilan = ''): string {
  * `null`/`undefined`/`NaN` ise `null` olur — ikisi AYNI ŞEY DEĞİL.
  */
 function sayiVeyaNull(ham: unknown): number | null {
-  if (typeof ham === 'number' && Number.isFinite(ham)) return ham;
+  if (typeof ham === "number" && Number.isFinite(ham)) return ham;
   return null;
 }
 
 function nesneMi(ham: unknown): ham is Record<string, unknown> {
-  return !!ham && typeof ham === 'object' && !Array.isArray(ham);
+  return !!ham && typeof ham === "object" && !Array.isArray(ham);
 }
 
 function sembolNormal(ham: unknown): string {
   return metin(ham).trim().toUpperCase();
 }
 
-const SINIFLAR: readonly VarlikSinifi[] = ['fx', 'us', 'bist', 'crypto', 'metal', 'fund', 'cash'];
+const SINIFLAR: readonly VarlikSinifi[] = [
+  "fx",
+  "us",
+  "bist",
+  "crypto",
+  "metal",
+  "fund",
+  "cash",
+];
 
 function sinifSuz(ham: unknown): VarlikSinifi | null {
   const s = metin(ham);
-  return (SINIFLAR as readonly string[]).includes(s) ? (s as VarlikSinifi) : null;
+  return (SINIFLAR as readonly string[]).includes(s)
+    ? (s as VarlikSinifi)
+    : null;
 }
 
 /** Ham diziyi öğe süzgecinden geçirir. Atılan her satır `budandi` yapar. */
-function diziSuz<T>(ham: unknown, suz: (o: unknown) => T | null, azami?: number): { deger: T[]; budandi: boolean } {
+function diziSuz<T>(
+  ham: unknown,
+  suz: (o: unknown) => T | null,
+  azami?: number,
+): { deger: T[]; budandi: boolean } {
   if (!Array.isArray(ham)) return { deger: [], budandi: ham != null };
   let budandi = false;
   const cikti: T[] = [];
@@ -401,7 +420,7 @@ function diziSuz<T>(ham: unknown, suz: (o: unknown) => T | null, azami?: number)
 // ---------------------------------------------------------------------
 
 function listeOgeSuz(ham: unknown): ListeOge | null {
-  if (typeof ham === 'string') {
+  if (typeof ham === "string") {
     const s = sembolNormal(ham);
     return s ? { symbol: s, market: pazarOf(s), query: s } : null;
   }
@@ -417,7 +436,7 @@ function listeOgeSuz(ham: unknown): ListeOge | null {
 
 /** `.IS` soneki = Borsa İstanbul. Biçim eşlemesi, HESAP DEĞİL (kalici.ts:69). */
 function pazarOf(sembol: string): Pazar {
-  return sembol.endsWith('.IS') ? 'BIST' : 'US';
+  return sembol.endsWith(".IS") ? "BIST" : "US";
 }
 
 function listeKaydiSuz(ham: unknown): ListeKaydi | null {
@@ -427,13 +446,17 @@ function listeKaydiSuz(ham: unknown): ListeKaydi | null {
   // Sınır LİSTE BAŞINA 8: bir liste = bir uç turu (`AZAMI_SEMBOL`,
   // api/_girdi.js aşımı kırpmıyor, 400 ile REDDEDİYOR). Birden çok
   // liste olabilir; tek çağrıya 8'den fazla sembol GİTMEZ.
-  const { deger: items, budandi } = diziSuz(ham.items, listeOgeSuz, AZAMI_SEMBOL);
+  const { deger: items, budandi } = diziSuz(
+    ham.items,
+    listeOgeSuz,
+    AZAMI_SEMBOL,
+  );
   // İÇ budama DIŞARIYA taşınmalı: öğe atıldığı halde liste sağlam
   // göründüğünde ekran "kayıt tam" derdi — sessiz budama olurdu.
   if (budandi) icBudandi = true;
   const kayit: ListeKaydi = { id, name: metin(ham.name) || id, items };
-  if (typeof ham.inUniverse === 'boolean') kayit.inUniverse = ham.inUniverse;
-  if (typeof ham.notify === 'boolean') kayit.notify = ham.notify;
+  if (typeof ham.inUniverse === "boolean") kayit.inUniverse = ham.inUniverse;
+  if (typeof ham.notify === "boolean") kayit.notify = ham.notify;
   return kayit;
 }
 
@@ -454,7 +477,11 @@ function portfoySuz(ham: unknown): PortfoyOge | null {
   if (!nesneMi(ham)) return null;
   const s = sembolNormal(ham.symbol);
   if (!s) return null;
-  return { symbol: s, market: metin(ham.market) || pazarOf(s), query: metin(ham.query) || s };
+  return {
+    symbol: s,
+    market: metin(ham.market) || pazarOf(s),
+    query: metin(ham.query) || s,
+  };
 }
 
 function gizliPortfoySuz(ham: unknown): GizliPortfoyOge | null {
@@ -473,13 +500,13 @@ function sepetSuz(ham: unknown): SepetKalemi | null {
     id,
     cls,
     symbol: metin(ham.symbol),
-    cgId: typeof ham.cgId === 'string' ? ham.cgId : null,
+    cgId: typeof ham.cgId === "string" ? ham.cgId : null,
     name: metin(ham.name),
-    unit: typeof ham.unit === 'string' ? ham.unit : null,
+    unit: typeof ham.unit === "string" ? ham.unit : null,
     emoji: metin(ham.emoji),
     qty: sayiVeyaNull(ham.qty),
     cost: sayiVeyaNull(ham.cost),
-    costCur: metin(ham.costCur) || 'TRY',
+    costCur: metin(ham.costCur) || "TRY",
     addDate: metin(ham.addDate),
     addPrice: sayiVeyaNull(ham.addPrice),
     manualPrice: sayiVeyaNull(ham.manualPrice),
@@ -500,7 +527,11 @@ function gecmisSuz(ham: unknown): SepetGecmisKaydi | null {
   if (!nesneMi(ham)) return null;
   const date = metin(ham.date);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-  return { date, total: sayiVeyaNull(ham.total), byClass: sinifSayilariSuz(ham.byClass) };
+  return {
+    date,
+    total: sayiVeyaNull(ham.total),
+    byClass: sinifSayilariSuz(ham.byClass),
+  };
 }
 
 function hamleSuz(ham: unknown): Hamle | null {
@@ -518,22 +549,23 @@ function hamleSuz(ham: unknown): Hamle | null {
     emoji: metin(ham.emoji),
     qty: sayiVeyaNull(ham.qty),
     price: sayiVeyaNull(ham.price),
-    cur: metin(ham.cur) || 'TRY',
+    cur: metin(ham.cur) || "TRY",
     valTRY: sayiVeyaNull(ham.valTRY),
     pl: sayiVeyaNull(ham.pl),
-    holdingId: typeof ham.holdingId === 'string' ? ham.holdingId : null,
+    holdingId: typeof ham.holdingId === "string" ? ham.holdingId : null,
     before: sayiVeyaNull(ham.before),
     basketFlow: sayiVeyaNull(ham.basketFlow),
   };
 }
 
 function dayanakSuz(ham: unknown): TezDayanak | null {
-  if (typeof ham === 'string') return ham.trim() ? { text: ham.trim(), status: 'ok' } : null;
+  if (typeof ham === "string")
+    return ham.trim() ? { text: ham.trim(), status: "ok" } : null;
   if (!nesneMi(ham)) return null;
   const text = metin(ham.text).trim();
   if (!text) return null;
   const st = metin(ham.status);
-  return { text, status: st === 'watch' || st === 'bad' ? st : 'ok' };
+  return { text, status: st === "watch" || st === "bad" ? st : "ok" };
 }
 
 function katalizorSuz(ham: unknown): TezKatalizor | null {
@@ -568,8 +600,8 @@ function tezSuz(ham: unknown): Tez | null {
     symbol,
     market: metin(ham.market) || pazarOf(symbol),
     name: metin(ham.name),
-    position: metin(ham.position) === 'short' ? 'short' : 'long',
-    conviction: conv === 'hi' || conv === 'lo' ? conv : 'mid',
+    position: metin(ham.position) === "short" ? "short" : "long",
+    conviction: conv === "hi" || conv === "lo" ? conv : "mid",
     thesis: metin(ham.thesis),
     pillars: diziSuz(ham.pillars, dayanakSuz).deger,
     risks: diziSuz(ham.risks, metinSuz).deger,
@@ -584,7 +616,11 @@ function kiyasSuz(ham: unknown): KiyasOge | null {
   if (!nesneMi(ham)) return null;
   const s = sembolNormal(ham.symbol);
   if (!s) return null;
-  return { symbol: s, market: metin(ham.market) || pazarOf(s), query: metin(ham.query) || s };
+  return {
+    symbol: s,
+    market: metin(ham.market) || pazarOf(s),
+    query: metin(ham.query) || s,
+  };
 }
 
 function aramaSuz(ham: unknown): AramaKaydi | null {
@@ -599,8 +635,10 @@ function gostergeSuz(ham: unknown): Gosterge | null {
   const cls = sinifSuz(ham.cls);
   if (!cls) return null;
   const symbol = metin(ham.symbol);
-  const cgId = typeof ham.cgId === 'string' ? ham.cgId : null;
-  const id = metin(ham.id) || (cls + '-' + (cgId || symbol)).replace(/[^a-z0-9]/gi, '').toLowerCase();
+  const cgId = typeof ham.cgId === "string" ? ham.cgId : null;
+  const id =
+    metin(ham.id) ||
+    (cls + "-" + (cgId || symbol)).replace(/[^a-z0-9]/gi, "").toLowerCase();
   if (!id || !symbol) return null;
   return { id, cls, symbol, cgId, label: metin(ham.label) || symbol };
 }
@@ -872,48 +910,66 @@ export type GocSonuc = {
 export async function goc(): Promise<GocSonuc> {
   const nisan = await hamOku(DEPO_GOC_ANAHTAR);
   if (nisan === String(DEPO_SURUM)) {
-    return { kostu: false, sembol: 0, not: 'Göç daha önce tamamlanmış.' };
+    return { kostu: false, sembol: 0, not: "Migration already completed." };
   }
   const ham = await hamOku(ANAHTARLAR.listeler);
   if (ham == null) {
     // Kayıt yok: göçecek veri yok, ama nişanı koy — ilk kurulum.
     await hamYaz(DEPO_GOC_ANAHTAR, String(DEPO_SURUM));
     await hamYaz(DEPO_SURUM_ANAHTAR, String(DEPO_SURUM));
-    return { kostu: false, sembol: 0, not: 'Kayıt yok; göçecek veri yok.' };
+    return { kostu: false, sembol: 0, not: "No record; nothing to migrate." };
   }
   let cozuk: unknown;
   try {
     cozuk = JSON.parse(ham);
   } catch {
     // Bozuk kayıt: DOKUNMA. Silmek, kurtarılabilir veriyi yok etmek olurdu.
-    return { kostu: false, sembol: 0, not: 'Kayıt okunamadı; eski veri olduğu gibi bırakıldı.' };
+    return {
+      kostu: false,
+      sembol: 0,
+      not: "Record unreadable; old data left as is.",
+    };
   }
-  const duz = Array.isArray(cozuk) && cozuk.every((x) => typeof x === 'string');
+  const duz = Array.isArray(cozuk) && cozuk.every((x) => typeof x === "string");
   if (!duz) {
     // Zaten adlandırılmış şema (ya da tanınmayan şekil): dönüştürme YOK.
     await hamYaz(DEPO_GOC_ANAHTAR, String(DEPO_SURUM));
     await hamYaz(DEPO_SURUM_ANAHTAR, String(DEPO_SURUM));
-    return { kostu: false, sembol: 0, not: 'Kayıt zaten adlandırılmış liste şemasında.' };
+    return { kostu: false, sembol: 0, not: "Record already uses named lists." };
   }
   const { deger: items } = diziSuz(cozuk, listeOgeSuz, AZAMI_SEMBOL);
   const yeni: ListeKaydi[] = [
-    { id: VARSAYILAN_LISTE_ID, name: VARSAYILAN_LISTE_AD, items, inUniverse: true, notify: true },
+    {
+      id: VARSAYILAN_LISTE_ID,
+      name: VARSAYILAN_LISTE_AD,
+      items,
+      inUniverse: true,
+      notify: true,
+    },
   ];
   // ③ önce YEDEK, sonra dönüştürme. Yedek yazılamazsa göç başlatılmaz.
   const yedekOk = await hamYaz(DEPO_YEDEK_ANAHTAR, ham);
   if (!yedekOk) {
-    return { kostu: false, sembol: 0, not: 'Yedek yazılamadı; göç başlatılmadı, eski veri yerinde.' };
+    return {
+      kostu: false,
+      sembol: 0,
+      not: "Backup failed; migration not started, old data kept.",
+    };
   }
   const yazildi = await hamYaz(ANAHTARLAR.listeler, JSON.stringify(yeni));
   if (!yazildi) {
-    return { kostu: false, sembol: 0, not: 'Yazma başarısız; eski kayıt ve yedek yerinde.' };
+    return {
+      kostu: false,
+      sembol: 0,
+      not: "Write failed; old record and backup kept.",
+    };
   }
   await hamYaz(DEPO_GOC_ANAHTAR, String(DEPO_SURUM));
   await hamYaz(DEPO_SURUM_ANAHTAR, String(DEPO_SURUM));
   return {
     kostu: true,
     sembol: items.length,
-    not: items.length + ' sembol "' + VARSAYILAN_LISTE_AD + '" listesine taşındı.',
+    not: items.length + ' tickers moved to "' + VARSAYILAN_LISTE_AD + '".',
   };
 }
 
@@ -945,7 +1001,9 @@ export async function listelerTazele(): Promise<void> {
 // ---------------------------------------------------------------------
 
 function kimlikUret(onek: string): string {
-  return onek + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  return (
+    onek + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)
+  );
 }
 
 export function listeleriAl(): ListeKaydi[] {
@@ -954,49 +1012,80 @@ export function listeleriAl(): ListeKaydi[] {
 
 export async function listeOlustur(ad: string): Promise<YazSonuc> {
   const nm = metin(ad).trim();
-  if (!nm) return { ok: false, sebep: 'bos', mesaj: 'Liste adı yazılmadı.' };
+  if (!nm) return { ok: false, sebep: "bos", mesaj: "No list name entered." };
   const listeler = listelerDepo.al();
-  if (listeler.some((l) => l.name.toLocaleUpperCase('tr-TR') === nm.toLocaleUpperCase('tr-TR'))) {
-    return { ok: false, sebep: 'zaten_var', mesaj: nm + ' adlı liste zaten var.' };
+  if (
+    listeler.some(
+      (l) =>
+        l.name.toLocaleUpperCase("tr-TR") === nm.toLocaleUpperCase("tr-TR"),
+    )
+  ) {
+    return {
+      ok: false,
+      sebep: "zaten_var",
+      mesaj: nm + " — a list with this name already exists.",
+    };
   }
-  const yeni: ListeKaydi = { id: kimlikUret('l'), name: nm, items: [], inUniverse: true, notify: true };
+  const yeni: ListeKaydi = {
+    id: kimlikUret("l"),
+    name: nm,
+    items: [],
+    inUniverse: true,
+    notify: true,
+  };
   const yazildi = await listelerDepo.yaz([...listeler, yeni]);
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
 const YAZILAMADI =
-  'Cihaz deposuna yazılamadı (yer dolu ya da özel pencere). Değişiklik bu oturumda geçerli, uygulama kapanınca kaybolur.';
+  "Could not save to device storage (full or private window). The change lasts this session and is lost when the app closes.";
 
 export async function listeSil(id: string): Promise<YazSonuc> {
   const listeler = listelerDepo.al();
   if (!listeler.some((l) => l.id === id)) {
-    return { ok: false, sebep: 'yok', mesaj: 'Liste bulunamadı.' };
+    return { ok: false, sebep: "yok", mesaj: "List not found." };
   }
   const yazildi = await listelerDepo.yaz(listeler.filter((l) => l.id !== id));
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
-export async function listeYenidenAdlandir(id: string, ad: string): Promise<YazSonuc> {
+export async function listeYenidenAdlandir(
+  id: string,
+  ad: string,
+): Promise<YazSonuc> {
   const nm = metin(ad).trim();
-  if (!nm) return { ok: false, sebep: 'bos', mesaj: 'Liste adı yazılmadı.' };
+  if (!nm) return { ok: false, sebep: "bos", mesaj: "No list name entered." };
   const listeler = listelerDepo.al();
   if (!listeler.some((l) => l.id === id)) {
-    return { ok: false, sebep: 'yok', mesaj: 'Liste bulunamadı.' };
+    return { ok: false, sebep: "yok", mesaj: "List not found." };
   }
-  const yazildi = await listelerDepo.yaz(listeler.map((l) => (l.id === id ? { ...l, name: nm } : l)));
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  const yazildi = await listelerDepo.yaz(
+    listeler.map((l) => (l.id === id ? { ...l, name: nm } : l)),
+  );
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
 /** Liste evrene dahil mi (web'in "evrene dahil et" kutucuğu, app.js:1678). */
-export async function listeEvreneAl(id: string, dahil: boolean): Promise<YazSonuc> {
+export async function listeEvreneAl(
+  id: string,
+  dahil: boolean,
+): Promise<YazSonuc> {
   const listeler = listelerDepo.al();
   if (!listeler.some((l) => l.id === id)) {
-    return { ok: false, sebep: 'yok', mesaj: 'Liste bulunamadı.' };
+    return { ok: false, sebep: "yok", mesaj: "List not found." };
   }
   const yazildi = await listelerDepo.yaz(
     listeler.map((l) => (l.id === id ? { ...l, inUniverse: dahil } : l)),
   );
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
 /**
@@ -1021,15 +1110,20 @@ export async function listeEvreneAl(id: string, dahil: boolean): Promise<YazSonu
  * karar, ikisini tek düğmeye bağlamak kullanıcının bilmediği bir ağ
  * isteği doğurur.
  */
-export async function listeBildirimAyarla(id: string, acik: boolean): Promise<YazSonuc> {
+export async function listeBildirimAyarla(
+  id: string,
+  acik: boolean,
+): Promise<YazSonuc> {
   const listeler = listelerDepo.al();
   if (!listeler.some((l) => l.id === id)) {
-    return { ok: false, sebep: 'yok', mesaj: 'Liste bulunamadı.' };
+    return { ok: false, sebep: "yok", mesaj: "List not found." };
   }
   const yazildi = await listelerDepo.yaz(
     listeler.map((l) => (l.id === id ? { ...l, notify: acik } : l)),
   );
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
 /**
@@ -1038,8 +1132,14 @@ export async function listeBildirimAyarla(id: string, acik: boolean): Promise<Ya
  * Hicbiri esik/agirlik/skor DEGIL.
  */
 export type ListeAktarSonuc =
-  | { ok: true; eklenen: number; guncellenen: number; korunan: number; budandi: boolean }
-  | { ok: false; sebep: 'bicim' | 'bos' | 'yazilamadi'; mesaj: string };
+  | {
+      ok: true;
+      eklenen: number;
+      guncellenen: number;
+      korunan: number;
+      budandi: boolean;
+    }
+  | { ok: false; sebep: "bicim" | "bos" | "yazilamadi"; mesaj: string };
 
 /**
  * WEBDEKI LISTELERI BU CIHAZA ALIR (kullanici istegiyle).
@@ -1072,16 +1172,18 @@ export async function listeleriAktar(ham: unknown): Promise<ListeAktarSonuc> {
   if (!Array.isArray(ham)) {
     return {
       ok: false,
-      sebep: 'bicim',
-      mesaj: 'Gelen kayit liste dizisi degil — cihazdaki listelere dokunulmadi.',
+      sebep: "bicim",
+      mesaj:
+        "Gelen kayit liste dizisi degil — cihazdaki listelere dokunulmadi.",
     };
   }
   const { deger: gelen, budandi } = listelerSuz(ham);
   if (gelen.length === 0) {
     return {
       ok: false,
-      sebep: 'bos',
-      mesaj: 'Gelen kayitta gecerli liste yok — cihazdaki listelere dokunulmadi.',
+      sebep: "bos",
+      mesaj:
+        "Gelen kayitta gecerli liste yok — cihazdaki listelere dokunulmadi.",
     };
   }
   const mevcut = listelerDepo.al();
@@ -1090,7 +1192,7 @@ export async function listeleriAktar(ham: unknown): Promise<ListeAktarSonuc> {
   const korunanlar = mevcut.filter((l) => !gelenKimlik.has(l.id));
   const eklenen = gelen.filter((l) => !mevcutKimlik.has(l.id)).length;
   const yazildi = await listelerDepo.yaz([...gelen, ...korunanlar]);
-  if (!yazildi) return { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  if (!yazildi) return { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
   return {
     ok: true,
     eklenen,
@@ -1106,48 +1208,68 @@ export async function listeleriAktar(ham: unknown): Promise<ListeAktarSonuc> {
  * reddediyor (api/_girdi.js, liste.ts:30-33). Birden çok liste olabilir,
  * ama tek çağrıya 8'den fazla sembol gitmez. Aşım SESSİZ DEĞİL: sebep döner.
  */
-export async function listeyeEkle(id: string, hamSembol: string): Promise<YazSonuc> {
+export async function listeyeEkle(
+  id: string,
+  hamSembol: string,
+): Promise<YazSonuc> {
   const sembol = sembolNormal(hamSembol);
-  if (!sembol) return { ok: false, sebep: 'bos', mesaj: 'Sembol yazılmadı.' };
+  if (!sembol) return { ok: false, sebep: "bos", mesaj: "No ticker entered." };
   const listeler = listelerDepo.al();
   const liste = listeler.find((l) => l.id === id);
-  if (!liste) return { ok: false, sebep: 'yok', mesaj: 'Liste bulunamadı.' };
+  if (!liste) return { ok: false, sebep: "yok", mesaj: "List not found." };
   if (liste.items.some((i) => i.symbol === sembol)) {
-    return { ok: false, sebep: 'zaten_var', mesaj: sembol + ' bu listede zaten var.' };
+    return {
+      ok: false,
+      sebep: "zaten_var",
+      mesaj: sembol + " bu listede zaten var.",
+    };
   }
   if (liste.items.length >= AZAMI_SEMBOL) {
     return {
       ok: false,
-      sebep: 'dolu',
+      sebep: "dolu",
       mesaj:
         '"' +
         liste.name +
-        '" dolu: motor tek turda en çok ' +
+        '" is full: the engine measures at most ' +
         AZAMI_SEMBOL +
-        ' sembol ölçüyor. Önce bir sembol çıkar ya da yeni liste aç.',
+        " tickers per run. Remove one or create a new list.",
     };
   }
-  const oge: ListeOge = { symbol: sembol, market: pazarOf(sembol), query: sembol };
+  const oge: ListeOge = {
+    symbol: sembol,
+    market: pazarOf(sembol),
+    query: sembol,
+  };
   const yazildi = await listelerDepo.yaz(
     listeler.map((l) => (l.id === id ? { ...l, items: [...l.items, oge] } : l)),
   );
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
-export async function listedenCikar(id: string, hamSembol: string): Promise<YazSonuc> {
+export async function listedenCikar(
+  id: string,
+  hamSembol: string,
+): Promise<YazSonuc> {
   const sembol = sembolNormal(hamSembol);
   const listeler = listelerDepo.al();
   const liste = listeler.find((l) => l.id === id);
-  if (!liste) return { ok: false, sebep: 'yok', mesaj: 'Liste bulunamadı.' };
+  if (!liste) return { ok: false, sebep: "yok", mesaj: "List not found." };
   if (!liste.items.some((i) => i.symbol === sembol)) {
-    return { ok: false, sebep: 'yok', mesaj: sembol + ' bu listede yok.' };
+    return { ok: false, sebep: "yok", mesaj: sembol + " bu listede yok." };
   }
   const yazildi = await listelerDepo.yaz(
     listeler.map((l) =>
-      l.id === id ? { ...l, items: l.items.filter((i) => i.symbol !== sembol) } : l,
+      l.id === id
+        ? { ...l, items: l.items.filter((i) => i.symbol !== sembol) }
+        : l,
     ),
   );
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
 /**
@@ -1163,6 +1285,9 @@ export function evrenSemboller(): { semboller: string[]; budandi: boolean } {
     if (l.inUniverse === false) continue;
     for (const i of l.items) {
       if (cikti.includes(i.symbol)) continue;
+      // ABD PİVOTU: BIST (`.IS`) öğesi kayıtta duruyor, SİLİNMEDİ; yalnız
+      // evren sorgusuna girmiyor. Geri açmak için bu satırı kaldır.
+      if (pazarOf(i.symbol) === "BIST") continue;
       if (cikti.length >= AZAMI_SEMBOL) {
         budandi = true;
         return { semboller: cikti, budandi };
@@ -1205,17 +1330,17 @@ export function bugunYMD(): string {
   const d = new Date();
   return (
     d.getFullYear() +
-    '-' +
-    String(d.getMonth() + 1).padStart(2, '0') +
-    '-' +
-    String(d.getDate()).padStart(2, '0')
+    "-" +
+    String(d.getMonth() + 1).padStart(2, "0") +
+    "-" +
+    String(d.getDate()).padStart(2, "0")
   );
 }
 
 /** 'her satır bir madde' — app.js `parseLines` BİREBİR. */
 export function metinSatirlari(ham: string): string[] {
-  return String(ham || '')
-    .split('\n')
+  return String(ham || "")
+    .split("\n")
     .map((l) => l.trim())
     .filter(Boolean);
 }
@@ -1223,10 +1348,10 @@ export function metinSatirlari(ham: string): string[] {
 /** 'Tarih | açıklama' satırları — app.js `parseCats` BİREBİR. */
 export function katalizorSatirlari(ham: string): TezKatalizor[] {
   return metinSatirlari(ham).map((l) => {
-    const i = l.indexOf('|');
+    const i = l.indexOf("|");
     return i >= 0
       ? { date: l.slice(0, i).trim(), text: l.slice(i + 1).trim() }
-      : { date: '', text: l };
+      : { date: "", text: l };
   });
 }
 
@@ -1238,9 +1363,9 @@ export function katalizorSatirlari(ham: string): TezKatalizor[] {
  */
 export function sayiOku(ham: string): number | null {
   const n = parseFloat(
-    String(ham ?? '')
-      .replace(',', '.')
-      .replace(/[^0-9.\-]/g, ''),
+    String(ham ?? "")
+      .replace(",", ".")
+      .replace(/[^0-9.\-]/g, ""),
   );
   return Number.isFinite(n) ? n : null;
 }
@@ -1250,8 +1375,8 @@ export type TezGirdi = {
   symbol: string;
   market: string;
   name?: string;
-  position: 'long' | 'short';
-  conviction: 'hi' | 'mid' | 'lo';
+  position: "long" | "short";
+  conviction: "hi" | "mid" | "lo";
   thesis: string;
   /** Dayanak METİNLERİ; durum yazıcıda atanır/korunur. */
   pillars: string[];
@@ -1261,33 +1386,34 @@ export type TezGirdi = {
   catalysts: TezKatalizor[];
 };
 
-const TEZ_DURUM: readonly TezDayanak['status'][] = ['ok', 'watch', 'bad'];
+const TEZ_DURUM: readonly TezDayanak["status"][] = ["ok", "watch", "bad"];
 
 export async function tezEkle(girdi: TezGirdi): Promise<YazSonuc> {
   const sembol = sembolNormal(girdi.symbol);
-  if (!sembol) return { ok: false, sebep: 'bos', mesaj: 'Hisse seçilmedi.' };
+  if (!sembol) return { ok: false, sebep: "bos", mesaj: "No stock selected." };
   const cumle = metin(girdi.thesis).trim();
-  if (!cumle) return { ok: false, sebep: 'bos', mesaj: 'Tez cümlesi yazılmadı.' };
+  if (!cumle)
+    return { ok: false, sebep: "bos", mesaj: "No thesis sentence entered." };
   const tezler = tezlerDepo.al();
   if (tezler.some((t) => t.symbol === sembol)) {
     return {
       ok: false,
-      sebep: 'zaten_var',
-      mesaj: sembol + ' için tez zaten var — onu düzenle.',
+      sebep: "zaten_var",
+      mesaj: sembol + " already has a thesis — edit it.",
     };
   }
   const gun = bugunYMD();
   const yeni: Tez = {
-    id: kimlikUret('t'),
+    id: kimlikUret("t"),
     created: gun,
     updated: gun,
     symbol: sembol,
     market: metin(girdi.market) || pazarOf(sembol),
     name: metin(girdi.name),
-    position: girdi.position === 'short' ? 'short' : 'long',
+    position: girdi.position === "short" ? "short" : "long",
     conviction: girdi.conviction,
     thesis: cumle,
-    pillars: girdi.pillars.map((tx) => ({ text: tx, status: 'ok' as const })),
+    pillars: girdi.pillars.map((tx) => ({ text: tx, status: "ok" as const })),
     risks: girdi.risks,
     target: girdi.target,
     stop: girdi.stop,
@@ -1296,51 +1422,70 @@ export async function tezEkle(girdi: TezGirdi): Promise<YazSonuc> {
   };
   // Web `list.unshift(rec)` — en yeni tez başta.
   const yazildi = await tezlerDepo.yaz([yeni, ...tezler]);
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
 /** Tezi günceller. Hisse DEĞİŞMEZ (web: 'yeni tez aç'). */
-export async function tezGuncelle(id: string, girdi: TezGirdi): Promise<YazSonuc> {
+export async function tezGuncelle(
+  id: string,
+  girdi: TezGirdi,
+): Promise<YazSonuc> {
   const tezler = tezlerDepo.al();
   const eski = tezler.find((t) => t.id === id);
-  if (!eski) return { ok: false, sebep: 'yok', mesaj: 'Tez bulunamadı.' };
+  if (!eski) return { ok: false, sebep: "yok", mesaj: "Thesis not found." };
   const cumle = metin(girdi.thesis).trim();
-  if (!cumle) return { ok: false, sebep: 'bos', mesaj: 'Tez cümlesi yazılmadı.' };
+  if (!cumle)
+    return { ok: false, sebep: "bos", mesaj: "No thesis sentence entered." };
   // Dayanak durumunu METİN üzerinden koru (app.js `prevPill`).
   const onceki = new Map(eski.pillars.map((p) => [p.text, p.status]));
   const yeni: Tez = {
     ...eski,
-    position: girdi.position === 'short' ? 'short' : 'long',
+    position: girdi.position === "short" ? "short" : "long",
     conviction: girdi.conviction,
     thesis: cumle,
-    pillars: girdi.pillars.map((tx) => ({ text: tx, status: onceki.get(tx) ?? 'ok' })),
+    pillars: girdi.pillars.map((tx) => ({
+      text: tx,
+      status: onceki.get(tx) ?? "ok",
+    })),
     risks: girdi.risks,
     target: girdi.target,
     stop: girdi.stop,
     catalysts: girdi.catalysts,
-    name: girdi.name != null && metin(girdi.name) ? metin(girdi.name) : eski.name,
+    name:
+      girdi.name != null && metin(girdi.name) ? metin(girdi.name) : eski.name,
     updated: bugunYMD(),
   };
-  const yazildi = await tezlerDepo.yaz(tezler.map((t) => (t.id === id ? yeni : t)));
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  const yazildi = await tezlerDepo.yaz(
+    tezler.map((t) => (t.id === id ? yeni : t)),
+  );
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
 export async function tezSil(id: string): Promise<YazSonuc> {
   const tezler = tezlerDepo.al();
   if (!tezler.some((t) => t.id === id)) {
-    return { ok: false, sebep: 'yok', mesaj: 'Tez bulunamadı.' };
+    return { ok: false, sebep: "yok", mesaj: "Thesis not found." };
   }
   const yazildi = await tezlerDepo.yaz(tezler.filter((t) => t.id !== id));
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
 /** Dayanak durumu döngüsü: ok ▸ watch ▸ bad (app.js ile AYNI sıra). */
-export async function tezDayanakDongu(id: string, sira: number): Promise<YazSonuc> {
+export async function tezDayanakDongu(
+  id: string,
+  sira: number,
+): Promise<YazSonuc> {
   const tezler = tezlerDepo.al();
   const tez = tezler.find((t) => t.id === id);
-  if (!tez) return { ok: false, sebep: 'yok', mesaj: 'Tez bulunamadı.' };
+  if (!tez) return { ok: false, sebep: "yok", mesaj: "Thesis not found." };
   if (sira < 0 || sira >= tez.pillars.length) {
-    return { ok: false, sebep: 'yok', mesaj: 'Dayanak bulunamadı.' };
+    return { ok: false, sebep: "yok", mesaj: "Pillar not found." };
   }
   const pillars = tez.pillars.map((p, i) => {
     if (i !== sira) return p;
@@ -1348,9 +1493,13 @@ export async function tezDayanakDongu(id: string, sira: number): Promise<YazSonu
     return { ...p, status: TEZ_DURUM[(yer + 1) % TEZ_DURUM.length] };
   });
   const yazildi = await tezlerDepo.yaz(
-    tezler.map((t) => (t.id === id ? { ...t, pillars, updated: bugunYMD() } : t)),
+    tezler.map((t) =>
+      t.id === id ? { ...t, pillars, updated: bugunYMD() } : t,
+    ),
   );
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
 /**
@@ -1361,16 +1510,16 @@ export async function tezDayanakDongu(id: string, sira: number): Promise<YazSonu
 export async function tezGunlukEkle(
   id: string,
   kayit: { date?: string; imp: string; note: string },
-  konviksiyon?: Tez['conviction'],
+  konviksiyon?: Tez["conviction"],
 ): Promise<YazSonuc> {
   const not = metin(kayit.note).trim();
-  if (!not) return { ok: false, sebep: 'bos', mesaj: 'Kısa bir not ekle.' };
+  if (!not) return { ok: false, sebep: "bos", mesaj: "Add a short note." };
   const tezler = tezlerDepo.al();
   const tez = tezler.find((t) => t.id === id);
-  if (!tez) return { ok: false, sebep: 'yok', mesaj: 'Tez bulunamadı.' };
+  if (!tez) return { ok: false, sebep: "yok", mesaj: "Thesis not found." };
   const satir: TezGunluk = {
     date: metin(kayit.date).trim() || bugunYMD(),
-    imp: metin(kayit.imp) || 'z',
+    imp: metin(kayit.imp) || "z",
     note: not,
   };
   const yazildi = await tezlerDepo.yaz(
@@ -1385,15 +1534,20 @@ export async function tezGunlukEkle(
         : t,
     ),
   );
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
-export async function tezGunlukSil(id: string, sira: number): Promise<YazSonuc> {
+export async function tezGunlukSil(
+  id: string,
+  sira: number,
+): Promise<YazSonuc> {
   const tezler = tezlerDepo.al();
   const tez = tezler.find((t) => t.id === id);
-  if (!tez) return { ok: false, sebep: 'yok', mesaj: 'Tez bulunamadı.' };
+  if (!tez) return { ok: false, sebep: "yok", mesaj: "Thesis not found." };
   if (sira < 0 || sira >= tez.log.length) {
-    return { ok: false, sebep: 'yok', mesaj: 'Günlük satırı bulunamadı.' };
+    return { ok: false, sebep: "yok", mesaj: "Journal entry not found." };
   }
   const yazildi = await tezlerDepo.yaz(
     tezler.map((t) =>
@@ -1402,7 +1556,9 @@ export async function tezGunlukSil(id: string, sira: number): Promise<YazSonuc> 
         : t,
     ),
   );
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
 // ---------------------------------------------------------------------
@@ -1416,8 +1572,10 @@ export async function tezGunlukSil(id: string, sira: number): Promise<YazSonuc> 
 // ---------------------------------------------------------------------
 
 export function nakitBakiye(paraBirimi: string): number | null {
-  const pb = metin(paraBirimi).toUpperCase() || 'TRY';
-  const kalem = sepetDepo.al().find((h) => h.cls === 'cash' && (h.symbol || 'TRY').toUpperCase() === pb);
+  const pb = metin(paraBirimi).toUpperCase() || "TRY";
+  const kalem = sepetDepo
+    .al()
+    .find((h) => h.cls === "cash" && (h.symbol || "TRY").toUpperCase() === pb);
   // Kalem YOKSA `null` ("girilmemiş"), kalem varsa `qty` olduğu gibi —
   // `0` bakiye ile "bakiye girilmemiş" AYNI ŞEY DEĞİL.
   return kalem ? kalem.qty : null;
@@ -1427,59 +1585,85 @@ export function nakitBakiye(paraBirimi: string): number | null {
 //  12. SINIRLI EKLEME YARDIMCILARI — web'in sınırları, SEBEPLE
 // ---------------------------------------------------------------------
 
-export async function kiyasaEkle(hamSembol: string, pazar?: string): Promise<YazSonuc> {
+export async function kiyasaEkle(
+  hamSembol: string,
+  pazar?: string,
+): Promise<YazSonuc> {
   const sembol = sembolNormal(hamSembol);
-  if (!sembol) return { ok: false, sebep: 'bos', mesaj: 'Sembol yazılmadı.' };
+  if (!sembol) return { ok: false, sebep: "bos", mesaj: "No ticker entered." };
   const mevcut = kiyasDepo.al();
   const mkt = metin(pazar) || pazarOf(sembol);
   if (mevcut.some((i) => i.symbol === sembol && i.market === mkt)) {
-    return { ok: false, sebep: 'zaten_var', mesaj: sembol + ' kıyas setinde zaten var.' };
+    return {
+      ok: false,
+      sebep: "zaten_var",
+      mesaj: sembol + " is already in the compare set.",
+    };
   }
   if (mevcut.length >= AZAMI_KIYAS) {
     return {
       ok: false,
-      sebep: 'dolu',
+      sebep: "dolu",
       mesaj:
-        'Karşılaştır bölümündeki ' +
+        "All " +
         AZAMI_KIYAS +
-        ' slotun hepsi dolu — yeni sembol eklemek için önce birini çıkar.',
+        " Compare slots are full — remove one to add a new ticker.",
     };
   }
-  const yazildi = await kiyasDepo.yaz([...mevcut, { symbol: sembol, market: mkt, query: sembol }]);
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  const yazildi = await kiyasDepo.yaz([
+    ...mevcut,
+    { symbol: sembol, market: mkt, query: sembol },
+  ]);
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
 /** Son aramalar: en yeni başa, sınır 12 (app.js:2174). Yineleme taşınır. */
-export async function aramaHatirla(hamSembol: string, pazar?: string): Promise<YazSonuc> {
+export async function aramaHatirla(
+  hamSembol: string,
+  pazar?: string,
+): Promise<YazSonuc> {
   const sembol = sembolNormal(hamSembol);
-  if (!sembol) return { ok: false, sebep: 'bos', mesaj: 'Sembol yazılmadı.' };
+  if (!sembol) return { ok: false, sebep: "bos", mesaj: "No ticker entered." };
   const mkt = metin(pazar) || pazarOf(sembol);
-  const kalan = aramalarDepo.al().filter((x) => !(x.symbol === sembol && x.market === mkt));
+  const kalan = aramalarDepo
+    .al()
+    .filter((x) => !(x.symbol === sembol && x.market === mkt));
   const yazildi = await aramalarDepo.yaz(
     [{ symbol: sembol, market: mkt }, ...kalan].slice(0, AZAMI_ARAMA),
   );
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
 export async function gostergeEkle(gosterge: Gosterge): Promise<YazSonuc> {
   const suzuk = gostergeSuz(gosterge);
-  if (!suzuk) return { ok: false, sebep: 'bos', mesaj: 'Gösterge tanınmadı.' };
+  if (!suzuk)
+    return { ok: false, sebep: "bos", mesaj: "Indicator not recognized." };
   const mevcut = gostergelerDepo.al();
   if (mevcut.some((g) => g.id === suzuk.id)) {
-    return { ok: false, sebep: 'zaten_var', mesaj: suzuk.label + ' şeritte zaten var.' };
+    return {
+      ok: false,
+      sebep: "zaten_var",
+      mesaj: suzuk.label + " is already in the strip.",
+    };
   }
   if (mevcut.length >= AZAMI_GOSTERGE) {
     return {
       ok: false,
-      sebep: 'dolu',
+      sebep: "dolu",
       mesaj:
-        'Şeritte en çok ' +
+        "The strip can hold at most " +
         AZAMI_GOSTERGE +
-        ' özel gösterge var olabilir — önce birini kaldır.',
+        " custom indicators — remove one first.",
     };
   }
   const yazildi = await gostergelerDepo.yaz([...mevcut, suzuk]);
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
 /**
@@ -1502,31 +1686,49 @@ export async function gostergeEkle(gosterge: Gosterge): Promise<YazSonuc> {
  */
 export async function gostergeCikar(id: string): Promise<YazSonuc> {
   const kimlik = metin(id);
-  if (!kimlik) return { ok: false, sebep: 'bos', mesaj: 'Gösterge kimliği gerekli.' };
+  if (!kimlik)
+    return { ok: false, sebep: "bos", mesaj: "Indicator ID required." };
   const mevcut = gostergelerDepo.al();
   const kayit = mevcut.find((g) => g.id === kimlik);
-  if (!kayit) return { ok: false, sebep: 'yok', mesaj: 'Gösterge şeritte bulunamadı.' };
-  const yazildi = await gostergelerDepo.yaz(mevcut.filter((g) => g.id !== kimlik));
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  if (!kayit)
+    return {
+      ok: false,
+      sebep: "yok",
+      mesaj: "Indicator not found in the strip.",
+    };
+  const yazildi = await gostergelerDepo.yaz(
+    mevcut.filter((g) => g.id !== kimlik),
+  );
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
 /** Hamle günlüğüne satır. Sınır 500 (app.js:2246): en ESKİ satır düşer. */
-export async function hamleEkle(hamle: Omit<Hamle, 'id' | 'ts'> & Partial<Pick<Hamle, 'id' | 'ts'>>): Promise<YazSonuc> {
+export async function hamleEkle(
+  hamle: Omit<Hamle, "id" | "ts"> & Partial<Pick<Hamle, "id" | "ts">>,
+): Promise<YazSonuc> {
   const kayit = hamleSuz({
     ...hamle,
-    id: hamle.id || kimlikUret('m'),
+    id: hamle.id || kimlikUret("m"),
     ts: hamle.ts || new Date().toISOString(),
   });
-  if (!kayit) return { ok: false, sebep: 'bos', mesaj: 'Hamle kaydı tanınmadı.' };
+  if (!kayit)
+    return { ok: false, sebep: "bos", mesaj: "Move record not recognized." };
   const mevcut = hamlelerDepo.al();
-  const yazildi = await hamlelerDepo.yaz([...mevcut, kayit].slice(-AZAMI_HAMLE));
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  const yazildi = await hamlelerDepo.yaz(
+    [...mevcut, kayit].slice(-AZAMI_HAMLE),
+  );
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
 /** Günlük sepet anlık görüntüsü. Aynı güne İKİNCİ kayıt yazılmaz (app.js:2589). */
 export async function gecmisKaydet(kayit: SepetGecmisKaydi): Promise<YazSonuc> {
   const suzuk = gecmisSuz(kayit);
-  if (!suzuk) return { ok: false, sebep: 'bos', mesaj: 'Geçmiş kaydı tanınmadı.' };
+  if (!suzuk)
+    return { ok: false, sebep: "bos", mesaj: "History record not recognized." };
   const mevcut = [...sepetGecmisDepo.al()];
   if (mevcut.length && mevcut[mevcut.length - 1].date === suzuk.date) {
     mevcut[mevcut.length - 1] = suzuk;
@@ -1534,7 +1736,9 @@ export async function gecmisKaydet(kayit: SepetGecmisKaydi): Promise<YazSonuc> {
     mevcut.push(suzuk);
   }
   const yazildi = await sepetGecmisDepo.yaz(mevcut.slice(-AZAMI_GECMIS));
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
 // ---------------------------------------------------------------------
@@ -1599,36 +1803,49 @@ export type SepetGirdi = {
 
 export async function sepeteEkle(girdi: SepetGirdi): Promise<YazSonuc> {
   const cls = sinifSuz(girdi.cls);
-  if (!cls) return { ok: false, sebep: 'bos', mesaj: 'Varlık sınıfı tanınmadı.' };
+  if (!cls)
+    return { ok: false, sebep: "bos", mesaj: "Asset class not recognized." };
   // NAKİT BU KAPIDAN GİRMEZ: web'de de ayrı kod yolu var (`adjustCash`),
   // çünkü nakdin adedi BAKİYE ve maliyeti her zaman 1.
-  if (cls === 'cash') {
-    return { ok: false, sebep: 'bos', mesaj: 'Nakit bakiyesi nakit kartından girilir.' };
+  if (cls === "cash") {
+    return {
+      ok: false,
+      sebep: "bos",
+      mesaj: "Cash balance is entered on the cash card.",
+    };
   }
   const symbol = sembolNormal(girdi.symbol);
   const name = metin(girdi.name) || symbol;
-  if (!symbol && !name) return { ok: false, sebep: 'bos', mesaj: 'Sembol ya da ad gerekli.' };
+  if (!symbol && !name)
+    return { ok: false, sebep: "bos", mesaj: "Sembol ya da ad gerekli." };
 
   const qty = sayiVeyaNull(girdi.qty);
   if (qty == null || qty <= 0) {
-    return { ok: false, sebep: 'bos', mesaj: 'Adet sıfırdan büyük bir sayı olmalı.' };
+    return {
+      ok: false,
+      sebep: "bos",
+      mesaj: "Quantity must be a number greater than zero.",
+    };
   }
   const cost = sayiVeyaNull(girdi.cost);
   if (cost == null || cost < 0) {
-    return { ok: false, sebep: 'bos', mesaj: 'Maliyet bir sayı olmalı.' };
+    return { ok: false, sebep: "bos", mesaj: "Cost must be a number." };
   }
 
   const mevcut = sepetDepo.al();
   if (mevcut.length >= AZAMI_SEPET) {
     return {
       ok: false,
-      sebep: 'dolu',
-      mesaj: 'Sepette en çok ' + AZAMI_SEPET + ' kalem olabilir — önce birini çıkar.',
+      sebep: "dolu",
+      mesaj:
+        "The basket can hold at most " +
+        AZAMI_SEPET +
+        " items — remove one first.",
     };
   }
 
   const kalem = sepetSuz({
-    id: kimlikUret('b'),
+    id: kimlikUret("b"),
     cls,
     symbol,
     cgId: girdi.cgId ?? null,
@@ -1637,21 +1854,22 @@ export async function sepeteEkle(girdi: SepetGirdi): Promise<YazSonuc> {
     emoji: metin(girdi.emoji),
     qty,
     cost,
-    costCur: metin(girdi.costCur).toUpperCase() || 'TRY',
+    costCur: metin(girdi.costCur).toUpperCase() || "TRY",
     addDate: new Date().toISOString(),
     // AĞ YOK: web burada canlı fiyat yazıyor, biz ÖLÇMEDİK -> `null`.
     addPrice: null,
     manualPrice: sayiVeyaNull(girdi.manualPrice),
   });
-  if (!kalem) return { ok: false, sebep: 'bos', mesaj: 'Sepet kalemi tanınmadı.' };
+  if (!kalem)
+    return { ok: false, sebep: "bos", mesaj: "Basket item not recognized." };
 
   const yazildi = await sepetDepo.yaz([...mevcut, kalem]);
-  if (!yazildi) return { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  if (!yazildi) return { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 
   // GÜNLÜK YAZILAMAZSA EKLEME GERİ ALINMAZ: kalem sepette DURUYOR ve
   // kullanıcı onu görüyor; sessizce geri almak gördüğü şeyi silmek olurdu.
   await hamleEkle({
-    type: 'add',
+    type: "add",
     cls,
     symbol,
     name,
@@ -1670,16 +1888,17 @@ export async function sepeteEkle(girdi: SepetGirdi): Promise<YazSonuc> {
 
 export async function sepettenCikar(id: string): Promise<YazSonuc> {
   const kimlik = metin(id);
-  if (!kimlik) return { ok: false, sebep: 'bos', mesaj: 'Kalem kimliği gerekli.' };
+  if (!kimlik) return { ok: false, sebep: "bos", mesaj: "Item ID required." };
   const mevcut = sepetDepo.al();
   const kalem = mevcut.find((h) => h.id === kimlik);
-  if (!kalem) return { ok: false, sebep: 'yok', mesaj: 'Kalem sepette bulunamadı.' };
+  if (!kalem)
+    return { ok: false, sebep: "yok", mesaj: "Item not found in basket." };
 
   const yazildi = await sepetDepo.yaz(mevcut.filter((h) => h.id !== kimlik));
-  if (!yazildi) return { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  if (!yazildi) return { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 
   await hamleEkle({
-    type: 'remove',
+    type: "remove",
     cls: kalem.cls,
     symbol: kalem.symbol,
     name: kalem.name,
@@ -1704,15 +1923,24 @@ export async function sepettenCikar(id: string): Promise<YazSonuc> {
  * Nakit bakiyesini HEDEF değere kurar (web: `setCash`, app.js:3404).
  * Fark `adjustCash` gibi hamle günlüğüne düşer; eksi bakiye yok.
  */
-export async function nakitAyarla(paraBirimi: string, hedef: number): Promise<YazSonuc> {
-  const pb = metin(paraBirimi).toUpperCase() || 'TRY';
+export async function nakitAyarla(
+  paraBirimi: string,
+  hedef: number,
+): Promise<YazSonuc> {
+  const pb = metin(paraBirimi).toUpperCase() || "TRY";
   const yeni = sayiVeyaNull(hedef);
   if (yeni == null || yeni < 0) {
-    return { ok: false, sebep: 'bos', mesaj: 'Bakiye sıfır ya da daha büyük bir sayı olmalı.' };
+    return {
+      ok: false,
+      sebep: "bos",
+      mesaj: "Balance must be zero or greater.",
+    };
   }
 
   const mevcut = sepetDepo.al();
-  const dizin = mevcut.findIndex((h) => h.cls === 'cash' && (h.symbol || 'TRY').toUpperCase() === pb);
+  const dizin = mevcut.findIndex(
+    (h) => h.cls === "cash" && (h.symbol || "TRY").toUpperCase() === pb,
+  );
   // `null` = "hiç girilmemiş"; farkı HEDEFİN KENDİSİ yapar, `0`dan
   // farkını almak girilmemiş bakiyeyi `0` saymak olurdu.
   const onceki = dizin >= 0 ? mevcut[dizin].qty : null;
@@ -1726,20 +1954,23 @@ export async function nakitAyarla(paraBirimi: string, hedef: number): Promise<Ya
     if (mevcut.length >= AZAMI_SEPET) {
       return {
         ok: false,
-        sebep: 'dolu',
-        mesaj: 'Sepette en çok ' + AZAMI_SEPET + ' kalem olabilir — önce birini çıkar.',
+        sebep: "dolu",
+        mesaj:
+          "The basket can hold at most " +
+          AZAMI_SEPET +
+          " items — remove one first.",
       };
     }
     const kalem = sepetSuz({
-      id: kimlikUret('c'),
-      cls: 'cash',
+      id: kimlikUret("c"),
+      cls: "cash",
       symbol: pb,
       cgId: null,
       // Web `CASH_NAME` ile yalnız TRY/USD adlandırıyor (app.js:3380);
       // burada para birimi kodu EKLENİYOR, uydurma ad yok.
-      name: 'Nakit ' + pb,
+      name: "Nakit " + pb,
       unit: null,
-      emoji: '💵',
+      emoji: "💵",
       qty: yeni,
       cost: 1,
       costCur: pb,
@@ -1748,25 +1979,26 @@ export async function nakitAyarla(paraBirimi: string, hedef: number): Promise<Ya
       addPrice: 1,
       manualPrice: null,
     });
-    if (!kalem) return { ok: false, sebep: 'bos', mesaj: 'Nakit kalemi tanınmadı.' };
+    if (!kalem)
+      return { ok: false, sebep: "bos", mesaj: "Cash item not recognized." };
     sonraki.push(kalem);
   }
 
   const yazildi = await sepetDepo.yaz(sonraki);
-  if (!yazildi) return { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  if (!yazildi) return { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 
   await hamleEkle({
-    type: fark >= 0 ? 'add' : 'remove',
-    cls: 'cash',
+    type: fark >= 0 ? "add" : "remove",
+    cls: "cash",
     symbol: pb,
-    name: 'Nakit ' + pb,
-    emoji: '💵',
+    name: "Nakit " + pb,
+    emoji: "💵",
     qty: Math.abs(fark),
     price: 1,
     cur: pb,
     // TL'de birim 1 olduğu için değişim miktarı TL cinsinden KENDİSİ;
     // başka para biriminde kur ÖLÇMEDİĞİMİZ için `null`.
-    valTRY: pb === 'TRY' ? Math.abs(fark) : null,
+    valTRY: pb === "TRY" ? Math.abs(fark) : null,
     pl: null,
     holdingId: dizin >= 0 ? mevcut[dizin].id : null,
     before: onceki,
@@ -1799,7 +2031,7 @@ export async function nakitAyarla(paraBirimi: string, hedef: number): Promise<Ya
 // ---------------------------------------------------------------------
 
 /** Native'e ÖZEL anahtar — webde karşılığı yok (bkz. yukarıdaki not). */
-export const SENKRON_ANAHTAR = 'sb:senkron';
+export const SENKRON_ANAHTAR = "sb:senkron";
 
 export type SenkronAyar = {
   /** `/api/watchlist` paylaşılan sırrı. BOŞ dizgi = senkron kapalı. */
@@ -1816,20 +2048,20 @@ export type SenkronAyar = {
  * yeniden yazılmadı.
  */
 function senkronSuz(ham: unknown): { deger: SenkronAyar; budandi: boolean } {
-  const bos: SenkronAyar = { kod: '', sonYazma: null };
-  if (!ham || typeof ham !== 'object' || Array.isArray(ham)) {
+  const bos: SenkronAyar = { kod: "", sonYazma: null };
+  if (!ham || typeof ham !== "object" || Array.isArray(ham)) {
     return { deger: bos, budandi: ham != null };
   }
   const o = ham as Record<string, unknown>;
-  const hamKod = typeof o.kod === 'string' ? o.kod.trim() : '';
-  const kod = hamKod && WATCHLIST_CODE_BICIM.test(hamKod) ? hamKod : '';
+  const hamKod = typeof o.kod === "string" ? o.kod.trim() : "";
+  const kod = hamKod && WATCHLIST_CODE_BICIM.test(hamKod) ? hamKod : "";
   const zaman = sayiVeyaNull(o.sonYazma);
   return { deger: { kod, sonYazma: zaman }, budandi: Boolean(hamKod) && !kod };
 }
 
 export const senkronDepo = turYap<SenkronAyar>(
   SENKRON_ANAHTAR,
-  () => ({ kod: '', sonYazma: null }),
+  () => ({ kod: "", sonYazma: null }),
   senkronSuz,
 );
 
@@ -1853,17 +2085,20 @@ export function useSenkronHazir(): boolean {
  */
 export async function senkronKodYaz(ham: string): Promise<YazSonuc> {
   const kod = metin(ham).trim();
-  if (kod !== '' && !WATCHLIST_CODE_BICIM.test(kod)) {
+  if (kod !== "" && !WATCHLIST_CODE_BICIM.test(kod)) {
     return {
       ok: false,
-      sebep: 'bos',
-      mesaj: 'Senkron kodu geçersiz: 4-40 karakter, harf/rakam/alt çizgi/kısa çizgi.',
+      sebep: "bos",
+      mesaj:
+        "Invalid sync code: 4–40 characters, letters/digits/underscore/hyphen.",
     };
   }
   const onceki = senkronDepo.al();
   const sonYazma = kod === onceki.kod ? onceki.sonYazma : null;
   const yazildi = await senkronDepo.yaz({ kod, sonYazma });
-  return yazildi ? { ok: true } : { ok: false, sebep: 'yazilamadi', mesaj: YAZILAMADI };
+  return yazildi
+    ? { ok: true }
+    : { ok: false, sebep: "yazilamadi", mesaj: YAZILAMADI };
 }
 
 /** Ucun döndürdüğü `updatedAt`i saklar. Kodu DEĞİŞTİRMEZ. */
@@ -1875,7 +2110,7 @@ export async function senkronZamanYaz(zaman: number): Promise<boolean> {
 
 export type BildirimEvreni = {
   /** Uca gidecek kayıtlar. BOŞ dizi = ölçüldü, gönderilecek sembol yok. */
-  kayitlar: { symbol: string; market: 'BIST' | 'US'; query: string }[];
+  kayitlar: { symbol: string; market: "BIST" | "US"; query: string }[];
   /** Bildirimi AÇIK liste sayısı. */
   liste: number;
   /** `notify === false` olduğu için atlanan liste sayısı. */
@@ -1899,7 +2134,7 @@ export type BildirimEvreni = {
  */
 export function bildirimEvreni(): BildirimEvreni {
   const gorulen = new Set<string>();
-  const kayitlar: BildirimEvreni['kayitlar'] = [];
+  const kayitlar: BildirimEvreni["kayitlar"] = [];
   let liste = 0;
   let kapali = 0;
   let tekrar = 0;
@@ -1911,11 +2146,11 @@ export function bildirimEvreni(): BildirimEvreni {
     }
     liste += 1;
     for (const oge of kayit.items) {
-      if (oge.market !== 'BIST' && oge.market !== 'US') {
+      if (oge.market !== "BIST" && oge.market !== "US") {
         pazarsiz += 1;
         continue;
       }
-      const anahtar = oge.market + ':' + oge.symbol;
+      const anahtar = oge.market + ":" + oge.symbol;
       if (gorulen.has(anahtar)) {
         tekrar += 1;
         continue;
@@ -1952,7 +2187,7 @@ export function bildirimEvreni(): BildirimEvreni {
 // ---------------------------------------------------------------------
 
 /** İznin ÖLÇÜLEN hâli. 'bilinmiyor' = henüz sorulmadı. */
-export type PushIzin = 'bilinmiyor' | 'verildi' | 'reddedildi';
+export type PushIzin = "bilinmiyor" | "verildi" | "reddedildi";
 
 export type PushDurum = {
   /** Bu cihazın Expo push jetonu. `null` = alınamadı/alınmadı. */
@@ -1965,7 +2200,12 @@ export type PushDurum = {
   ts: string | null;
 };
 
-const PUSH_BOS: PushDurum = { jeton: null, platform: null, izin: 'bilinmiyor', ts: null };
+const PUSH_BOS: PushDurum = {
+  jeton: null,
+  platform: null,
+  izin: "bilinmiyor",
+  ts: null,
+};
 
 /**
  * Kayıt süzgeci. Jetonun BİÇİMİ burada doğrulanmıyor (uç kendi
@@ -1978,30 +2218,36 @@ function pushSuz(ham: unknown): { deger: PushDurum; budandi: boolean } {
     return { deger: PUSH_BOS, budandi: ham != null };
   }
   const o = ham as Record<string, unknown>;
-  const hamJeton = typeof o.jeton === 'string' ? o.jeton.trim() : '';
-  const hamPlatform = typeof o.platform === 'string' ? o.platform.trim() : '';
-  const hamIzin = typeof o.izin === 'string' ? o.izin : '';
+  const hamJeton = typeof o.jeton === "string" ? o.jeton.trim() : "";
+  const hamPlatform = typeof o.platform === "string" ? o.platform.trim() : "";
+  const hamIzin = typeof o.izin === "string" ? o.izin : "";
   const izin: PushIzin =
-    hamIzin === 'verildi' || hamIzin === 'reddedildi' || hamIzin === 'bilinmiyor'
+    hamIzin === "verildi" ||
+    hamIzin === "reddedildi" ||
+    hamIzin === "bilinmiyor"
       ? hamIzin
-      : 'bilinmiyor';
-  const hamTs = typeof o.ts === 'string' ? o.ts.trim() : '';
+      : "bilinmiyor";
+  const hamTs = typeof o.ts === "string" ? o.ts.trim() : "";
   const budandi =
-    (o.jeton != null && hamJeton === '') ||
+    (o.jeton != null && hamJeton === "") ||
     (o.izin != null && hamIzin !== izin) ||
-    (o.ts != null && hamTs === '');
+    (o.ts != null && hamTs === "");
   return {
     deger: {
-      jeton: hamJeton === '' ? null : hamJeton,
-      platform: hamPlatform === '' ? null : hamPlatform,
+      jeton: hamJeton === "" ? null : hamJeton,
+      platform: hamPlatform === "" ? null : hamPlatform,
       izin,
-      ts: hamTs === '' ? null : hamTs,
+      ts: hamTs === "" ? null : hamTs,
     },
     budandi,
   };
 }
 
-export const pushDepo = turYap<PushDurum>(ANAHTARLAR.push, () => ({ ...PUSH_BOS }), pushSuz);
+export const pushDepo = turYap<PushDurum>(
+  ANAHTARLAR.push,
+  () => ({ ...PUSH_BOS }),
+  pushSuz,
+);
 
 /** Kaydı cihazdan okur. `depoBaslat` bunu ÇAĞIRMIYOR (web türü değil). */
 export function pushYukle(): Promise<PushDurum> {
@@ -2039,14 +2285,14 @@ export async function pushJetonYaz(
 ): Promise<boolean> {
   const mevcut = pushDepo.al();
   const temiz = metin(jeton).trim();
-  if (temiz === '') {
+  if (temiz === "") {
     return pushDepo.yaz({ ...mevcut, jeton: null, platform: null, ts: null });
   }
   return pushDepo.yaz({
     ...mevcut,
     jeton: temiz,
     platform: metin(platform).trim() || null,
-    ts: ts == null || ts.trim() === '' ? null : ts.trim(),
+    ts: ts == null || ts.trim() === "" ? null : ts.trim(),
   });
 }
 
@@ -2070,12 +2316,12 @@ export async function pushJetonYaz(
 //  profil YOK sayılır — ölçülmeyen şey varsayılmaz.
 // ---------------------------------------------------------------------
 
-export type ProfilVade = 'gunici' | 'kisa' | 'orta' | 'uzun';
-export type ProfilDeneyim = 'yeni' | 'orta' | 'deneyimli';
-export type ProfilDusus = 'hepsi' | 'birKismi' | 'beklerim' | 'eklerim';
-export type ProfilTakip = 'gunluk' | 'haftalik' | 'aylik';
-export type ProfilPazar = 'bist' | 'abd' | 'kripto' | 'metal';
-export type ProfilBildirim = 'liste' | 'gundem';
+export type ProfilVade = "gunici" | "kisa" | "orta" | "uzun";
+export type ProfilDeneyim = "yeni" | "orta" | "deneyimli";
+export type ProfilDusus = "hepsi" | "birKismi" | "beklerim" | "eklerim";
+export type ProfilTakip = "gunluk" | "haftalik" | "aylik";
+export type ProfilPazar = "bist" | "abd" | "kripto" | "metal";
+export type ProfilBildirim = "liste" | "gundem";
 
 export type Profil = {
   /** Kayıt şeması sürümü. Soru kümesi değişirse artar. */
@@ -2112,16 +2358,35 @@ const PROFIL_BOS: Profil = {
   bildirimler: [],
 };
 
-const PROFIL_VADELER: readonly ProfilVade[] = ['gunici', 'kisa', 'orta', 'uzun'];
-const PROFIL_DENEYIMLER: readonly ProfilDeneyim[] = ['yeni', 'orta', 'deneyimli'];
-const PROFIL_DUSUSLER: readonly ProfilDusus[] = ['hepsi', 'birKismi', 'beklerim', 'eklerim'];
-const PROFIL_TAKIPLER: readonly ProfilTakip[] = ['gunluk', 'haftalik', 'aylik'];
-const PROFIL_PAZARLAR: readonly ProfilPazar[] = ['bist', 'abd', 'kripto', 'metal'];
-const PROFIL_BILDIRIMLER: readonly ProfilBildirim[] = ['liste', 'gundem'];
+const PROFIL_VADELER: readonly ProfilVade[] = [
+  "gunici",
+  "kisa",
+  "orta",
+  "uzun",
+];
+const PROFIL_DENEYIMLER: readonly ProfilDeneyim[] = [
+  "yeni",
+  "orta",
+  "deneyimli",
+];
+const PROFIL_DUSUSLER: readonly ProfilDusus[] = [
+  "hepsi",
+  "birKismi",
+  "beklerim",
+  "eklerim",
+];
+const PROFIL_TAKIPLER: readonly ProfilTakip[] = ["gunluk", "haftalik", "aylik"];
+const PROFIL_PAZARLAR: readonly ProfilPazar[] = [
+  "bist",
+  "abd",
+  "kripto",
+  "metal",
+];
+const PROFIL_BILDIRIMLER: readonly ProfilBildirim[] = ["liste", "gundem"];
 
 /** Kümeye ait mi? Değilse `null` — uydurulmuş varsayılan YOK. */
 function kumeden<T extends string>(ham: unknown, kume: readonly T[]): T | null {
-  if (typeof ham !== 'string') return null;
+  if (typeof ham !== "string") return null;
   return (kume as readonly string[]).includes(ham) ? (ham as T) : null;
 }
 
@@ -2149,11 +2414,11 @@ function profilSuz(ham: unknown): { deger: Profil; budandi: boolean } {
   const bildirimler = kumeDizi(o.bildirimler, PROFIL_BILDIRIMLER);
   const temalar = Array.isArray(o.temalar)
     ? o.temalar
-        .filter((x): x is string => typeof x === 'string' && x.trim() !== '')
+        .filter((x): x is string => typeof x === "string" && x.trim() !== "")
         .map((x) => x.trim())
         .filter((x, i, d) => d.indexOf(x) === i)
     : [];
-  const hamTs = typeof o.ts === 'string' ? o.ts.trim() : '';
+  const hamTs = typeof o.ts === "string" ? o.ts.trim() : "";
   const budandi =
     (o.deneyim != null && deneyim == null) ||
     (o.vade != null && vade == null) ||
@@ -2161,13 +2426,17 @@ function profilSuz(ham: unknown): { deger: Profil; budandi: boolean } {
     (o.takip != null && takip == null) ||
     (Array.isArray(o.pazarlar) && o.pazarlar.length !== pazarlar.length) ||
     (Array.isArray(o.temalar) && o.temalar.length !== temalar.length) ||
-    (Array.isArray(o.bildirimler) && o.bildirimler.length !== bildirimler.length);
+    (Array.isArray(o.bildirimler) &&
+      o.bildirimler.length !== bildirimler.length);
   return {
     deger: {
-      surum: typeof o.surum === 'number' && Number.isFinite(o.surum) ? o.surum : PROFIL_SURUM,
+      surum:
+        typeof o.surum === "number" && Number.isFinite(o.surum)
+          ? o.surum
+          : PROFIL_SURUM,
       tamamlandi: o.tamamlandi === true,
       atlandi: o.atlandi === true,
-      ts: hamTs === '' ? null : hamTs,
+      ts: hamTs === "" ? null : hamTs,
       deneyim,
       vade,
       dusus,
@@ -2208,7 +2477,10 @@ export function profilKararVerildiMi(p: Profil): boolean {
 }
 
 /** Tüm yanıtları yazar. `ts` ÇAĞIRANDAN gelir (cihaz saati). */
-export function profilYaz(yanitlar: Partial<Profil>, ts: string | null): Promise<boolean> {
+export function profilYaz(
+  yanitlar: Partial<Profil>,
+  ts: string | null,
+): Promise<boolean> {
   const mevcut = profilDepo.al();
   return profilDepo.yaz({
     ...mevcut,
@@ -2233,7 +2505,7 @@ export function profilSifirla(): Promise<boolean> {
  * (`orta`) — uydurma değil, bugün zaten kullanılan değer.
  */
 export function profilVade(p: Profil): ProfilVade {
-  return p.vade ?? 'orta';
+  return p.vade ?? "orta";
 }
 
 // Bilgi amaçlıdır, yatırım tavsiyesi değildir.

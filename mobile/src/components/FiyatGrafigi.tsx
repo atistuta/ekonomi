@@ -278,9 +278,7 @@ function cizimHesapla(mumlar: Mum[], genislik: number): Cizim | null {
   let enAz = Infinity;
   let enCok = -Infinity;
   for (const m of noktalar) {
-    const degerler = mumCiz
-      ? [m.close, m.open, m.high, m.low].filter(say)
-      : [m.close];
+    const degerler = mumCiz ? [m.close, m.open, m.high, m.low].filter(say) : [m.close];
     for (const v of degerler) {
       if (v < enAz) enAz = v;
       if (v > enCok) enCok = v;
@@ -524,8 +522,8 @@ export function FiyatGrafigi({
 
   return (
     <Card
-      title="Fiyat grafiği"
-      subtitle={sembol + ' · ' + (cizim?.mumlar ? 'mum serisi' : 'kapanış serisi') + ' · /api/chart'}
+      title="Price chart"
+      subtitle={sembol + ' · ' + (cizim?.mumlar ? 'candles' : 'closes') + ' · /api/chart'}
       right={
         cizim ? (
           <Pill
@@ -542,7 +540,7 @@ export function FiyatGrafigi({
         <>
           <SkeletonChart height={GRAFIK_YUKSEKLIK} />
           <Text style={[type.micro, { color: colors.textFaint, marginTop: space.sm }]}>
-            Fiyat serisi ölçülüyor…
+            Loading price series…
           </Text>
         </>
       ) : null}
@@ -561,7 +559,7 @@ export function FiyatGrafigi({
           yenile={yenile}
           sekil="grafik"
           kartsiz
-          bosMetin="Bir sembol seç; seri o zaman istenecek."
+          bosMetin="Pick a ticker to load its series."
         />
       ) : null}
 
@@ -569,9 +567,9 @@ export function FiyatGrafigi({
         <>
           {olcumEksik(veri) ? (
             <View style={styles.rozet}>
-              <Pill label="ölçüm eksik" tone="vurgu" glyph={null} size="sm" />
+              <Pill label="incomplete" tone="vurgu" glyph={null} size="sm" />
               <Text style={[type.micro, { color: colors.textFaint, flex: 1 }]}>
-                Seri eksik tamamlandı — grafik bu turda gelen mumları gösteriyor.
+                Series incomplete — chart shows the candles received.
               </Text>
             </View>
           ) : null}
@@ -580,9 +578,9 @@ export function FiyatGrafigi({
             // 200 + boş seri: VERİ CEVABI. "Yeniden dene" YOK — aynı
             // boş sonuç gelir. Sebep tahmin EDİLMEZ, olasılık söylenir.
             <>
-              <Pill label="veri yok" tone="neutral" glyph={null} size="sm" />
+              <Pill label="no data" tone="neutral" glyph={null} size="sm" />
               <Text style={[type.small, { color: colors.textDim, marginTop: space.sm }]}>
-                {'Bu aralıkta (' + aralik + ') mum yok. Motor ölçtü; seri boş döndü.'}
+                {'No candles in this range (' + aralik + '). The series came back empty.'}
               </Text>
             </>
           ) : !cizim ? (
@@ -591,8 +589,8 @@ export function FiyatGrafigi({
             <View onLayout={olc} style={styles.tuval}>
               <Text style={[type.small, { color: colors.textDim }]}>
                 {veri.adet === 1
-                  ? 'Tek mum geldi — çizgi için en az iki kapanış gerekiyor.'
-                  : 'Çizim alanı ölçülüyor…'}
+                  ? 'Only one candle — a line needs at least two closes.'
+                  : 'Measuring chart area…'}
               </Text>
             </View>
           ) : (
@@ -603,25 +601,25 @@ export function FiyatGrafigi({
               {izMum ? (
                 <View style={styles.kunye}>
                   <Text style={[type.micro, numeric, { color: colors.text }]}>
-                    {tarih(izMum.time) + ' · Kap ' + formatPrice(izMum.close, kur)}
+                    {tarih(izMum.time) + ' · C ' + formatPrice(izMum.close, kur)}
                   </Text>
                   <Text style={[type.micro, numeric, { color: colors.textDim }]}>
-                    {'Aç ' +
+                    {'O ' +
                       formatPrice(say(izMum.open) ? izMum.open : null, kur) +
-                      ' · Yük ' +
+                      ' · H ' +
                       formatPrice(say(izMum.high) ? izMum.high : null, kur) +
-                      ' · Düş ' +
+                      ' · L ' +
                       formatPrice(say(izMum.low) ? izMum.low : null, kur)}
                   </Text>
                   <Text style={[type.micro, numeric, { color: colors.textFaint }]}>
                     {say(izMum.volume) && izMum.volume > 0
-                      ? 'Hacim ' + formatCompact(izMum.volume)
-                      : 'Hacim ölçülmedi'}
+                      ? 'Vol ' + formatCompact(izMum.volume)
+                      : 'Volume unavailable'}
                   </Text>
                 </View>
               ) : (
                 <Text style={[type.micro, { color: colors.textFaint }]}>
-                  Grafiğe dokun ya da parmağını yatay kaydır — o mumun künyesi burada çıkar.
+                  Tap or drag across the chart to see a candle’s details here.
                 </Text>
               )}
 
@@ -633,14 +631,14 @@ export function FiyatGrafigi({
                     accessibilityLabel={
                       sembol +
                       ' ' +
-                      (cizim.mumlar ? 'mum grafiği' : 'kapanış grafiği') +
+                      (cizim.mumlar ? 'candlestick chart' : 'line chart') +
                       ', ' +
                       aralik +
                       ', ' +
                       sinyal.a11yLabel +
                       ', ' +
                       formatPercent(cizim.degisimYuzde) +
-                      (cizim.hacim ? ', hacim şeridi var' : ', hacim gelmedi')
+                      (cizim.hacim ? ', with volume' : ', no volume')
                     }>
                     <Defs>
                       <LinearGradient id={alanId} x1="0" y1="0" x2="0" y2="1">
@@ -792,10 +790,10 @@ export function FiyatGrafigi({
                   (yüksek/düşük), çizgi modunda kapanıştan geliyor. */}
               <View style={styles.yekseni}>
                 <Text style={[type.micro, numeric, { color: colors.textDim }]}>
-                  {'En çok ' + formatPrice(cizim.enCok, kur)}
+                  {'High ' + formatPrice(cizim.enCok, kur)}
                 </Text>
                 <Text style={[type.micro, numeric, { color: colors.textDim }]}>
-                  {'En az ' + formatPrice(cizim.enAz, kur)}
+                  {'Low ' + formatPrice(cizim.enAz, kur)}
                 </Text>
               </View>
 
@@ -811,39 +809,39 @@ export function FiyatGrafigi({
 
               <View style={styles.ozet}>
                 <Text style={[type.micro, numeric, { color: colors.textDim }]}>
-                  {'İlk ' + formatPrice(cizim.ilkKapanis, kur)}
+                  {'First ' + formatPrice(cizim.ilkKapanis, kur)}
                 </Text>
                 <Text style={[type.micro, numeric, { color: ton.fg }]}>
                   {sinyal.arrow + ' ' + sinyal.word}
                 </Text>
                 <Text style={[type.micro, numeric, { color: colors.textDim }]}>
-                  {'Son ' + formatPrice(cizim.sonKapanis, kur)}
+                  {'Last ' + formatPrice(cizim.sonKapanis, kur)}
                 </Text>
               </View>
 
               <Text style={[type.micro, numeric, { color: colors.textFaint }]}>
                 {veri.adet +
-                  ' mum · adım ' +
+                  ' candles · step ' +
                   veri.interval +
                   ' · ' +
-                  (cizim.mumlar ? 'mum gövdesi (dolu ▲ / içi boş ▼)' : 'kapanış fiyatı')}
+                  (cizim.mumlar ? 'candle bodies (filled ▲ / hollow ▼)' : 'close price')}
               </Text>
 
               {/* Eşik aşıldı: SESSİZ DÜŞÜŞ YOK, tek satırla söylenir. */}
               {cizim.kalabalik ? (
                 <Text style={[type.micro, { color: colors.textFaint }]}>
-                  {'Bu yoğunlukta (' +
+                  {'At this density (' +
                     cizim.noktalar.length +
-                    ' mum, eşik ' +
+                    ' candles, limit ' +
                     MUM_AZAMI +
-                    ') mum gövdesi okunmaz — kapanış çizgisine düşüldü.'}
+                    ') candles are unreadable — switched to a close line.'}
                 </Text>
               ) : null}
 
               {/* Hacim yoksa 0 çizilmez, söylenir. */}
               {!cizim.hacim ? (
                 <Text style={[type.micro, { color: colors.textFaint }]}>
-                  Hacim gelmedi — alt şerit çizilmedi.
+                  No volume data — volume strip not drawn.
                 </Text>
               ) : null}
 
@@ -851,9 +849,9 @@ export function FiyatGrafigi({
                   "grafiğin kendi hesabı" sanılmasın. */}
               {alimBandi || satimBandi ? (
                 <Text style={[type.micro, { color: colors.textFaint }]}>
-                  {(alimBandi ? 'Alım bandı' : '') +
-                    (alimBandi && satimBandi ? ' ve satım bandı' : satimBandi ? 'Satım bandı' : '') +
-                    ' şerit olarak çizildi — motorun planından geldi, grafik hesaplamadı.'}
+                  {(alimBandi ? 'Buy zone' : '') +
+                    (alimBandi && satimBandi ? ' and sell zone' : satimBandi ? 'Sell zone' : '') +
+                    ' drawn as a band — from the engine’s plan, not calculated by the chart.'}
                 </Text>
               ) : null}
 
