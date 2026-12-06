@@ -62,7 +62,7 @@ satirlar + basliklı Bugun · EN metinler. Acik kararlar: tasarim.md degil,
 sohbette soruldu (sekme etiketleri/_layout, font paketi, Bugun basligi
 kaynagi, kripto/BIST sil-gizle, tema ET saati, TR secici, 2028 tatil).
 
-## First light portu (2026-12-06) — commit bekliyor
+## First light portu (2026-12-06) — `6405714`, deploy edildi
 bugun.tsx tarih eyebrow ("SUNDAY, DEC 6" OLCULDU 390pt) · profil.tsx yeni ekran (yalniz
 "Profile and settings" dugmesiyle; dogrudan /profil -> / yonlenir) · arama.tsx cam hap + cipler.
 Kapilar: parity 0/29 · uretim 73 · uc-test 2558/90 (HEAD ile ayni, onceden) · nabiz-yon 40 ·
@@ -70,8 +70,10 @@ nabiz-alan 128 · motor-uret degisiklik yok · mobil tsc OK · dokunulan dosyala
 VIX karti prod'da "Invalid ticker" -> api/_girdi.js + api/chart.js deploy edilmeden normal.
 Ek tur: _layout.tsx cam sekme cubugu + RadarKart EN; kapilar ayni (uc-test 2558/90, fonksiyon 12).
 
-## Ad = PROcess (2026-12-06) — commit bekliyor
+## Ad = PROcess (2026-12-06) — `6405714`, deploy edildi (merge `a961161`)
 Gorunen "Sabah Bulteni" -> PROcess: index.html, manifest.json (name+short_name), app.js bildirim
 basliklari, gizlilik.html, destek.html. app.json name zaten PROcess. KASTEN DEGISMEYEN ic kimlikler:
 bundleId/package `com.sabahbulteni.app`, slug `sabah-bulteni` (EAS projectId'ye bagli), scheme,
 `day-starter.vercel.app` alan adi, sunucu UA dizgeleri. bundleId ASC kaydindan SONRA degismez -> karar kullanicinin.
+Deploy sonrasi OLCULDU: `/api/chart?symbol=^VIX` -> `vix` {son 21.67, bolge "yuksek", adet 23};
+/ ve /gizlilik basligi "PROcess". Push oncesi uzak 13 poller commit'i (yalniz worker/) merge ile alindi, rebase yok.
