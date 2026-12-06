@@ -74,19 +74,20 @@ import {
   SektorKart,
   TaramaKart,
   TemaKart,
+  TemaVitrini,
 } from '@/components/kesfet';
 import { altSayfa, metin, useDil } from '@/lib/dil';
 import { hisseAc } from '@/lib/gezinme';
 import { radius, space, type, useTheme } from '@/theme';
 
-const ALT = ['opps', 'screener', 'momentum', 'sectors', 'radar'] as const;
+const ALT = ['radar', 'opps', 'screener', 'momentum', 'sectors'] as const;
 type Alt = (typeof ALT)[number];
 
 export default function KesfetScreen() {
   const liste = useListe();
   const hazir = useHazir();
   const dil = useDil();
-  const [alt, setAlt] = useState<Alt>('opps');
+  const [alt, setAlt] = useState<Alt>('radar');
   const { ad, acik } = altSayfa(dil, alt);
 
   // Recommend turunu yalnız onu okuyan iki alt sayfa (Fırsatlar,
@@ -170,6 +171,7 @@ export default function KesfetScreen() {
           maden haberi kartları ABD pivotu gereği GİZLİ (dosyaları duruyor). */}
       {alt === 'radar' ? (
         <>
+          <TemaVitrini />
           <RadarKart onSembol={sembolAc} />
           <TemaKart onSembol={sembolAc} />
           <NedenBesleyici />

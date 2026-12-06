@@ -32,3 +32,11 @@ APNs anahtari, surum/yapi numaralari.
    gercek cihaza bildirim GITMEZ.
 6. M5: `npm audit` 15 zafiyet (5 low / 3 moderate / 7 high). `audit fix`
    KOSTURULMADI, kirma riski olculmedi -> store build'inden ONCE karar.
+
+## ASC oncesi durum (2026-12-06)
+Hazir: yeni ikon/splash (First light), userInterfaceStyle automatic, `npx expo config --type public` gecerli,
+bundleId com.sabahbulteni.app, ITSAppUsesNonExemptEncryption false. SUBMIT YAPILMADI.
+Kalan (kullanici): yukaridaki 1-6; ozellikle ASC uygulamasi -> `ascAppId` eas.json submit.production.ios'a.
+Magaza metinleri HAZIR: `docs/devam/magaza-metni.md` (ad/altbaslik/anahtar kelime/aciklama/review notu).
+Kalan YALNIZ kullanici: 1-6 + `eas build -p ios --profile production` (Apple girisi kendi sekmesinde) +
+6.9" ekran goruntuleri iOS simulatorunden + gizlilik/destek sayfalari TR -> EN karari.

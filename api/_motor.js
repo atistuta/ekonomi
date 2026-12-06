@@ -26,7 +26,7 @@
 //    causal         68 satır
 //    makro-faz     117 satır
 //    nabiz-yon      88 satır
-//    nabiz-esik      8 satır
+//    nabiz-esik     28 satır
 //    nabiz-gunici   27 satır
 //    nabiz-gerceklik  103 satır
 //    backtest       99 satır
@@ -46,13 +46,13 @@
 //    gundem-sozluk  171 satır
 //    gundem-skor   131 satır
 //    endeks-esik     8 satır
-//    TOPLAM       4200 satır
-//  Dışa verilen sembol: 137
+//    TOPLAM       4220 satır
+//  Dışa verilen sembol: 139
 //
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // ===========================================================================
 
-export const IMZA = 'sha256:d06edcf72d7439fc';
+export const IMZA = 'sha256:c340258138fa6b96';
 
 /** Dilim adı + satır sayısı — app.js okumadan. */
 export const DILIMLER = [
@@ -71,7 +71,7 @@ export const DILIMLER = [
   { name: 'causal', lines: 68 },
   { name: 'makro-faz', lines: 117 },
   { name: 'nabiz-yon', lines: 88 },
-  { name: 'nabiz-esik', lines: 8 },
+  { name: 'nabiz-esik', lines: 28 },
   { name: 'nabiz-gunici', lines: 27 },
   { name: 'nabiz-gerceklik', lines: 103 },
   { name: 'backtest', lines: 99 },
@@ -2859,6 +2859,26 @@ const navigator = H.dead("navigator");
     METAL: { day: 2.5, hour: 1.5, step: 2.5 }, // maden görece sakin → eşik düşük
   };
 
+  // ===== VIX okuması (2026-12-06) — bölge kodu + 1y konum; BİLGİ amaçlı =====
+  // Bantlar yaygın piyasa geleneği (15/20/30). Sinyal DEĞİL: yalnız "şu an
+  // tarihsel olarak nerede" sorusunu yanıtlar. Ölçülemeyen alan null.
+  const VIX_BANT = { sakin: 15, normal: 20, yuksek: 30 };
+  function vixOkuma(son, kapanislar) {
+    const v = Number(son);
+    if (!Number.isFinite(v) || v <= 0) return null;
+    const bolge = v < VIX_BANT.sakin ? 'sakin' : v < VIX_BANT.normal ? 'normal' : v < VIX_BANT.yuksek ? 'yuksek' : 'panik';
+    const seri = (Array.isArray(kapanislar) ? kapanislar : []).map(Number).filter((x) => Number.isFinite(x) && x > 0);
+    let yuzdelik = null, min = null, max = null, medyan = null;
+    if (seri.length >= 120) {
+      min = Math.min(...seri);
+      max = Math.max(...seri);
+      yuzdelik = Math.round(seri.filter((x) => x <= v).length / seri.length * 100);
+      const s = seri.slice().sort((a, b) => a - b);
+      medyan = s[Math.floor(s.length / 2)];
+    }
+    return { son: v, bolge, esikler: VIX_BANT, yuzdelik, min, max, medyan, adet: seri.length };
+  }
+
 
 // ===== dilim: nabiz-gunici =====
   function analyzeIntraday(candles, meta) {
@@ -4352,5 +4372,5 @@ const navigator = H.dead("navigator");
   };
 
 
-return { fetchYahooOHLC, yahooSymbol, resampleCandles, taTFIndicators, taRegime, taNormalize, computeVadeScore, setTaScoreInd, faInterp, faSD, faScoreSig, computeFaScore, faVerdict, FA_PE, faPeCriterion, faKriterKod, faKriterIsaretle, faBand, taBand, COMPOSITE_MATRIX, COMPOSITE_BLEND, compositeBlend, computeHolisticScore, HABER_AYAR, haberCurumeW, computeHaberSkor, OVERALL, overallStretch, computeOverall100, momentumInfo, buyZoneProximity, planRiskReward, atrVolKod, atrPlanKod, KAT_TEMETTU_GUN, KAT_TEMETTU_KODLARI, katGunFarki, katTemettuKod, taHamGostergeler, taHamUcGostergeler, fetchIsYatirimMali, parseIsMali, bistFundamentalModel, fetchBistMarketCap, bistValuation, secGet, secResolveCik, secFetchModel, GRAHAM, computeGraham, grahamIn, usDcfIn, CAUSAL_INDEX_AFFINITY, causalAlign, computeCausalLinks, INDEX_ESIK, CYCLE_PHASES, macroGrowth, macroPhase, macroInflPressure, macroRiskPressure, themeHeat, rowExtrema, earnScenario, themeNorm, temaSorguSozcukleri, temaBaslikIlgili, themeMatchNews, themeNewsHits, FADE_WIN, fadedAround, rateDirection, inflDirection, RATE_SENSITIVE, pulseRecentCount, PULSE_FRESH_H, PULSE_FRESH_W, pulseFreshWithin, pulseFreshWeight, pulseStance, PULSE_TH, analyzeIntraday, pulseIsSudden, pulseRealityCodes, pulseMakroEtiketKod, pulseMakroYorumKod, TA_HORIZON, BT_CFG, spearmanIC, computeBacktest, shortNum, scoreBand, cryptoCategory, computeCryptoValue, METAL_MACRO_W, computeMetalMacro, SENTI_POS, SENTI_NEG, scoreHeadline, sentiLabel, sentiAggregate, WHY_SERT, WHY_BELIRGIN, WHY_HABER_ESIK, WHY_HAREKET_KODLARI, WHY_YON_KODLARI, WHY_HABER_YON_KODLARI, WHY_UZLASMA_KODLARI, WHY_KUTUP_KODLARI, whyGunlukYuzde, whyHareketKod, whyYonKod, whyHaberYonKod, whyUzlasmaKod, whyKutupKod, oppTag, priceOppAdj, oppCombined, SCAN_PRESETS, scanBlend, scanScore, scanTag, SEK_META, sekMedian, sekClassify, sekSortGroups, SECTORS, SYMBOL_SECTORS, RADAR_THEMES, AGENDA_LEXICON, AGENDA_STOP, AGENDA_VALUE_SECTORS, agendaKwHit, agendaStemHit, agendaAdmit, agendaCleanTitle, agendaScore };
+return { fetchYahooOHLC, yahooSymbol, resampleCandles, taTFIndicators, taRegime, taNormalize, computeVadeScore, setTaScoreInd, faInterp, faSD, faScoreSig, computeFaScore, faVerdict, FA_PE, faPeCriterion, faKriterKod, faKriterIsaretle, faBand, taBand, COMPOSITE_MATRIX, COMPOSITE_BLEND, compositeBlend, computeHolisticScore, HABER_AYAR, haberCurumeW, computeHaberSkor, OVERALL, overallStretch, computeOverall100, momentumInfo, buyZoneProximity, planRiskReward, atrVolKod, atrPlanKod, KAT_TEMETTU_GUN, KAT_TEMETTU_KODLARI, katGunFarki, katTemettuKod, taHamGostergeler, taHamUcGostergeler, fetchIsYatirimMali, parseIsMali, bistFundamentalModel, fetchBistMarketCap, bistValuation, secGet, secResolveCik, secFetchModel, GRAHAM, computeGraham, grahamIn, usDcfIn, CAUSAL_INDEX_AFFINITY, causalAlign, computeCausalLinks, INDEX_ESIK, CYCLE_PHASES, macroGrowth, macroPhase, macroInflPressure, macroRiskPressure, themeHeat, rowExtrema, earnScenario, themeNorm, temaSorguSozcukleri, temaBaslikIlgili, themeMatchNews, themeNewsHits, FADE_WIN, fadedAround, rateDirection, inflDirection, RATE_SENSITIVE, pulseRecentCount, PULSE_FRESH_H, PULSE_FRESH_W, pulseFreshWithin, pulseFreshWeight, pulseStance, PULSE_TH, analyzeIntraday, pulseIsSudden, VIX_BANT, vixOkuma, pulseRealityCodes, pulseMakroEtiketKod, pulseMakroYorumKod, TA_HORIZON, BT_CFG, spearmanIC, computeBacktest, shortNum, scoreBand, cryptoCategory, computeCryptoValue, METAL_MACRO_W, computeMetalMacro, SENTI_POS, SENTI_NEG, scoreHeadline, sentiLabel, sentiAggregate, WHY_SERT, WHY_BELIRGIN, WHY_HABER_ESIK, WHY_HAREKET_KODLARI, WHY_YON_KODLARI, WHY_HABER_YON_KODLARI, WHY_UZLASMA_KODLARI, WHY_KUTUP_KODLARI, whyGunlukYuzde, whyHareketKod, whyYonKod, whyHaberYonKod, whyUzlasmaKod, whyKutupKod, oppTag, priceOppAdj, oppCombined, SCAN_PRESETS, scanBlend, scanScore, scanTag, SEK_META, sekMedian, sekClassify, sekSortGroups, SECTORS, SYMBOL_SECTORS, RADAR_THEMES, AGENDA_LEXICON, AGENDA_STOP, AGENDA_VALUE_SECTORS, agendaKwHit, agendaStemHit, agendaAdmit, agendaCleanTitle, agendaScore };
 }

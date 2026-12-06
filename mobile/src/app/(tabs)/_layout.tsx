@@ -71,11 +71,16 @@ const SF: Record<TabIkonAd, [SFSymbol, SFSymbol]> = {
   arama: ['magnifyingglass', 'magnifyingglass'],
 };
 
-function ikonCiz(ad: TabIkonAd, color: ColorValue, yedek: string, secili: boolean, dawn: string) {
+function ikonCiz(ad: TabIkonAd, color: ColorValue, yedek: string, secili: boolean, dawn: string, hale: string) {
   // Önizleme `.tb .on::before`: seçili sekmenin üstünde 2px ŞAFAK çizgisi.
   return (
     <View style={styles.ikonKap}>
-      {secili ? <View style={[styles.gosterge, { backgroundColor: dawn }]} /> : null}
+      {secili ? (
+        // KEYNOTE: şafak çizgisi ışık yayar (hale) — seçili sekme "yanık".
+        <View
+          style={[styles.gosterge, { backgroundColor: dawn, boxShadow: `0 0 12px 2px ${hale}` }]}
+        />
+      ) : null}
       {Platform.OS === 'ios' ? (
         <SymbolView
           name={SF[ad][secili ? 1 : 0]}
@@ -102,16 +107,22 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.bg },
         tabBarActiveTintColor: colors.text,
         tabBarInactiveTintColor: colors.textFaint,
+        // KEYNOTE: buzlu cam şerit — yarı saydam zemin + (web) bulanıklık;
+        // üst kenar ışık kılı.
         tabBarStyle: {
-          backgroundColor: colors.bg,
+          backgroundColor: colors.frost,
           borderTopColor: colors.border,
           borderTopWidth: StyleSheet.hairlineWidth,
-          paddingTop: 6,
+          paddingTop: 8,
+          ...(Platform.OS === 'web'
+            ? ({ backdropFilter: 'saturate(180%) blur(20px)' } as object)
+            : null),
         },
         // Önizleme `.tb`: 10px etiket, normal ağırlık.
         tabBarLabelStyle: {
           fontSize: 10,
           fontWeight: weight.regular,
+          letterSpacing: 0.2,
         },
       }}>
       <Tabs.Screen
@@ -119,7 +130,7 @@ export default function TabsLayout() {
         options={{
           title: metin(dil, 'sekme.listeler'),
           tabBarIcon: ({ color, focused }) =>
-            ikonCiz('listeler', color, colors.vurgu, focused, colors.dawn),
+            ikonCiz('listeler', color, colors.vurgu, focused, colors.dawn, colors.dawnGlow),
         }}
       />
       <Tabs.Screen
@@ -127,7 +138,7 @@ export default function TabsLayout() {
         options={{
           title: metin(dil, 'sekme.bugun'),
           tabBarIcon: ({ color, focused }) =>
-            ikonCiz('bugun', color, colors.vurgu, focused, colors.dawn),
+            ikonCiz('bugun', color, colors.vurgu, focused, colors.dawn, colors.dawnGlow),
         }}
       />
       <Tabs.Screen
@@ -135,7 +146,7 @@ export default function TabsLayout() {
         options={{
           title: metin(dil, 'sekme.kesfet'),
           tabBarIcon: ({ color, focused }) =>
-            ikonCiz('kesfet', color, colors.vurgu, focused, colors.dawn),
+            ikonCiz('kesfet', color, colors.vurgu, focused, colors.dawn, colors.dawnGlow),
         }}
       />
       <Tabs.Screen
@@ -143,7 +154,7 @@ export default function TabsLayout() {
         options={{
           title: metin(dil, 'sekme.analiz'),
           tabBarIcon: ({ color, focused }) =>
-            ikonCiz('analiz', color, colors.vurgu, focused, colors.dawn),
+            ikonCiz('analiz', color, colors.vurgu, focused, colors.dawn, colors.dawnGlow),
         }}
       />
       <Tabs.Screen
@@ -151,7 +162,7 @@ export default function TabsLayout() {
         options={{
           title: metin(dil, 'sekme.arama'),
           tabBarIcon: ({ color, focused }) =>
-            ikonCiz('arama', color, colors.vurgu, focused, colors.dawn),
+            ikonCiz('arama', color, colors.vurgu, focused, colors.dawn, colors.dawnGlow),
         }}
       />
     </Tabs>
@@ -160,5 +171,5 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   ikonKap: { alignItems: 'center', justifyContent: 'center' },
-  gosterge: { position: 'absolute', top: -10, width: 22, height: 2, borderRadius: 1 },
+  gosterge: { position: 'absolute', top: -11, width: 26, height: 3, borderRadius: 1.5 },
 });

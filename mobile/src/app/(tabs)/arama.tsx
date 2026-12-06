@@ -113,7 +113,7 @@ import { DuyarlilikOzeti, HaberSatiri } from '@/components/kesfet';
 import { formatPrice, formatScore } from '@/lib/format';
 import { hisseAc } from '@/lib/gezinme';
 import { metin as soz, useDil } from '@/lib/dil';
-import { space, type, useTheme } from '@/theme';
+import { aile, space, type, useTheme } from '@/theme';
 
 export default function AramaScreen() {
   const { colors } = useTheme();
@@ -168,9 +168,9 @@ export default function AramaScreen() {
       title={soz(dil, 'alt.search')}
       note={'Watchlists hold up to ' + AZAMI_SEMBOL + ' symbols per request (engine contract).'}>
       <View>
-        {/* Önizleme `.srch`: alt çizgi 2px metin rengi, 16px ikon. */}
-        <View style={[styles.srch, { borderBottomColor: colors.text }]}>
-          <TabIkon ad="arama" color={colors.textDim} size={16} />
+        {/* First light: cam kapsül alan (48 yük., radius 24, ince çerçeve). */}
+        <View style={[styles.srch, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
+          <TabIkon ad="arama" color={colors.textDim} size={18} />
           <TextInput
             value={metin}
             onChangeText={(t) => {
@@ -351,14 +351,19 @@ function SonAramalarKarti({ onSec }: { onSec: (sembol: string) => void }) {
           No searches yet. Scored tickers are kept on this device only.
         </Text>
       ) : (
-        <View>
+        <View style={styles.cipler}>
           {abd.map((k: AramaKaydi) => (
-            <HisseSatir
+            <Pressable
               key={k.market + ':' + k.symbol}
-              sym={k.symbol}
               onPress={() => onSec(k.symbol)}
+              accessibilityRole="button"
               accessibilityLabel={'Score ' + k.symbol + ' again'}
-            />
+              style={({ pressed }) => [
+                styles.cip,
+                { borderColor: colors.border, backgroundColor: pressed ? colors.bgPressed : colors.bgCard },
+              ]}>
+              <Text style={[styles.cipYazi, { color: colors.text }]}>{k.symbol}</Text>
+            </Pressable>
           ))}
         </View>
       )}
@@ -438,17 +443,30 @@ function TemaHaberleriKarti({ sorgu }: { sorgu: string }) {
 }
 
 const styles = StyleSheet.create({
-  // Önizleme `.srch`: flex, gap 8, alt çizgi 2px, dikey 6.
+  // First light (2026-12-06): cam kapsül arama alanı.
   srch: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    borderBottomWidth: 2,
-    paddingVertical: 6,
+    gap: 10,
+    height: 48,
+    borderRadius: 24,
+    borderCurve: 'continuous',
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    paddingHorizontal: 16,
   },
-  girdi: { flex: 1, minWidth: 0, fontSize: 15, paddingVertical: 4 },
+  girdi: { flex: 1, minWidth: 0, fontSize: 17, paddingVertical: 0 },
+  // Son aramalar: mono sembol çipleri.
+  cipler: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  cip: {
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 18,
+    borderCurve: 'continuous',
+    borderWidth: StyleSheet.hairlineWidth * 2,
+  },
+  cipYazi: { fontFamily: aile.mono, fontSize: 14, lineHeight: 18, fontWeight: '600' },
   dugmeler: { flexDirection: 'row', gap: space.sm, marginTop: space.md, flexWrap: 'wrap' },
   ekle: { fontSize: 18, lineHeight: 20, width: 24, textAlign: 'center' },
-  temizle: { fontSize: 11 },
+  temizle: { fontSize: 13, fontWeight: '600' },
   link: { fontSize: 12, textDecorationLine: 'underline' },
 });

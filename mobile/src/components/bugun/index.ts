@@ -77,3 +77,7 @@ export { GostergeKart, type GostergeKartProps } from './GostergeKart';
 // `mobile/` içinde onu çağıran hiçbir şey yoktu — ölçülmüş veri ekrana
 // ulaşmıyordu. Kart Bugün sekmesine takıldı, YENİ SEKME AÇILMADI.
 export { AniHareketKart, type AniHareketKartProps } from './AniHareketKart';
+
+// 2026-12-06: VIX "korku endeksi" okuması — alım zamanlamasına BİLGİ
+// bağlamı (sinyal değil). Bölge/konum motorda; kart yalnız çizer.
+export { VixKarti, type VixKartiProps } from './VixKarti';

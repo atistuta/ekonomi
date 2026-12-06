@@ -40,6 +40,10 @@ export function Dugme({
 }: DugmeProps) {
   const { colors } = useTheme();
   const { fg, bg } = toneColors(colors, tone);
+  // KEYNOTE: birincil eylem (vurgu + dolgulu) = DOLU ışık kapsülü, mavi
+  // hale ile — ekranda "basılacak tek şey" budur. Diğer tonlar yumuşak.
+  const birincil = variant === 'solid' && tone === 'vurgu' && !disabled;
+  const yaziRengi = disabled ? colors.textFaint : birincil ? colors.textOnAccent : fg;
 
   return (
     <Pressable
@@ -51,9 +55,15 @@ export function Dugme({
       style={({ pressed }) => [
         styles.kok,
         size === 'sm' ? styles.sm : styles.md,
-        variant === 'solid'
-          ? { backgroundColor: bg, borderColor: fg }
-          : { backgroundColor: 'transparent', borderColor: colors.border },
+        birincil
+          ? {
+              backgroundColor: colors.vurgu,
+              borderColor: colors.vurgu,
+              boxShadow: `0 6px 22px -6px ${colors.glow}`,
+            }
+          : variant === 'solid'
+            ? { backgroundColor: bg, borderColor: 'transparent' }
+            : { backgroundColor: 'transparent', borderColor: colors.borderStrong },
         pressed && !disabled ? styles.basili : null,
         disabled ? styles.kapali : null,
         style,
@@ -61,7 +71,7 @@ export function Dugme({
       <Text
         style={[
           size === 'sm' ? type.microBold : type.smallBold,
-          { color: disabled ? colors.textFaint : fg },
+          { color: yaziRengi },
         ]}
         numberOfLines={1}>
         {label}
@@ -75,7 +85,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     alignItems: 'center',
     justifyContent: 'center',
-    // APPLE TURU: kapsül + sürekli eğri; basınca hafif küçülüp soluklaşır.
+    // KEYNOTE: kapsül + sürekli eğri; basınca hafif küçülüp soluklaşır.
     borderRadius: radius.pill,
     borderCurve: 'continuous',
     borderWidth: StyleSheet.hairlineWidth,

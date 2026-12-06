@@ -92,6 +92,7 @@ import {
   BacktestKart,
   DegerKart,
   DegisimKart,
+  AnalizKahramani,
   DetayBasligi,
   EtiketSeridi,
   GrahamKart,
@@ -211,6 +212,15 @@ export default function HisseDetayScreen() {
         </Card>
       ) : (
         <>
+          {/* FIRST LIGHT KAHRAMANI (2026-12-06): fiyat + aralık değişimi +
+              Technical/Fundamental halkaları. Grafik 262 ms'de gelir;
+              halkalar analiz turu bitince belirir. */}
+          <AnalizKahramani
+            sembol={sembol}
+            satir={satir}
+            grafik={grafik.veri ?? null}
+            aralik={aralik}
+          />
           {/* VADE SEÇİCİ: `Durum`dan ÖNCE, çünkü analiz turu 45-55 sn
               sürüyor ve seçici iskeletin ARKASINDA kalsaydı kullanıcı
               bekleme boyunca vadeyi değiştiremezdi. */}

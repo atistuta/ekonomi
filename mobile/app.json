@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "sabahbulteni",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.sabahbulteni.app",
       "icon": "./assets/images/icon.png",
@@ -44,7 +44,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0F1522",
+          "backgroundColor": "#0B1024",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 220
         }

@@ -49,9 +49,9 @@ export function Card({ title, subtitle, right, children, flush, style }: CardPro
             {title ? (
               <Text
                 style={[
-                  icte ? styles.h4Ic : type.sectionHeader,
+                  icte ? styles.h4Ic : type.eyebrow,
                   styles.flex,
-                  { color: colors.textDim },
+                  { color: icte ? colors.textDim : colors.textFaint },
                 ]}
                 numberOfLines={2}>
                 {title}
@@ -68,7 +68,14 @@ export function Card({ title, subtitle, right, children, flush, style }: CardPro
       ) : null}
       {children ? (
         <KartIcinde.Provider value={true}>
-          <View style={[styles.body, !duz && [styles.yuzey, { backgroundColor: colors.bgCard }]]}>
+          <View
+            style={[
+              styles.body,
+              !duz && [
+                styles.yuzey,
+                { backgroundColor: colors.bgCard, borderColor: colors.border },
+              ],
+            ]}>
             {children}
           </View>
         </KartIcinde.Provider>
@@ -78,18 +85,21 @@ export function Card({ title, subtitle, right, children, flush, style }: CardPro
 }
 
 const styles = StyleSheet.create({
-  header: { gap: space.xxs, marginBottom: 7 },
+  header: { gap: space.xxs, marginBottom: 10 },
   headerInset: { paddingHorizontal: gutter },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   h4Ic: { fontSize: 13, lineHeight: 18, fontWeight: '700', letterSpacing: -0.08 },
   flex: { flex: 1 },
   right: { flexShrink: 0 },
   body: { gap: space.md },
+  // KEYNOTE YÜZEYİ: siyah sahnede ışık kıyılı cam levha — kıl kenar
+  // (beyazın %9'u) yüzeyi gölgesiz ayırır; köşe 18 sürekli eğri.
   yuzey: {
-    borderRadius: radius.md,
+    borderRadius: radius.lg + 2,
+    borderWidth: StyleSheet.hairlineWidth,
     borderCurve: 'continuous',
     paddingHorizontal: gutter,
-    paddingVertical: space.md,
+    paddingVertical: space.lg,
     overflow: 'hidden',
   },
 });

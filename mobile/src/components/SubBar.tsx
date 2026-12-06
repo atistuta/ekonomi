@@ -43,12 +43,17 @@ export function SubBar<K extends string>({ subs, sub, etiket, onSub }: SubBarPro
             accessibilityRole="tab"
             accessibilityState={{ selected: secili }}
             hitSlop={6}
-            style={[styles.hap, { backgroundColor: secili ? colors.text : colors.bgElevated }]}>
+            style={[
+              styles.hap,
+              secili
+                ? { backgroundColor: colors.text, borderColor: colors.text }
+                : { backgroundColor: 'transparent', borderColor: colors.border },
+            ]}>
             <Text
               style={[
                 styles.yazi,
                 secili && styles.yaziSecili,
-                { color: secili ? colors.bg : colors.textDim },
+                { color: secili ? colors.bg : colors.text, opacity: secili ? 1 : 0.8 },
               ]}>
               {etiket(k)}
             </Text>
@@ -59,18 +64,22 @@ export function SubBar<K extends string>({ subs, sub, etiket, onSub }: SubBarPro
   );
 }
 
-// APPLE TURU: çerçevesiz dolgulu kapsüller (iOS Fotoğraflar / App Store
-// filtre çipleri); ayırıcı çizgi yok — hiyerarşi zemin tonuyla kurulur.
+// KEYNOTE: seçili kapsül = ışıklı dolgu (metin rengi); diğerleri yalnız
+// ışık kılı kenar — siyah sahnede "sönük" durur, seçili olan "yanar".
 const styles = StyleSheet.create({
-  kok: { flexGrow: 0, flexShrink: 0 },
-  icerik: { gap: 8, paddingTop: 4, paddingBottom: 10, paddingHorizontal: gutter },
+  // FIRST LIGHT (2026-12-06): kapsüller başlığın ufku ALTINDA, gövdenin
+  // içinde (kabuk zaten `gutter` verir → burada yatay dolgu yok, taşma
+  // kenara kadar kayabilsin diye negatif kenar + iç dolgu).
+  kok: { flexGrow: 0, flexShrink: 0, marginHorizontal: -gutter },
+  icerik: { gap: 8, paddingTop: 12, paddingBottom: 4, paddingHorizontal: gutter },
   hap: {
-    minHeight: 32,
+    minHeight: 36,
     justifyContent: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     borderRadius: radius.pill,
     borderCurve: 'continuous',
+    borderWidth: StyleSheet.hairlineWidth * 2,
   },
-  yazi: { fontSize: 14, lineHeight: 18, letterSpacing: -0.15 },
-  yaziSecili: { fontWeight: '700' },
+  yazi: { fontSize: 15, lineHeight: 20, letterSpacing: -0.2, fontWeight: '500' },
+  yaziSecili: { fontWeight: '600' },
 });

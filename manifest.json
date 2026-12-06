@@ -1,6 +1,6 @@
 {
-  "name": "Sabah Bülteni",
-  "short_name": "Bülten",
+  "name": "PROcess",
+  "short_name": "PROcess",
   "description": "Kişisel portföy + KAP + ekonomi haber paneli",
   "start_url": "./index.html",
   "scope": "./",

@@ -36,3 +36,5 @@ export { BildirimKart, type BildirimKartProps } from './BildirimKart';
 // bayrağından AYRI — dünya gündemi hiçbir listeye bağlı değil. Uç konu
 // başına tercih taşımıyor, kart bunu YAZIYOR (gerekçe dosyanın başında).
 export { GundemKart, type GundemKartProps } from './GundemKart';
+// FIRST LIGHT (2026-12-06): Lists alt sayfasinin ust yarisi — endeks kutulari + izleme karti.
+export { EndeksKutulari, IzlemeKarti, PctHap, type IzlemeKartiProps } from './IzlemeKarti';

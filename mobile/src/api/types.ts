@@ -886,10 +886,30 @@ export type ChartResponse = {
   surum: ScoreSurum;
   ms: number;
   uyari: string;
+  /** YALNIZ `^VIX` gövdesinde (`api/chart.js`). Bölge/konum MOTORDA. */
+  vix?: VixOkuma | null;
+};
+
+/** VIX bölge kodu — bant eşikleri motorda (`VIX_BANT`), burada yok. */
+export type VixBolge = 'sakin' | 'normal' | 'yuksek' | 'panik';
+
+/**
+ * `vixOkuma` çıktısı (app.js). `yuzdelik/min/max/medyan` seri 120
+ * mumdan kısaysa `null` — ölçülmeyen sayı basılmaz.
+ */
+export type VixOkuma = {
+  son: number;
+  bolge: VixBolge;
+  esikler: { sakin: number; normal: number; yuksek: number };
+  yuzdelik: number | null;
+  min: number | null;
+  max: number | null;
+  medyan: number | null;
+  adet: number;
 };
 
 // =====================================================================
-//  /api/news SÖZLEŞME TİPLERİ                         (FAZ 3 / native)
+//  /api/news SÖZLEŞME TİPLERİ                        (FAZ 3 / native)
 // ---------------------------------------------------------------------
 //  NE: `api/news.js` uç noktasının cevabının TypeScript karşılığı —
 //  HAM manşet metni + sayaç. Alanlar TAHMİN EDİLMEDİ, uç dosyasının

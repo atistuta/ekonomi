@@ -394,6 +394,10 @@ export default async function handler(req, res) {
       surum: { motor: IMZA, ayar: IMZA_AYAR },
       ms: Date.now() - t0,
       uyari: UYARI,
+      // VIX yalnız `^VIX` gövdesinde: diğer sembollerin anahtar kümesi DEĞİŞMEZ.
+      ...(hedef.sym === '^VIX'
+        ? { vix: ENG.vixOkuma(mumlar.length ? mumlar[mumlar.length - 1].close : null, mumlar.map((m) => m.close)) }
+        : {}),
     };
 
     // Yalnız TAM ve DOLU gövde önbellekleniyor: kesintiyi ya da boş

@@ -278,7 +278,7 @@ export const ENDPOINTS = {
  *
  * Bu bir EŞİK/FORMÜL DEĞİL, sunucunun beyaz listesinin kopyası.
  */
-export const ENDEKS_SEMBOLLER = ["^GSPC", "^IXIC", "GC=F", "XU100"] as const;
+export const ENDEKS_SEMBOLLER = ["^GSPC", "^IXIC", "GC=F", "XU100", "^VIX"] as const;
 export type EndeksSembol = (typeof ENDEKS_SEMBOLLER)[number];
 
 /** Sembol sunucunun endeks sözlüğünde mi? (büyük harfe çevirerek bakar) */

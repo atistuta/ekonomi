@@ -79,11 +79,10 @@
 // =====================================================================
 
 import { Fragment, useMemo, useState } from 'react';
-import { PanResponder, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { PanResponder, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { Card } from './Card';
-import { Dugme } from './Dugme';
 import { Durum, OlcumNotu } from './Durum';
 import { Pill } from './Pill';
 import { SkeletonChart } from './Skeleton';
@@ -101,6 +100,10 @@ import {
 import { numeric, radius, signalOf, space, toneColors, type, useTheme } from '@/theme';
 
 /** Çizim alanı yüksekliği (piksel). Eksen etiketleri bunun dışında. */
+// FIRST LIGHT (2026-12-06): çizgi modu tek vurgu rengi (#7B96FF);
+// yön rengi % hapında ve mumlarda kalır — renk tek işaret değil.
+const CIZGI_RENK = '#7B96FF';
+const ARALIK_EN: Record<string, string> = { '1mo': '1M', '3mo': '3M', '6mo': '6M', '1y': '1Y', '5y': '5Y', '1d': '1D' };
 const GRAFIK_YUKSEKLIK = 168;
 
 /** Çizgi kalınlığı — mobilde 2 px ince ekranda kaybolmuyor, 3 kabalaşıyor. */
@@ -508,14 +511,23 @@ export function FiyatGrafigi({
   const secici = (
     <View style={styles.secici}>
       {SECILEBILIR.map((a) => (
-        <Dugme
+        <Pressable
           key={a}
-          label={a}
-          size="sm"
-          variant={a === aralik ? 'solid' : 'outline'}
-          tone={a === aralik ? 'vurgu' : 'neutral'}
           onPress={() => onAralik(a)}
-        />
+          accessibilityRole="button"
+          accessibilityState={{ selected: a === aralik }}
+          accessibilityLabel={'Range ' + (ARALIK_EN[a] ?? a)}
+          hitSlop={6}
+          style={({ pressed }) => [
+            styles.hap,
+            a === aralik
+              ? { backgroundColor: colors.text }
+              : { backgroundColor: pressed ? colors.bgPressed : 'transparent' },
+          ]}>
+          <Text style={[styles.hapYazi, { color: a === aralik ? colors.bg : colors.textDim }]}>
+            {ARALIK_EN[a] ?? a}
+          </Text>
+        </Pressable>
       ))}
     </View>
   );
@@ -642,8 +654,8 @@ export function FiyatGrafigi({
                     }>
                     <Defs>
                       <LinearGradient id={alanId} x1="0" y1="0" x2="0" y2="1">
-                        <Stop offset="0" stopColor={ton.fg} stopOpacity="0.28" />
-                        <Stop offset="1" stopColor={ton.fg} stopOpacity="0" />
+                        <Stop offset="0" stopColor={CIZGI_RENK} stopOpacity="0.35" />
+                        <Stop offset="1" stopColor={CIZGI_RENK} stopOpacity="0" />
                       </LinearGradient>
                     </Defs>
 
@@ -728,7 +740,7 @@ export function FiyatGrafigi({
                         <Path
                           d={cizim.cizgi}
                           fill="none"
-                          stroke={ton.fg}
+                          stroke={CIZGI_RENK}
                           strokeWidth={CIZGI}
                           strokeLinejoin="round"
                           strokeLinecap="round"
@@ -774,9 +786,16 @@ export function FiyatGrafigi({
                         <Circle
                           cx={cizim.xDizin(izlenen)}
                           cy={cizim.yFiyat(izMum.close)}
-                          r={3}
-                          fill={colors.bgCard}
-                          stroke={ton.fg}
+                          r={11}
+                          fill={cizim.mumlar ? ton.fg : CIZGI_RENK}
+                          fillOpacity={0.18}
+                        />
+                        <Circle
+                          cx={cizim.xDizin(izlenen)}
+                          cy={cizim.yFiyat(izMum.close)}
+                          r={5}
+                          fill={cizim.mumlar ? ton.fg : CIZGI_RENK}
+                          stroke={colors.bgCard}
                           strokeWidth={2}
                         />
                       </>
@@ -865,7 +884,10 @@ export function FiyatGrafigi({
 }
 
 const styles = StyleSheet.create({
-  secici: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  secici: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  // FIRST LIGHT (2026-12-06): 48×32 kapsül, seçili = metin rengi zemin.
+  hap: { minWidth: 48, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
+  hapYazi: { fontSize: 14, lineHeight: 18, fontWeight: '700' },
   tuval: {
     width: '100%',
     height: GRAFIK_YUKSEKLIK,

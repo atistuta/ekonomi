@@ -29,6 +29,8 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Disclaimer } from './Disclaimer';
+import { ProfilDugmesi } from './ProfilDugmesi';
+import { GokCizgisi, SahneIsigi } from './Keynote';
 import { SeansUfku } from './SeansUfku';
 import { SubBar } from './SubBar';
 import { gutter, maxContentWidth, space, type, useTheme } from '@/theme';
@@ -36,6 +38,11 @@ import { gutter, maxContentWidth, space, type, useTheme } from '@/theme';
 export type ScreenShellProps<K extends string = string> = {
   /** Ekran başlığı — önizlemede alt sayfanın adı (`.ttl`). */
   title: string;
+  /**
+   * First light üst satırı (13pt büyük harf, soluk): bağlam — ör.
+   * "Watchlist · 6 stocks". Ölçülmemiş sayı buraya YAZILMAZ.
+   */
+  eyebrow?: string;
   /** Tek satır: ekranın NE yaptığı. Boş bırakılabilir. */
   subtitle?: string;
   children?: ReactNode;
@@ -48,10 +55,16 @@ export type ScreenShellProps<K extends string = string> = {
   sub?: K;
   subEtiket?: (k: K) => string;
   onSub?: (k: K) => void;
+  /**
+   * Başlığın sağ üst köşesi. Verilmezse profil düğmesi (2026-12-06);
+   * `null` → boş (ör. profil ekranının kendisi kendi "Done"unu verir).
+   */
+  sagUst?: ReactNode | null;
 };
 
 export function ScreenShell<K extends string = string>({
   title,
+  eyebrow,
   subtitle,
   children,
   note,
@@ -60,12 +73,13 @@ export function ScreenShell<K extends string = string>({
   sub,
   subEtiket,
   onSub,
+  sagUst,
 }: ScreenShellProps<K>) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
-  // Önizleme düzeni: seans ufku ve alt sekme çubuğu SABİT, yalnız gövde
-  // kayar (`.ufuk` + `.subbar` + `.body`).
+  // Seans ufku SABİT, gövde kayar. First light (2026-12-06): alt sayfa
+  // kapsülleri artık başlığın ufku ALTINDA, gövdeyle birlikte.
   const ust = (
     <View style={{ paddingTop: insets.top + space.xs, paddingHorizontal: gutter }}>
       <View style={styles.icerik}>
@@ -84,7 +98,21 @@ export function ScreenShell<K extends string = string>({
     // listesini (FlatList) taşıyor; esneklik zinciri kesilirse liste 0
     // yükseklikte kalır (ÖLÇÜLDÜ: web lab'da boş sayfa).
     <View style={[styles.icerik, !scroll && styles.icerikEsnek]}>
-      <Text style={[styles.baslik, { color: colors.text }]}>{title}</Text>
+      <View style={styles.baslikSatir}>
+        <View style={styles.baslikYigin}>
+          {eyebrow ? (
+            <Text style={[styles.ustSatir, { color: colors.textDim }]} numberOfLines={1}>
+              {eyebrow}
+            </Text>
+          ) : null}
+          <Text style={[styles.baslik, { color: colors.text }]} accessibilityRole="header">
+            {title}
+          </Text>
+        </View>
+        {sagUst === undefined ? <ProfilDugmesi /> : sagUst}
+      </View>
+      <GokCizgisi kalinlik={1} ufuk style={styles.gok} />
+      {cubuk}
       {subtitle ? (
         <Text style={[styles.altBaslik, { color: colors.textDim }]}>{subtitle}</Text>
       ) : (
@@ -99,8 +127,8 @@ export function ScreenShell<K extends string = string>({
 
   return (
     <View style={[styles.kok, { backgroundColor: colors.bg }]}>
+      <SahneIsigi />
       {ust}
-      {cubuk}
       {scroll ? (
         <ScrollView
           style={styles.kok}
@@ -119,13 +147,26 @@ const styles = StyleSheet.create({
   kok: { flex: 1 },
   // Geniş ekranda (web lab / tablet) satırlar okunmaz uzunluğa çıkmasın.
   icerik: { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center' },
-  // APPLE TURU: iOS Large Title (SF Pro 34 kalın) — önizlemenin serif
-  // başlığı yerine Apple uygulamalarının imza başlığı.
-  baslik: type.largeTitle,
-  altBaslik: { fontSize: 15, lineHeight: 20, letterSpacing: -0.24, marginTop: 2, marginBottom: 18 },
-  altBosluk: { height: 14 },
-  // Gruplu bölümler arası iOS ritmi (~28pt).
-  gorevler: { gap: 28 },
+  // KEYNOTE: tek kahraman cümle (40 kalın, sıkı izleme) + altında gökyüzü
+  // çizgisi (process-us `.sky`) — başlık sahnenin ufku gibi durur.
+  // FIRST LIGHT (2026-12-06): 34/40 ağır (800), sıkı izleme; üstünde 13pt
+  // büyük harf bağlam satırı; altında TAM GENİŞLİK 1pt ufuk çizgisi.
+  baslik: { ...type.largeTitle, fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -0.68 },
+  baslikYigin: { flex: 1, gap: 2 },
+  ustSatir: {
+    fontSize: 13,
+    lineHeight: 16,
+    fontWeight: '600',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+  },
+  // Başlık + sağ üst eylem: iOS büyük-başlık deseni (alt hizalı).
+  baslikSatir: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
+  gok: { width: '100%', marginTop: 12 },
+  altBaslik: { fontSize: 17, lineHeight: 24, letterSpacing: -0.3, marginTop: 12, marginBottom: 26 },
+  altBosluk: { height: 24 },
+  // Bölümler arası keynote nefesi (~36pt) — boşluk lükstür.
+  gorevler: { gap: 36 },
   icerikEsnek: { flex: 1 },
   // `minHeight: 0`: iç liste dış kabı taşırmasın (web/flexbox davranışı).
   gorevlerEsnek: { flex: 1, minHeight: 0 },

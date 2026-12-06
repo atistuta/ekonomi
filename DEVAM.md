@@ -160,6 +160,21 @@ tetikliyor (olculdu). Yani push onayi = deploy onayi; elle `vercel --prod` gerek
 8. ~~Ucretli katman maliyet hesabi (`/api/theme` LLM bacagi)~~ HESAPLANDI
    2026-11-29 -> §15.2 M6 (dokum: `docs/devam-arsiv/2026-11.md` §23).
 9. FAZ 4-6: Supabase auth, RevenueCat/IAP.
+10. ~~VIX~~ KODLANDI 2026-12-06 (COMMIT YOK, DEPLOY YOK): Bugun > Briefing'de
+    `VixKarti` (alim zamanlamasina BAGLAM, tavsiye degil). Motor `vixOkuma`/`VIX_BANT`
+    (app.js -> _motor.js uretildi); `/api/chart?symbol=^VIX` yalniz bu sembolde `vix`
+    ekler (yeni uc YOK, 12 fonksiyon). Skora GIRMEZ. Yerel handler 200 olculdu;
+    uretim deploy'suz `bad_symbol` -> cihazda calismasi push (=deploy) onayi ister.
+    Kapilar: parite FARK 0/29, uretim-test 73, uc-test 90/2648 hata = HEAD ile ayni (onceden).
+    Gorsel (kullanici karari): 180 derece kadran, SOL yesil (dusuk VIX) -> SAG kirmizi;
+    renk ANLAM tasir (Keynote kural 3 onayli istisna). VIX yukseldikce "karsit alim
+    sinyali" 4 kademe (Weak/Neutral/Building/Strong = bolge etiketi, hesap yok).
+    Ibre KALDIRILDI (merkez sayiyi kesiyordu) -> yalniz deger dugmesi. tsc/eslint temiz.
+11. Profil ekrani KODLANDI 2026-12-06: sag ust `ProfilDugmesi` (ScreenShell `sagUst`
+    prop'u, varsayilan her ekranda) -> `/profil` (6. sekme DEGIL). Icerik kisa:
+    kimlik (Misafir), yatirimci profili, gorunum (Auto/System/Light/Dark, KALICI DEGIL),
+    bildirimler, veri kaynaklari, gizlilik, hakkinda. Detaylandirma sonra.
+12. Tasarim: First light RESMI tema (2026-12-06), port + acik kalemler -> docs/devam/tasarim.md; ASC oncesi -> docs/devam/yayin.md; magaza metinleri -> docs/devam/magaza-metni.md.
 
 Serit kurali (dosya sahipligi): **D/E** -> `api/_akis.js` + `tests/uc-test.mjs` ·
 **F** -> yalniz `mobile/**` · **G** (ben) -> `app.js`, `config.js`, uretilen motor,

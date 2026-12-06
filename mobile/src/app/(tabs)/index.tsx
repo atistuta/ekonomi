@@ -66,7 +66,13 @@ import { getSupabase } from '@/api/supabase';
 import { Card, Durum, OlcumEksikRozet, ScreenShell, VeriYok } from '@/components';
 import { altSayfa, metin, useDil } from '@/lib/dil';
 import { ProfilKart } from '@/components/anket';
-import { BildirimKart, GundemKart, ListelerKart } from '@/components/liste';
+import {
+  BildirimKart,
+  EndeksKutulari,
+  GundemKart,
+  IzlemeKarti,
+  ListelerKart,
+} from '@/components/liste';
 import { formatPrice, formatScore } from '@/lib/format';
 import { hisseAc } from '@/lib/gezinme';
 import { depoCalisiyorMu } from '@/lib/kalici';
@@ -132,7 +138,11 @@ export default function EvrenScreen() {
   return (
     <ScreenShell
       title={ad}
-      subtitle={acik}
+      // Sayı yalnız depo okununca (ölçülmüş) basılır.
+      eyebrow={
+        hazir ? `Watchlist · ${liste.length} ${liste.length === 1 ? 'stock' : 'stocks'}` : undefined
+      }
+      subtitle={alt === 'lists' ? undefined : acik}
       subs={ALT}
       sub={alt}
       subEtiket={(k) => metin(dil, `alt.${k}`)}
@@ -196,6 +206,11 @@ export default function EvrenScreen() {
         />
       ) : (
         <View style={styles.altlik}>
+          {/* FIRST LIGHT (2026-12-06): önizleme `lists()` üst yarısı —
+              endeks kutuları + izleme kartı. Ölçülmeyen alan "—". */}
+          <EndeksKutulari />
+          {hazir ? <IzlemeKarti liste={liste} /> : null}
+
           {/* ŞERİT F7: web'in `renderLists`/`renderListBlock` yüzeyi —
               adlandırılmış listeler, evren anahtarı, ekle/çıkar/sil.
               Aynı `sb:lists` kaydını yazıyor, ikinci kayıt açmıyor. */}

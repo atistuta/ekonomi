@@ -64,6 +64,36 @@ export const numeric: TextStyle = { fontVariant: ['tabular-nums'] };
  */
 export const type = {
   /**
+   * KEYNOTE KAHRAMAN BAŞLIĞI (2026-12-06). Lansman sahnesindeki tek büyük
+   * cümle: 40pt kalın, SIKI izleme (-1.2) — harfler birbirine yaslanır,
+   * başlık bir "logo" gibi okunur. Ekran başına YALNIZ BİR tane.
+   */
+  hero: {
+    fontSize: 40,
+    lineHeight: 44,
+    fontWeight: weight.bold,
+    letterSpacing: -1.2,
+  },
+  /**
+   * Üst etiket ("eyebrow"): başlığın üstünde küçük, geniş aralıklı büyük
+   * harf. Bölüm adları da bu sesle konuşur — sakin, teknik, kesin.
+   */
+  eyebrow: {
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: weight.bold,
+    letterSpacing: 1.6,
+    textTransform: 'uppercase',
+  },
+  /** Kahraman sayı (fiyat, skor) — eş aralıklı rakam, sıkı izleme. */
+  heroNumber: {
+    fontSize: 44,
+    lineHeight: 48,
+    fontWeight: weight.bold,
+    letterSpacing: -1.6,
+    fontVariant: ['tabular-nums'],
+  },
+  /**
    * iOS "Large Title" (HIG): SF Pro 34/41, kalın, +0.37 izleme. Ekran
    * başlığı — Apple uygulamalarının (Ayarlar, Borsa, Sağlık) imzası.
    */

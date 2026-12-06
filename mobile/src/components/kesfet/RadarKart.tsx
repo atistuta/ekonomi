@@ -44,6 +44,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { fetchRadar, useIstek, type RadarTema } from '@/api';
 import { Card, Durum, Pill, VeriYok } from '@/components';
+import { sektorAdi as sektorAdiEn, sektorEnVar, temaAdi } from './TemaVitrini';
 import { hitSlopMin, numeric, radius, space, type, useTheme } from '@/theme';
 
 export type RadarKartProps = {
@@ -89,12 +90,18 @@ export function RadarKart({ onSembol, baslangicSektor }: RadarKartProps) {
   const semboller = veri?.semboller;
 
   const sektorCipleri = useMemo(
-    () => Object.keys(sektorAdlari).sort((a, b) => a.localeCompare(b, 'en')),
+    () =>
+      Object.keys(sektorAdlari)
+        // BIST/TR + kripto gizli (ABD pivotu) — silinmedi, gösterilmiyor.
+        .filter((k) => k !== 'crypto')
+        .sort((a, b) => sektorAdiEn(a).localeCompare(sektorAdiEn(b), 'en')),
     [sektorAdlari],
   );
 
+  // ABD/EN pivotu (2026-12-06): uç adları Türkçe; İngilizce sözlük
+  // (TemaVitrini, tek kaynak) önce, yoksa uç etiketi, o da yoksa anahtar.
   const sektorAdi = useCallback(
-    (anahtar: string) => sektorAdlari[anahtar] ?? anahtar,
+    (anahtar: string) => (sektorEnVar(anahtar) ? sektorAdiEn(anahtar) : sektorAdlari[anahtar] ?? anahtar),
     [sektorAdlari],
   );
 
@@ -202,7 +209,7 @@ function TemaSatiri({
     <View style={styles.satir}>
       <View style={styles.ust}>
         <Text style={[type.smallBold, { color: colors.text }]} numberOfLines={2}>
-          {tema.etiket || tema.anahtar}
+          {temaAdi(tema)}
         </Text>
         <View style={styles.bosluk} />
         {/* Haber dili uçtan ('tr' | 'en' ölçüldü, küme kapalı değil). */}

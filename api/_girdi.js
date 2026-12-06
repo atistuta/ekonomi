@@ -128,6 +128,9 @@ export const ENDEKS_SOZLUGU = Object.freeze({
   // varsayılan pazar US olduğu için üst kaynağa EKSİZ giderdi; sözlükte
   // olması pazarı kesinleştiriyor.
   'XU100': Object.freeze({ sym: 'XU100', market: 'BIST', yahoo: 'XU100.IS' }),
+  // CBOE Volatilite Endeksi (korku endeksi). Yahoo: ^VIX. Today kartı;
+  // bölge/konum motorda (`vixOkuma`), uç yalnız ekliyor.
+  '^VIX': Object.freeze({ sym: '^VIX', market: 'US', yahoo: '^VIX' }),
 });
 
 /**

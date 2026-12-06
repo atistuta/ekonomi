@@ -130,6 +130,7 @@ import {
   SeritKart,
   TakipOlcumleriKarti,
   TakvimKart,
+  VixKarti,
   type EndeksOlcum,
 } from "@/components/bugun";
 import { DuyarlilikOzeti, HaberSatiri } from "@/components/kesfet";
@@ -249,6 +250,7 @@ export default function BugunScreen() {
   return (
     <ScreenShell
       title={ad}
+      eyebrow={new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}
       subtitle={acik}
       subs={ALT}
       sub={alt}
@@ -272,6 +274,10 @@ export default function BugunScreen() {
           değiştirdiğini aynı ekranda görsün. Kendi `fetch`i YOK:
           yalnız cihaz deposuna yazıyor, fiyatı `SeritKart` ölçüyor. */}
           <GostergeKart />
+
+          {/* 😨 VIX (2026-12-06): alım ZAMANLAMASINA bağlam — kullanıcı
+          kararı. Bölge/konum motorda (`vixOkuma`); kart yalnız çizer. */}
+          <VixBolumu />
 
           <Card
             title="Closest to buy zone"
@@ -476,6 +482,20 @@ export default function BugunScreen() {
  * Yarım bir turu "ölçüm" diye kartta basmak eksik ölçümü tam ölçüm gibi
  * sunmak olurdu.
  */
+/**
+ * VIX — `/api/chart?symbol=^VIX`, 1 yıllık günlük seri, TEK çağrı.
+ * Gövdedeki `vix` alanı motorun okuması; burada hesap YOK.
+ */
+function VixBolumu() {
+  const cagri = useCallback(
+    (signal: AbortSignal) =>
+      fetchChart("^VIX", { range: "1y", interval: "1d", market: "US", signal }),
+    [],
+  );
+  const { durum, veri, hata, yenile } = useIstek(cagri, "vix:1y/1d");
+  return <VixKarti vix={veri?.vix ?? null} durum={durum} hata={hata} yenile={yenile} />;
+}
+
 function EndeksNabziBolumu() {
   const cagri = useCallback(
     async (signal: AbortSignal): Promise<ApiResult<EndeksTuru>> => {

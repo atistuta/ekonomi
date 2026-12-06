@@ -87,6 +87,31 @@ export type ColorTokens = {
    * yalnız ayırt eder.
    */
   sector: readonly string[];
+
+  /**
+   * KEYNOTE DİLİ (2026-12-06) — "ışık" jetonları. Yalnız iki yerde:
+   * kahraman başlığın arkasındaki ortam parıltısı ve seçili öğenin halesi.
+   * Veri rengi DEĞİL; hiçbir sayı bu renkle boyanmaz.
+   */
+  glow: string;
+  /** Şafağın halesi — yalnız zaman öğeleri (seçili sekme çizgisi, ufuk noktası). */
+  dawnGlow: string;
+  /**
+   * "Gökyüzü" geçişi (process-us `.sky`): gece mavisi → vurgu → şafak.
+   * Kahraman başlığın altındaki ince ufuk çizgisi bununla çizilir.
+   */
+  sky: readonly [string, string, string, string];
+  /** Buzlu cam yüzey (sekme çubuğu) — yarı saydam zemin. */
+  frost: string;
+  /**
+   * FIRST LIGHT (2026-12-06 resmi tema) — Liquid Glass yüzeyi. YALNIZ
+   * yüzen sekme çubuğu + arama alanı; başka yerde cam yok (ilke 4).
+   */
+  glass: string;
+  /** Cam kenarı — ışığın camdan kırıldığı kıl çizgi. */
+  glassBorder: string;
+  /** Başlıktaki yuvarlak düğmenin (profil) yarı saydam zemini. */
+  chip: string;
 };
 
 /**
@@ -95,19 +120,22 @@ export type ColorTokens = {
  * (İlk sürüm yanlışlıkla sayfa paletini almıştı; 2026-12-04 düzeltildi.)
  */
 export const darkColors: ColorTokens = {
-  bg: '#0C1019', // --p-bg
-  bgSoft: '#10151F',
-  bgCard: '#131A27', // --p-card
-  bgElevated: '#1A2232', // --p-chip
-  bgPressed: '#1F2839',
+  // KEYNOTE GECESİ: zemin GERÇEK SİYAH (OLED'de piksel kapalı) — sahne
+  // karanlık, ışığı yalnız içerik taşır. Yüzeyler mavi-siyah basamaklar.
+  bg: '#000000',
+  bgSoft: '#06080D',
+  bgCard: '#0D1018', // process-us --p-card'ın bir basamak koyusu
+  bgElevated: '#161B26',
+  bgPressed: '#1E2432',
 
-  border: '#232C3D', // --p-line
-  borderStrong: '#3A4660',
+  // Kenar = ışık çizgisi: beyazın %9'u; her zeminde aynı "kıl" etkisi.
+  border: 'rgba(255, 255, 255, 0.09)',
+  borderStrong: 'rgba(255, 255, 255, 0.18)',
 
-  text: '#EEF2F8', // --p-text
-  textDim: '#8E98AD', // --p-dim
+  text: '#F5F7FA',
+  textDim: '#9AA3B5',
   textFaint: '#5E6880', // --p-faint
-  textOnAccent: '#0C1019',
+  textOnAccent: '#000000',
 
   vurgu: '#7B96FF', // --p-acc
   vurguSoft: 'rgba(123, 150, 255, 0.16)',
@@ -119,15 +147,23 @@ export const darkColors: ColorTokens = {
   positiveSoft: 'rgba(69, 196, 147, 0.15)',
   negative: '#F07A68', // --p-neg
   negativeSoft: 'rgba(240, 122, 104, 0.15)',
-  neutral: '#8E98AD',
-  neutralSoft: 'rgba(142, 152, 173, 0.14)',
+  neutral: '#9AA3B5',
+  neutralSoft: 'rgba(154, 163, 181, 0.14)',
   info: '#7B96FF',
   infoSoft: 'rgba(123, 150, 255, 0.14)',
 
-  skeleton: '#1A2232',
-  skeletonHighlight: '#232C3D',
+  skeleton: '#121722',
+  skeletonHighlight: '#1C2230',
 
   sector: ['#F0B24A', '#7B96FF', '#45C493', '#B98BD9', '#E09A5F', '#6FA8B5'],
+
+  glow: 'rgba(91, 120, 255, 0.55)',
+  dawnGlow: 'rgba(240, 178, 74, 0.75)',
+  sky: ['#1B2540', '#5B78FF', '#F0B24A', '#F2C46B'],
+  frost: 'rgba(0, 0, 0, 0.72)',
+  glass: 'rgba(30, 36, 50, 0.55)',
+  glassBorder: 'rgba(255, 255, 255, 0.14)',
+  chip: 'rgba(255, 255, 255, 0.06)',
 };
 
 /**
@@ -136,14 +172,15 @@ export const darkColors: ColorTokens = {
  * henüz cihazda ÖLÇÜLMEDİ.
  */
 export const lightColors: ColorTokens = {
-  bg: '#F3F5F8', // --p-bg
-  bgSoft: '#EDF0F4',
+  // KEYNOTE SABAHI: Apple'ın açık sahne grisi; kartlar saf beyaz "kâğıt".
+  bg: '#F5F5F7',
+  bgSoft: '#EEF0F4',
   bgCard: '#FFFFFF', // --p-card
   bgElevated: '#E7EBF1', // --p-chip
   bgPressed: '#DDE2EA',
 
-  border: '#DDE2EA', // --p-line
-  borderStrong: '#A9B1BE',
+  border: 'rgba(15, 23, 38, 0.09)',
+  borderStrong: 'rgba(15, 23, 38, 0.2)',
 
   text: '#0F1726', // --p-text
   textDim: '#5A6478', // --p-dim
@@ -169,4 +206,16 @@ export const lightColors: ColorTokens = {
   skeletonHighlight: '#F3F5F8',
 
   sector: ['#9C6F1E', '#2346D6', '#0E8A5C', '#7B4FA8', '#A65A1E', '#3E7A86'],
+
+  glow: 'rgba(35, 70, 214, 0.22)',
+  dawnGlow: 'rgba(201, 130, 26, 0.45)',
+  sky: ['#1B2540', '#2346D6', '#D98B1E', '#F2C46B'],
+  frost: 'rgba(245, 245, 247, 0.8)',
+  glass: 'rgba(255, 255, 255, 0.72)',
+  glassBorder: 'rgba(15, 23, 38, 0.10)',
+  chip: 'rgba(255, 255, 255, 0.8)',
 };
+// NOT (First light, 2026-12-06): önizlemenin açık pos/neg/dawn değerleri
+// (#1E9E6A / #D9503D / #C98A1E) beyaz kartta küçük metin için AA 4.5:1'in
+// altında kalıyor; burada daha koyu (#0E8A5C / #C23B2A) tutuldu — ilke 6
+// (erişilebilirlik) renk birebirliğinden önce gelir.

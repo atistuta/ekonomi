@@ -361,7 +361,7 @@ export const EXPORTS = [
   // S8 #1/#6 (2026-11-03): gun-ici nabiz cekirdegi. `PULSE_TH` disa
   // veriliyor cunku `pulseIsSudden` donusunde `th`'yi ZATEN tasiyor —
   // uc esikleri YENIDEN YAZMASIN diye motordan okuyor.
-  'PULSE_TH', 'analyzeIntraday', 'pulseIsSudden',
+  'PULSE_TH', 'analyzeIntraday', 'pulseIsSudden', 'VIX_BANT', 'vixOkuma',
   // S8 #1/#6 ikinci katman: fiyat-yalanlama. Esikler (45/55/30dk/6/0.70/
   // 1.0) DISA VERILMIYOR — uc onlari ne okuyor ne yaziyor; yalniz
   // `pulseRealityCodes` donusundeki `kod`lari tasiyor.

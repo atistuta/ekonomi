@@ -45,6 +45,7 @@ export { HaberSatiri, type HaberSatiriProps } from './HaberSatiri';
 // cevabindan geliyor, bu yuzden manset satirinin yanina konuldu.
 export { DuyarlilikOzeti, type DuyarlilikOzetiProps } from './DuyarlilikOzeti';
 export { RadarKart, type RadarKartProps } from './RadarKart';
+export { TemaVitrini } from './TemaVitrini';
 // Sektor dagilimi: /api/yfin -> POST /api/sektor. Medyanlar HAM KESIR
 // gelir; yuzdeye cevirme kartin icinde TEK KEZ yapilir.
 export { SektorKart, type SektorKartProps } from './SektorKart';

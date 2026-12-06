@@ -67,12 +67,15 @@
 // =====================================================================
 
 import { useCallback, useEffect, useState } from 'react';
-import { Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { fetchArama, useIstek, type AramaAday } from '@/api';
-import { Card, Durum, HisseSatir, OlcemedimKutu, VeriYok } from '@/components';
+import { Card, Durum, OlcemedimKutu, VeriYok } from '@/components';
 import { hisseAc } from '@/lib/gezinme';
-import { type, useTheme } from '@/theme';
+import { aile, type, useTheme } from '@/theme';
+
+/** First light şafak altını — yazılan önekin vurgusu (yalnız görüntü). */
+const SAFAK = '#F0B24A';
 
 /** Yazma durduktan sonra isteğin atılması için beklenen süre. */
 const GECIKME_MS = 400;
@@ -131,7 +134,7 @@ export function AdayKarti({ terim }: AdayKartiProps) {
           ) : null}
 
           {abd.map((a, i) => (
-            <AdaySatiri key={a.sembol + '#' + i} aday={a} />
+            <AdaySatiri key={a.sembol + '#' + i} aday={a} onek={veri.q} ilk={i === 0} />
           ))}
 
           {gizli > 0 ? (
@@ -145,15 +148,52 @@ export function AdayKarti({ terim }: AdayKartiProps) {
   );
 }
 
-/** Tek aday — sembol ve ad uçtan; motora gidebiliyorsa dokunulur. */
-function AdaySatiri({ aday }: { aday: AramaAday }) {
+/**
+ * Tek aday — First light satırı: 40×40 harf karosu · mono sembol (yazılan
+ * önek altın) · ad. Sembol ve ad uçtan; motora gidebiliyorsa dokunulur.
+ */
+function AdaySatiri({ aday, onek, ilk }: { aday: AramaAday; onek: string; ilk: boolean }) {
+  const { colors } = useTheme();
   const motora = aday.motorUc === 'analyze' && aday.motorSembol !== null;
+  const sym = aday.sembol;
+  const q = (onek ?? '').trim().toUpperCase();
+  const n = q && sym.toUpperCase().startsWith(q) ? q.length : 0;
   return (
-    <HisseSatir
-      sym={aday.sembol}
-      nm={aday.ad ?? null}
+    <Pressable
       onPress={motora ? () => hisseAc(aday.motorSembol as string, aday.motorPazar) : undefined}
-      accessibilityLabel={aday.sembol + (motora ? ' — open stock page' : ' — no score available')}
-    />
+      disabled={!motora}
+      accessibilityRole={motora ? 'button' : undefined}
+      accessibilityLabel={sym + (aday.ad ? ', ' + aday.ad : '') + (motora ? ' — open stock page' : ' — no score available')}
+      style={({ pressed }) => [
+        styles.satir,
+        !ilk && { borderTopWidth: StyleSheet.hairlineWidth * 2, borderTopColor: colors.border },
+        pressed && { backgroundColor: colors.bgPressed },
+      ]}>
+      <View style={[styles.karo, { backgroundColor: colors.neutralSoft }]}>
+        <Text style={[styles.karoYazi, { color: colors.text }]}>{sym.replace(/[^A-Za-z0-9]/g, '').slice(0, 2)}</Text>
+      </View>
+      <View style={styles.metin}>
+        <Text style={[styles.sym, { color: colors.text }]} numberOfLines={1}>
+          {n ? <Text style={{ color: SAFAK }}>{sym.slice(0, n)}</Text> : null}
+          {sym.slice(n)}
+        </Text>
+        {aday.ad ? (
+          <Text style={[styles.ad, { color: colors.textDim }]} numberOfLines={1}>
+            {aday.ad}
+          </Text>
+        ) : null}
+      </View>
+      {motora ? <Text style={[styles.ok, { color: colors.textFaint }]}>›</Text> : null}
+    </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  satir: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, minHeight: 56 },
+  karo: { width: 40, height: 40, borderRadius: 12, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
+  karoYazi: { fontFamily: aile.mono, fontSize: 13, fontWeight: '700' },
+  metin: { flex: 1, minWidth: 0, gap: 2 },
+  sym: { fontFamily: aile.mono, fontSize: 16, lineHeight: 20, fontWeight: '700', letterSpacing: 0.32 },
+  ad: { fontSize: 13, lineHeight: 17 },
+  ok: { fontSize: 20, lineHeight: 22 },
+});

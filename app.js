@@ -1,4 +1,4 @@
-// Sabah Bülteni — portföy + KAP + takvim + bildirim paneli
+// PROcess — portföy + KAP + takvim + bildirim paneli
 (() => {
   const TRUNCGIL = 'https://finans.truncgil.com/today.json';
 
@@ -13218,6 +13218,26 @@
     METAL: { day: 2.5, hour: 1.5, step: 2.5 }, // maden görece sakin → eşik düşük
   };
 
+  // ===== VIX okuması (2026-12-06) — bölge kodu + 1y konum; BİLGİ amaçlı =====
+  // Bantlar yaygın piyasa geleneği (15/20/30). Sinyal DEĞİL: yalnız "şu an
+  // tarihsel olarak nerede" sorusunu yanıtlar. Ölçülemeyen alan null.
+  const VIX_BANT = { sakin: 15, normal: 20, yuksek: 30 };
+  function vixOkuma(son, kapanislar) {
+    const v = Number(son);
+    if (!Number.isFinite(v) || v <= 0) return null;
+    const bolge = v < VIX_BANT.sakin ? 'sakin' : v < VIX_BANT.normal ? 'normal' : v < VIX_BANT.yuksek ? 'yuksek' : 'panik';
+    const seri = (Array.isArray(kapanislar) ? kapanislar : []).map(Number).filter((x) => Number.isFinite(x) && x > 0);
+    let yuzdelik = null, min = null, max = null, medyan = null;
+    if (seri.length >= 120) {
+      min = Math.min(...seri);
+      max = Math.max(...seri);
+      yuzdelik = Math.round(seri.filter((x) => x <= v).length / seri.length * 100);
+      const s = seri.slice().sort((a, b) => a - b);
+      medyan = s[Math.floor(s.length / 2)];
+    }
+    return { son: v, bolge, esikler: VIX_BANT, yuzdelik, min, max, medyan, adet: seri.length };
+  }
+
   function pulseSymbols() {
     const seen = new Set(), out = [];
     const add = (sym, mkt, tag) => { const k = mkt + ':' + sym; if (sym && !seen.has(k)) { seen.add(k); out.push({ symbol: sym, market: mkt, tag }); } };
@@ -15269,7 +15289,7 @@
     }
     const perm = await Notification.requestPermission();
     if (perm === 'granted') {
-      new Notification('Sabah Bülteni', { body: 'Bildirimler aktif.' });
+      new Notification('PROcess', { body: 'Bildirimler aktif.' });
       subscribeToNtfyInPage();
     }
   });
@@ -15282,7 +15302,7 @@
       try {
         const data = JSON.parse(e.data);
         if (data.event === 'message') {
-          new Notification(data.title || 'Sabah Bülteni', {
+          new Notification(data.title || 'PROcess', {
             body: data.message,
             data: { url: data.click },
           });

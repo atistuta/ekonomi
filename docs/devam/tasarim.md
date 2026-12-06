@@ -71,3 +71,42 @@ Her kalem koda AYRI "evet" ile girer.
 - Beklenti sutunu Faz 1'de "—" (olculmeyen sayi basilmaz). Yildizlar kendi kuralimiz. API (Amer. Petroleum Inst.) ucretli → yok.
 - ACIK: Faz 2 ucretli beklenti saglayicisi (aday FMP, ticari lisans); ISM/UMich manset yeniden dagitim sartlari koddan once kontrol.
 - Kod DEGISMEDI.
+
+## 2026-12-06 — Odul seviyesi yol haritasi (arastirma)
+Referans: ADA 2026 kazananlari (Visuals: Tide Guide — veri-grafik uygulamasi; Interaction: Moonlitt;
+Innovation: NBA). Ortak payda: TEK bir imza gorsel dil + veriyi "okunur hikaye"ye ceviren grafikler +
+fiziksel hissettiren gecisler. Finans tarafinda Monzo/Money 9: Liquid Glass ilk gunden, rakamlar onde.
+iOS 27 (Eylul 2026) ile Liquid Glass zorunlu -> native tab bar/sheet'ler sistem cam malzemesine gecmeli.
+
+Oncelik (her kalem AYRI "evet"):
+1. Imza bilesen: Seans Ufku + VIX seridi ayni "isik cizgisi" dili (glow isaretci) -> tum gostergelere yay.
+2. Large Title collapse (kaydirinca baslik nav bar'a kucelir) — ScreenShell'de, bagimlilik yok (Animated).
+3. Liquid Glass: tab bar + profil sheet sistem malzemesi (SDK destegi build ister -> yapi kalemi).
+4. Grafik etkilesimi: basili tut -> scrubber + deger balonu (hisse grafigi), reduce-motion uyumlu.
+5. Bos/hata durumlari illustrasyonlu ve insanca (or. VIX deploy'suz "bad request" yerine "Veri birazdan").
+6. Dynamic Type + VoiceOver tam tur (ADA Inclusivity kriteri); kontrast olcumu acik/koyu.
+7. Mikro-tipografi: rakamlar tabular, sembol monospace, birim/para tek stil.
+8. Haptik YASAK (expo-haptics yok kurali) -> gorsel geri bildirim (press scale 0.97) ile telafi.
+9. Uygulama ikonu + acilis ekrani tek imza (Konsept B safak tonu).
+Not: Profil "Auto" etiketi 375pt'de "Market h…" kesiliyordu (OLCULDU) -> "Auto" yapildi.
+
+## VIX okuma arastirmasi (2026-12-06)
+- Uzun vade ort. ~19-20, medyan ~17.5; rekor kapanis 82.69 (2020-03-16).
+- VIX>30 sonrasi S&P 6 ayda %83 yukarida, ort. +%12.4; en kotu -%37.9 (Webull). 12 ay ort. +%24 (VIX>29, Motley Fool).
+- Supheci: VIX>30 iken pozisyon artirma Sharpe 0.47 vs statik 0.50, anlamli fark yok (Elm Wealth 2026).
+- Vade yapisi: contango zamanin >%80i; backwardation tek basina guvenilir dusus sinyali degil (Cboe).
+- Cerceve: "alim sinyali" metni piyasa geneli + karsit + kisisel degil (SPK/App Store).
+- Onizleme (Design canvas): https://claude.ai/artifact/JRP65cPv3pxmEQSPT6CxTS (Today + Okuma panolari).
+
+## First light — RESMI TEMA, native port (2026-12-06, commit bekliyor)
+Onay: kullanici "Tasarim temamiz bundan sonra bu" (artifact JRP65cPv3pxmEQSPT6CxTS).
+Port edilen: ScreenShell (13pt eyebrow + 34/800 baslik + tam genislik ufuk cizgisi, sag ust profil) ·
+Today (tarih eyebrow, VixKarti 180° kirmizi->yesil) · Lists (EndeksKutulari + IzlemeKarti kivilcim) ·
+Discover (TemaVitrini civit->altin kahraman + 2 sutun) · Analysis (AnalizKahramani 44/800 fiyat + 2 halka) ·
+Search (cam arama hapi + son aramalar cipleri, AdayKarti altin onek) · Profil (gradyan avatar, ikon karolu gruplar).
+Ikon: safak dikey gradyan 0B1024->1F2C66->3A3566->6E4A3E + ufuk parlamasi, ayni altin glif (1024 RGB, alfa yok).
+Splash: yalniz altin glif seffaf, zemin #0B1024. app.json userInterfaceStyle "automatic" (Auto/Light icin sart).
+KAPANDI (ayni gun, kullanici onayi): cam tab bar -> _layout.tsx expo-glass-effect GlassView (iOS 26+
+Liquid Glass; digerlerinde frost). position:absolute YOK (uyari cubuk altinda kalmasin) · RadarKart
+sektor/tema cipleri EN (TemaVitrini sozlugu tek kaynak, kripto cipi gizli) · acik mod 390pt'de
+Today/Discover/Analysis/Search/Profil gozle OLCULDU, kontrast sorunu yok (iOS cihazda OLCULMEDI).
