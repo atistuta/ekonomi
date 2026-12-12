@@ -530,3 +530,157 @@ export async function gundemCek(yerel, sec = {}) {
     tekrar: tekil.dusen,
   };
 }
+
+// ===========================================================================
+//  SEMBOL HABERİ — ŞİRKET ADIYLA SORGU + İLGİ SÜZGECİ   (2026-12-12)
+// ===========================================================================
+//
+//  ÖLÇÜLEN ARIZA: çoklu sembol kipi Google News'e ÇIPLAK kodu soruyordu
+//  (`?q=V`, `?q=MA`, `?q=KO`). Tek/iki harfli kodlar sıradan sözcük ve
+//  kısaltmalarla çakışıyor → V, MA, ADP, COST, KO, PG, WM, CAT, RTX, MP,
+//  UFO, ETN, GE için hisseyle İLGİSİZ manşetler; ETF'lerde opsiyon
+//  zinciri / kotasyon sayfaları döndü. Haber↔TA/FA bağı bu yüzden çöptü.
+//
+//  DÜZELTME:
+//   ① Ad + tür Yahoo chart `meta`sından (longName/shortName,
+//      instrumentType) — anahtarsız, crumb'sız, tek istek, modül önbelleği.
+//   ② Sorgu ŞİRKET ADIYLA kuruluyor (`"Visa" stock`), ETF'te ad + kod.
+//   ③ İLGİ SÜZGECİ: başlık ya şirket adı/takma adını ya da kodu güvenli
+//      biçimde (2+ harfte BÜYÜK HARF tam sözcük; tek harfte yalnız `$V`,
+//      `(V)`, `NYSE: V`) içermeli. Opsiyon/kotasyon sayfası düşer.
+//   ④ Ad alınamazsa SESSİZ ÇÖP YOK: kod sorgusu + aynı sıkı süzgeç;
+//      süzgeçten bir şey geçmezse BOŞ döner ("ilgili haber yok").
+// ---------------------------------------------------------------------
+
+export const KUNYE_ISTEK_MS = 2500;
+
+const KUNYE_ONBELLEK = new Map();
+
+// Ad sonekleri — kapalı küme.
+const AD_SONEK = /(,?\s+(inc\.?|incorporated|corporation|corp\.?|company|co\.?|plc|ltd\.?|limited|holdings?|group|n\.v\.|s\.a\.|ag|se|class [a-c]|common stock|ordinary shares|the))+\s*$/i;
+// İlk sözcüğü TAKMA AD olamayacak kadar genel olanlar.
+const GENEL_SOZCUK = new Set([
+  'general', 'american', 'united', 'first', 'national', 'international', 'global',
+  'waste', 'automatic', 'the', 'new', 'royal', 'west', 'east', 'north', 'south',
+  'bank', 'energy', 'digital', 'advanced', 'applied', 'public', 'texas', 'southern',
+  'consolidated', 'universal', 'standard', 'premier', 'alpha', 'capital', 'pacific',
+  // ETF ihraççıları: "VanEck" / "KraneShares" geçen her manşet o fonun
+  // haberi DEĞİL (ihraççının kendi blog beslemesi de buraya düşüyordu).
+  'vaneck', 'krane', 'kraneshares', 'ishares', 'spdr', 'state', 'invesco', 'vanguard',
+  'schwab', 'defiance', 'procure', 'direxion', 'proshares', 'wisdomtree',
+  'roundhill', 'amplify', 'fidelity', 'franklin', 'jpmorgan', 'pimco',
+  // Başka şirketlerle paylaşılan ilk sözcükler ("Intuitive Machines" ≠ ISRG).
+  'intuitive',
+]);
+
+/** Şirket adını sadeleştir: "The Coca-Cola Company" → "Coca-Cola". SAF. */
+export function adSade(ad) {
+  let s = String(ad ?? '').replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  s = s.replace(/^the\s+/i, '');
+  for (let i = 0; i < 3; i++) s = s.replace(AD_SONEK, '').replace(/[,\s]+$/, '');
+  return s.trim();
+}
+
+/** Başlıkta aranacak ad biçimleri (sade ad + ayırt edici ilk sözcük). SAF. */
+export function adTakmaAdlari(ad, sym) {
+  const sade = adSade(ad);
+  const out = [];
+  if (sade && sade.length >= 3) out.push(sade);
+  const ilk = sade.split(/[\s,]+/)[0] || '';
+  if (ilk && ilk.length >= 4 && !GENEL_SOZCUK.has(ilk.toLowerCase())
+      && ilk.toUpperCase() !== String(sym || '').toUpperCase() && !out.includes(ilk)) {
+    out.push(ilk);
+  }
+  return out;
+}
+
+const kacRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Opsiyon zinciri / kotasyon / fiyat tablosu sayfaları — haber DEĞİL.
+const SAYFA_DESENI = /\boptions?\s+(chain|prices?|quotes?)\b|\bETF options\b|\boptions\s*$|\blatest stock news\b|\bstock price and data\b|\boption chain\b|\bstock (price|quote)s?\b.*\b(today|chart|history|quote)\b|\b(price|stock) quote\b|\bhistorical (prices|data)\b|\bquote & (history|news)\b|\bstock price,? news\b|\bETF (quote|price|chart)\b|\b(dividend history|holdings data)\b/i;
+
+/**
+ * Manşet bu hisseye İLGİLİ mi. SAF.
+ * @param {string} baslik
+ * @param {string} sym   BÜYÜK harf kod
+ * @param {string[]} adlar  adTakmaAdlari çıktısı
+ */
+export function ilgiliManset(baslik, sym, adlar = []) {
+  const ham = String(baslik ?? '');
+  if (!ham) return false;
+  if (SAYFA_DESENI.test(ham)) return false;
+  // Sondaki " - Yayıncı" eşleşmeye girmez: "... - VanEck" fonun haberi değil.
+  const t = ham.replace(/\s+-\s+[^-]{1,60}$/, '');
+  if (!t || SAYFA_DESENI.test(t)) return false;
+  for (const a of adlar) {
+    if (new RegExp(`(^|[^A-Za-z0-9])${kacRe(a)}(?![A-Za-z0-9])`, 'i').test(t)) return true;
+  }
+  const k = kacRe(String(sym || '').toUpperCase());
+  if (!k) return false;
+  // Kod biçimleri: `$V`, `(V)`, `NYSE: V`, `NASDAQ:V` — her uzunlukta.
+  if (new RegExp(`\\$${k}(?![A-Za-z0-9])|\\(${k}\\)|\\b(NYSE|NASDAQ|Nasdaq|AMEX|NYSEARCA|BATS)\\s*:\\s*${k}(?![A-Za-z0-9])`).test(t)) return true;
+  // 2+ harfli kod: BÜYÜK HARF tam sözcük (büyük/küçük harf DUYARLI —
+  // "cost" / "Cat" / "ma" sözcükleri eşleşmez).
+  if (k.length >= 2 && new RegExp(`(^|[^A-Za-z0-9$])${k}(?![A-Za-z0-9])`).test(t)) return true;
+  return false;
+}
+
+/** Sembol künyesi { ad, tur } — başarısızsa null. Önbellekli.
+ *  Ağ ÇAĞIRANDAN enjekte edilir (`_degisim.js` chartKunye): bu taşıyıcı
+ *  import ETMİYOR ve tek `fetch` gövdesi beslemeCek'te kalıyor. */
+export async function sembolKunye(sym, kunyeCek) {
+  const s = String(sym ?? '').trim().toUpperCase();
+  if (!s || !/^[A-Z0-9.\-^=]{1,15}$/.test(s)) return null;
+  if (KUNYE_ONBELLEK.has(s)) return KUNYE_ONBELLEK.get(s);
+  if (typeof kunyeCek !== 'function') return null;
+  try {
+    const k = await kunyeCek(s, { ms: KUNYE_ISTEK_MS });
+    if (k) KUNYE_ONBELLEK.set(s, k);
+    return k;
+  } catch {
+    return null;
+  }
+}
+
+/** Sembol için Google News sorgusu. SAF. */
+export function sembolSorgusu(sym, kunye, pazar = 'US') {
+  const s = String(sym ?? '').trim().toUpperCase();
+  if (pazar === 'BIST' || pazar === 'TR') return `${s.replace(/\.IS$/, '')} hisse`;
+  const adlar = kunye && kunye.ad ? adTakmaAdlari(kunye.ad, s) : [];
+  const etf = kunye && /ETF|MUTUALFUND/i.test(String(kunye.tur || ''));
+  if (etf) {
+    const parca = [`"${s} ETF"`];
+    if (adlar[0]) parca.unshift(`"${adlar[0]}"`);
+    return parca.join(' OR ');
+  }
+  // En kısa ayırt edici ad (Costco > Costco Wholesale) daha çok manşet yakalar.
+  const ad = adlar.length ? adlar.slice().sort((a, b) => a.length - b.length)[0] : null;
+  if (ad) return `"${ad}" stock`;
+  return `"${s}" stock`;
+}
+
+/**
+ * SEMBOL HABERİ: künye → sorgu → besleme → ilgi süzgeci → limit.
+ * BIST/TR'de eski davranış (kod + "hisse", süzgeç yok).
+ * @returns {Promise<{maddeler:object[], sayac:object, tam:boolean, adres:(string|null), sorgu:string, suzulen:number}>}
+ */
+export async function sembolHaberCek(sym, sec = {}) {
+  const sayac = sec.sayac || bosHaberSayac();
+  const s = String(sym ?? '').trim().toUpperCase();
+  const pazar = String(sec.pazar || 'US').toUpperCase();
+  const limit = Math.max(1, Math.min(AZAMI_MADDE, Number(sec.limit) || VARSAYILAN_MADDE));
+  const haberPazar = (pazar === 'BIST' || pazar === 'TR') ? 'TR' : 'US';
+  if (haberPazar === 'TR') {
+    const sorgu = sembolSorgusu(s, null, 'BIST');
+    const r = await haberCek(sorgu, { market: 'TR', limit, sayac, symbol: s });
+    return { ...r, sorgu, suzulen: 0 };
+  }
+  const kunye = await sembolKunye(s, sec.kunyeCek);
+  const sorgu = sembolSorgusu(s, kunye, 'US');
+  const adlar = kunye && kunye.ad ? adTakmaAdlari(kunye.ad, s) : [];
+  const r = await haberCek(sorgu, { market: 'US', limit: AZAMI_MADDE, sayac, symbol: s });
+  const ham = r.maddeler || [];
+  const ilgili = ham.filter((m) => ilgiliManset(m.title, s, adlar));
+  return { ...r, maddeler: ilgili.slice(0, limit), sorgu, suzulen: ham.length - ilgili.length };
+}

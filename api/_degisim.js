@@ -286,7 +286,7 @@ async function chartCek(ysym, aralik, adim, sec = {}) {
     const adres = chartAdresi(ysym, aralik, adim, IZINLI_KONAK[k]);
     if (!adres || !izinliAdres(adres)) { sayac.hata++; return null; }
     const kesici = new AbortController();
-    const zamanlayici = setTimeout(() => kesici.abort(), DEGISIM_ISTEK_MS);
+    const zamanlayici = setTimeout(() => kesici.abort(), sec.ms || DEGISIM_ISTEK_MS);
     sayac.istek++;
     try {
       const r = await fetch(adres, {
@@ -317,6 +317,22 @@ async function chartCek(ysym, aralik, adim, sec = {}) {
     }
   }
   return null;
+}
+
+/**
+ * Sembol kunyesi (ad + enstruman turu) — chart meta'sindan, AYNI ag
+ * kapisindan (chartCek). Haber sorgusunu sirket adiyla kurmak icin
+ * (`_haber.js` sembolHaberCek). Olculemezse null.
+ * @returns {Promise<{ad:(string|null), tur:(string|null)}|null>}
+ */
+export async function chartKunye(ysym, sec = {}) {
+  const json = await chartCek(ysym, KOTA_ARALIK, KOTA_ADIM, sec);
+  const m = json && json.chart && json.chart.result && json.chart.result[0] && json.chart.result[0].meta;
+  if (!m) return null;
+  return {
+    ad: (typeof m.longName === 'string' && m.longName) || (typeof m.shortName === 'string' && m.shortName) || null,
+    tur: typeof m.instrumentType === 'string' ? m.instrumentType : null,
+  };
 }
 
 /**

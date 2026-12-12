@@ -56,9 +56,9 @@ import { TA_WEIGHTS, TA_BENCHMARK, IMZA_AYAR } from './_ayar.js';
 import { canliAg } from './_ag.js';
 import { temizleSembol } from './_girdi.js';
 import {
-  sembolDegisim, DONEMLER, bosDegisimSayac, degisimTam, yahooSembol,
+  sembolDegisim, DONEMLER, bosDegisimSayac, degisimTam, yahooSembol, chartKunye,
 } from './_degisim.js';
-import { haberCek, bosHaberSayac, haberTam } from './_haber.js';
+import { sembolHaberCek, bosHaberSayac, haberTam } from './_haber.js';
 import { duyarlilikKatmani, PAZAR_ESLEME, eslemeTam } from './news.js';
 import { anahtar, oku, yaz, TTL_FIYAT } from './_onbellek.js';
 
@@ -230,7 +230,7 @@ export async function nedenHandler(req, res) {
     return;
   }
 
-  const sorgu = haberSorgusu(hedef.sym, hedef.market);
+  let sorgu = haberSorgusu(hedef.sym, hedef.market);
 
   try {
     // ÖNBELLEK BAŞTAN KURULU (karar 2A): bu uç SEMBOL BAŞINA bir Yahoo
@@ -255,13 +255,14 @@ export async function nedenHandler(req, res) {
     // açılışında seri çekim iki zaman aşımını üst üste bindirirdi.
     const [fiyatS, haberS] = await Promise.all([
       sembolDegisim(hedef, { donemler: GUNLUK_DONEM, sayac: fiyatSayac }),
-      haberCek(sorgu, {
-        market: PAZAR_ESLEME[hedef.market],
+      sembolHaberCek(hedef.sym, {
+        pazar: hedef.market,
         limit: HABER_LIMIT,
         sayac: haberSayac,
-        symbol: hedef.sym,
+        kunyeCek: chartKunye,
       }),
     ]);
+    if (haberS && haberS.sorgu) sorgu = haberS.sorgu;
 
     const satir = fiyatS.satir;
 

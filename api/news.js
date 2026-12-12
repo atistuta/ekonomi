@@ -162,12 +162,13 @@
 // `_ag.js` yalnız motoru kurmak için alınıyor — bu uç motorun hiçbir
 // AĞ çağrısını kullanmıyor, duyarlılık ELDEKİ manşetten hesaplanıyor.
 import {
-  haberCek, bosHaberSayac, haberTam,
+  haberCek, sembolHaberCek, bosHaberSayac, haberTam,
   AZAMI_MADDE, VARSAYILAN_MADDE, AZAMI_HABER_SORGU, HABER_PAZARLAR,
   MADDE_ALANLARI, HABER_TURLERI,
   gundemCek, GUNDEM_YERELLER, GUNDEM_BESLEMELER, GUNDEM_BESLEME_MADDE,
   IZINLI_GUNDEM_KONAK,
 } from './_haber.js';
+import { chartKunye } from './_degisim.js';
 
 // Sembol kapısı ORTAK: skor şeridinin kullandığı AYNI fonksiyon nesnesi
 // (gerekçe _girdi.js:155 — kopya yok, ayrışma yok). Bu uç motor kurmuyor,
@@ -614,8 +615,10 @@ export default async function handler(req, res) {
       // sembolün zaman aşımı ötekileri "ölçemedim" göstermesin.
       const satirlar = await Promise.all(ay.rows.map(async (r) => {
         const satirSayac = bosHaberSayac();
-        const s = await haberCek(r.sym, {
-          market: PAZAR_ESLEME[r.market], limit, sayac: satirSayac, symbol: r.sym,
+        // Çıplak kod ("V", "MA") Google'da alakasız manşet getiriyordu:
+        // şirket adıyla sorgu + başlık ilgi süzgeci (_haber.js).
+        const s = await sembolHaberCek(r.sym, {
+          pazar: r.market, limit, sayac: satirSayac, kunyeCek: chartKunye,
         });
         return { row: r, maddeler: s.maddeler || [], satirSayac };
       }));
