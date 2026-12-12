@@ -183,7 +183,7 @@ async function runNews(topic, PORTFOLIO, seenSet, { prime = false } = {}) {
         id,
         title: `⏰ ${ev.title}`,
         message: `~${eta} sonra${ev.note ? ' · ' + ev.note : ''} · (takvim verisi — resmi kaynaktan doğrula)`,
-        click: ev.link || 'https://day-starter.vercel.app/',
+        click: ev.link || 'https://processapp.vercel.app/',
         tags: ['alarm_clock'],
         priority: 5,
       });
@@ -294,7 +294,7 @@ async function runMovers(topic, PORTFOLIO, state, { prime = false } = {}) {
     const ok = await notify(topic, {
       title: `${arrow} ${entry.symbol} ani hareket`,
       message: `${dir}: gün içi ${a.dayChg >= 0 ? '+' : ''}${a.dayChg.toFixed(1)}%${hourTxt}${rvolTxt} · ${cur}${a.price?.toFixed?.(2) ?? a.price} · ${entry.tag}`,
-      click: 'https://day-starter.vercel.app/',
+      click: 'https://processapp.vercel.app/',
       tags: [up ? 'chart_with_upwards_trend' : 'chart_with_downwards_trend'],
       priority: bigDay ? 5 : 4,
     });

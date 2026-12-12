@@ -48,6 +48,7 @@ const MAX_LIST_BYTES = 256 * 1024; // 256 KB — list/portfolio + tam `ui` durum
 //  `SYNC_BASE`i (app.js:2083) o adresten türüyor. DEVAM.md §7 aynı alan
 //  adını gizlilik/destek URL'si olarak doğruluyor. Uydurulmadı.
 const URETIM_KAYNAK = 'https://day-starter.vercel.app';
+const URETIM_KAYNAK_2 = 'https://processapp.vercel.app'; // PROcess adı (2026-12-12), aynı proje
 
 /**
  * Kaynak izinli mi.
@@ -64,7 +65,7 @@ const URETIM_KAYNAK = 'https://day-starter.vercel.app';
  *  herhangi bir Vercel projesine kapı açardı.
  */
 function kaynakIzinli(origin) {
-  if (origin === URETIM_KAYNAK) return true;
+  if (origin === URETIM_KAYNAK || origin === URETIM_KAYNAK_2) return true;
   const yerel = /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d{1,5})?$/;
   return yerel.test(origin);
 }

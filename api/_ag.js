@@ -43,7 +43,7 @@ import { setTimeout as bekle } from 'node:timers/promises';
 // ÖLÇÜMLER (hepsi https://www.sec.gov/files/company_tickers.json üzerinde):
 //   2026-10-24 (api/proxy.js ölçümü, canlı curl):
 //     '…(contact: sabah-bulteni)' (@ yok)            → 403
-//     'Mozilla/5.0 (compatible; SabahBulteni/1.0)'   → 403
+//     'Mozilla/5.0 (compatible; PROcess/1.0)'   → 403
 //     eski e-postasız UA ('…parite-testi')           → 403 (www), 200 (data)
 //     aşağıdaki UA                                   → 200
 //   2026-10-25 (üretim, Vercel): eski UA → 403; normal Chrome 131 UA → 403;
@@ -60,7 +60,7 @@ import { setTimeout as bekle } from 'node:timers/promises';
 // Kullanıcının kişisel e-posta adresi buraya ASLA konmaz; aşağıdaki adres
 // projenin kendi alan adında genel bir iletişim adresi. api/proxy.js aynı
 // dizeyi kullanıyor — ikisi birlikte değişir. Değiştirmeden önce YENİDEN ÖLÇ.
-export const UA_SEC = 'SabahBulteni/1.0 (+https://day-starter.vercel.app; iletisim@day-starter.vercel.app)';
+export const UA_SEC = 'PROcess/1.0 (+https://processapp.vercel.app; iletisim@processapp.vercel.app)';
 
 // Yahoo ve İş Yatırım tarayıcı başlığı bekliyor.
 export const UA_WEB = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';

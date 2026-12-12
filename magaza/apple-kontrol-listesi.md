@@ -83,8 +83,8 @@ Eklenecek şekil:
       kategori inceleme sorusu doğuruyor)
 - [ ] Telif hakkı: `2026 PROcess`
 - [ ] **Gizlilik politikası URL'i:**
-      `https://day-starter.vercel.app/gizlilik`
-- [ ] **Destek URL'i:** `https://day-starter.vercel.app/destek`
+      `https://processapp.vercel.app/privacy`
+- [ ] **Destek URL'i:** `https://processapp.vercel.app/support`
 
 > **NOT — destek sayfası henüz canlı değil.** `destek.html` depoda
 > duruyor ve yayına alınıyor, ama bu satırın yazıldığı an itibarıyla

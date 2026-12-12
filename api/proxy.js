@@ -215,7 +215,7 @@ export default async function handler(req, res) {
   // SEC UA — 2026-10-24 ÖLÇÜLDÜ (canlı curl, üç uç nokta):
   //   · `www.sec.gov` WAF'ı UA içinde E-POSTA BİÇİMLİ bir iletişim imi ARIYOR.
   //     '…(contact: sabah-bulteni)' (@ yok)            → 403
-  //     'Mozilla/5.0 (compatible; SabahBulteni/1.0)'   → 403
+  //     'Mozilla/5.0 (compatible; PROcess/1.0)'   → 403
   //     api/_ag.js'teki e-postasız UA                  → 403 (www), 200 (data)
   //     aşağıdaki UA → company_tickers.json 200, browse-edgar 200,
   //                    data.sec.gov/submissions 200
@@ -225,8 +225,8 @@ export default async function handler(req, res) {
   // kendi alan adında. Değiştirmeden önce YENİDEN ÖLÇ.
   const isSec = /(^|\.)sec\.gov$/i.test(host);
   const userAgent = isSec
-    ? 'SabahBulteni/1.0 (+https://day-starter.vercel.app; iletisim@day-starter.vercel.app)'
-    : 'Mozilla/5.0 (compatible; SabahBulteni/1.0)';
+    ? 'PROcess/1.0 (+https://processapp.vercel.app; iletisim@processapp.vercel.app)'
+    : 'Mozilla/5.0 (compatible; PROcess/1.0)';
 
   try {
     const upstream = await fetch(target, {

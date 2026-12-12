@@ -288,9 +288,10 @@ export function dagitimPlani(kayit, ogeler, simdi = Date.now()) {
 
 // --- CORS ------------------------------------------------------------
 const URETIM_KAYNAK = 'https://day-starter.vercel.app';
+const URETIM_KAYNAK_2 = 'https://processapp.vercel.app'; // PROcess adı (2026-12-12), aynı proje
 
 export function kaynakIzinli(origin) {
-  if (origin === URETIM_KAYNAK) return true;
+  if (origin === URETIM_KAYNAK || origin === URETIM_KAYNAK_2) return true;
   return /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d{1,5})?$/.test(origin);
 }
 

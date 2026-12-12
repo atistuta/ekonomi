@@ -1,5 +1,5 @@
 // =====================================================================
-//  UYGULAMA İKONU ÜRETİCİ — "Sabah Bülteni" markası   (FAZ 3 / native)
+//  UYGULAMA İKONU ÜRETİCİ — "PROcess" markası   (FAZ 3 / native)
 // ---------------------------------------------------------------------
 //  NE: ikon / splash / Android uyarlanabilir ikon katmanlarını ve
 //  favicon'u ÜRETİR. Çalıştır: `node scripts/ikon-uret.mjs`

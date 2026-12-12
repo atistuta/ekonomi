@@ -55,7 +55,8 @@
     "production": {
       "ios": {
         "appleId": "atahan200235@hotmail.com",
-        "appleTeamId": "K79M286U78"
+        "appleTeamId": "K79M286U78",
+        "ascAppId": "6846394813"
       }
     }
   }

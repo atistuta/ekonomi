@@ -146,8 +146,8 @@ Notlar:
 | Birincil dil | Türkçe |
 | Kategori | Finans |
 | Bundle ID | `com.sabahbulteni.app` |
-| Gizlilik politikası URL'i | https://day-starter.vercel.app/gizlilik |
-| Destek URL'i | https://day-starter.vercel.app/destek |
+| Gizlilik politikası URL'i | https://processapp.vercel.app/privacy |
+| Destek URL'i | https://processapp.vercel.app/support |
 | Telif hakkı | 2026 PROcess |
 
 İngilizce yerelleştirme **henüz yazılmadı**. Birincil dil Türkçe olarak

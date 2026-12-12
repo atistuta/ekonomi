@@ -99,7 +99,9 @@ Bolum 14 bu dokumu BAYAT ilan etti; tam hali `docs/devam-arsiv/2026-10.md`
 sonunda. Yasayan durum: §14 · bekleyen karar: §15 ve §17.
 
 ## 5. Itilmemis is
-**2026-12-09 BILDIRIM YENIDEN TASARIMI (commit/push BEKLIYOR, "evet" yok):**
+**2026-12-12 PROcess AD TEMIZLIGI (commit/push BEKLIYOR):** Vercel alan adi `processapp.vercel.app` eklendi (ayni proje; `day-starter.vercel.app` calismaya devam, mobil API tabani orada kaldi). gizlilik.html->privacy.html, destek.html->support.html (git mv; vercel.json redirects: /gizlilik(.html)->/privacy, /destek(.html)->/support, 308); magaza URLleri processapp.vercel.app/privacy + /support; sayfalardan `com.sabahbulteni.app` metni kalkti; UA `PROcess/1.0`; CORS iki uretim kaynagini birebir kabul eder (_bildirim, watchlist); poll click linki processapp. GitHub repo homepage+aciklama guncellendi. eas.json `ascAppId: 6846394813` eklendi. PUSH_SECRET Vercel+GitHub ayni (poll-kap elle kosuldu: semboller/dagit 200, 0 cihaz). Redeploy yapildi. OLCULDU: uretim-test 73, parity FARK 0/29, uc-test 90/2658 (taban ile ayni), node --check tum api, api sayisi 12. DEGISMEYEN ic kimlikler: bundleId, slug, scheme, EAS proje adi.
+
+**2026-12-09 BILDIRIM YENIDEN TASARIMI — c18089a ile itildi, a6866d7 merge; push anahtari olusturuldu. Eski not:**
 ntfy + senkron kodu KALKTI. Push cihaz basina: iOS izin sorusu "evet" -> Expo token
 -> `/api/bildirim` (`push:cihaz:<id>`, 90 gun). Profil › Notifications: ac/kapa,
 siklik (anlik/1s/4s/gunluk), konular (haber/hareket/makro/takvim), kaynak (tum
