@@ -614,9 +614,10 @@ export function ilgiliManset(baslik, sym, adlar = []) {
   const t = ham.replace(/\s+-\s+[^-]{1,60}$/, '');
   if (!t || SAYFA_DESENI.test(t)) return false;
   for (const a of adlar) {
-    // Tek sözcüklü ad büyük/küçük harfe duyarlı: "Visa" ≠ "US visa curbs".
-    const bayrak = /\s/.test(a) ? 'i' : '';
-    if (new RegExp(`(^|[^A-Za-z0-9])${kacRe(a)}(?![A-Za-z0-9])`, bayrak).test(t)) return true;
+    // Tek sözcüklü adda ilk harf BÜYÜK olmalı: "Visa"/"VISA" evet, "US visa
+    // curbs" hayır; "NVIDIA" adı "Nvidia" manşetini yine yakalar.
+    const m = new RegExp(`(^|[^A-Za-z0-9])(${kacRe(a)})(?![A-Za-z0-9])`, 'i').exec(t);
+    if (m && (/\s/.test(a) || /^[A-Z0-9]/.test(m[2]))) return true;
   }
   const k = kacRe(String(sym || '').toUpperCase());
   if (!k) return false;
