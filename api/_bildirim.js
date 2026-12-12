@@ -1,51 +1,39 @@
 // =====================================================================
-//  /api/bildirim — NATIVE PUSH JETON KAYIT DEFTERİ + GÖNDERİM KAPISI
+//  /api/bildirim — CİHAZ BAŞINA TERCİHLİ NATIVE PUSH
 //                                            (taşıyıcı · ELLE YAZILMIŞTIR)
 // ---------------------------------------------------------------------
-//  NE: üç iş yapıyor.
-//   (1) KAYIT   — `POST ?code=` · telefon kendi Expo push jetonunu yazar.
-//   (2) DURUM   — `GET  ?code=` · o kodun altında KAÇ cihaz kayıtlı.
-//   (3) GÖNDERİM— `POST ?code=&mod=gonder` · sırrı bilen işçi (worker/)
-//                 bir bildirimi o koddaki TÜM cihazlara yollar.
+//  MODEL: her telefon BİR KAYIT. Senkron kodu YOK, ntfy YOK. Kullanıcı
+//  iOS izin sorusuna "evet" dediği an uygulama rastgele bir cihaz
+//  kimliği üretir ve tercihleriyle birlikte buraya yazar.
 //
-//  NEDEN GEREKLİ: bildirimler bugüne kadar `ntfy.sh` üzerinden gidiyordu
-//  (`worker/poll.mjs`). ntfy ayrı bir uygulama ve ayrı bir abonelik —
-//  kullanıcı bildirimi KENDİ uygulamasında görmek istiyor. Expo push
-//  servisi bunun karşılığı, ama CİHAZ JETONU gerektiriyor; jetonun bir
-//  yerde durması lazım. Burası o yer.
+//  UÇLAR
+//   (1) KAYIT  — `POST ?mod=kayit`  {cihaz, token, platform, dil,
+//                tercih, semboller}  · telefon yazar (sırsız, hız sınırlı)
+//   (2) SİL    — `POST ?mod=sil`    {cihaz}  · telefon kaydını kaldırır
+//   (3) DURUM  — `GET  ?mod=durum&cihaz=` · {kayitli, updatedAt}
+//   (4) SEMBOL — `GET  ?mod=semboller` · SIRLI · işçi hangi sembolleri
+//                tarayacağını öğrenir (tüm cihazların birleşimi)
+//   (5) DAĞIT  — `POST ?mod=dagit`  {ogeler:[...]} · SIRLI · işçi her
+//                turda çağırır (öğe yoksa bile — vadesi gelen özetler
+//                bu çağrıda gönderilir)
 //
-//  NEDEN YENİ `api/*.js` DOSYASI DEĞİL: Vercel Hobby planı bir deploy'a
-//  en fazla 12 serverless fonksiyon alıyor ve 12 DOLU (⑰b kilitliyor).
-//  Bu dosya `_` önekli — rotaya çevrilmez, fonksiyon SAYILMAZ. `/api/bildirim`
-//  yolu `vercel.json` rewrite'ı ile `/api/proxy?__rota=bildirim`e gidiyor,
-//  `api/proxy.js` de `yfin` ile AYNI kalıpta buraya devrediyor.
+//  TERCİH (cihaz başına)
+//   acik    — ana anahtar
+//   siklik  — 'anlik' | '1s' | '4s' | 'gunluk'  (anlık değilse öğeler
+//             kuyruğa girer, süre dolunca TEK özet bildirimi gider)
+//   konular — {haber, hareket, makro, takvim}
+//   gundem, nabiz — genel gündem / Nabız (makro duruş) haberleri
+//   kaynak  — 'evren' | 'listeler'  (bilgi amaçlı saklanır; SEMBOL
+//             LİSTESİNİ istemci çözer ve `semboller` alanında yollar)
 //
-//  NEDEN `TASIYICILAR` TABLOSUNA GİRMEDİ (ölçülmüş gerekçe): o tablodaki
-//  on rotanın HEPSİ salt-okuma GET uçları ve `tests/uc-test.mjs` ⑰d her
-//  biri için "POST → 405" KİLİDİ koyuyor (satır ~6272). Bu uç POST ile
-//  YAZIYOR; o tabloya girse ⑰d'yi kırardı ya da ⑰d'ye ayrıcalık
-//  yazılması gerekirdi. `yfin` kalıbı (proxy.js:135, ayrı dal) bu uca
-//  doğru olan; yeni kapı ⑱'de ayrıca kilitlendi.
+//  NEDEN `api/*.js` DEĞİL: Vercel Hobby 12 fonksiyon sınırı DOLU. Bu
+//  dosya `_` önekli; `/api/bildirim` rewrite ile proxy'ye, proxy buraya.
 //
-//  NEDEN AYRI KV ANAHTARI (`push:<kod>`, `wl:<kod>` DEĞİL) — ÖLÇÜLDÜ:
-//  `api/watchlist.js:282` kaydı `kv.set(key, payload)` ile KOMPLE EZİYOR
-//  (satır 271'deki `payload` yalnız `list`/`portfolio`/`updatedAt`
-//  taşıyor; `ui` bile ancak gövdede geldiyse geri konuyor). Jetonlar
-//  `wl:<kod>` içine konsa, telefon listesini her senkronladığında
-//  JETONLAR SİLİNİRDİ ve bildirimler sessizce susardı. Ayrı anahtar bu
-//  yarışı kökünden kaldırıyor; `api/watchlist.js`e DOKUNULMADI.
+//  JETON GERİ DÖNDÜRÜLMEZ — hiçbir yolda. SIR LOGLANMAZ: `PUSH_SECRET`
+//  ne tam, ne kısmi, ne uzunluğu olarak hiçbir yere yazılmıyor.
 //
-//  JETON GERİ DÖNDÜRÜLMEZ — hiçbir yolda. `GET` yalnız SAYI veriyor.
-//  Gerekçe: uçta kimlik doğrulama YOK (`api/watchlist.js` kendi notunda
-//  dürüstçe söylüyor), kod tahmin eden biri jeton listesini okuyabilse
-//  o cihazlara DOĞRUDAN bildirim atabilirdi. Sayı sızarsa zarar yok.
-//
-//  SIR LOGLANMAZ: `PUSH_SECRET` ne tam, ne kısmi, ne uzunluğu olarak
-//  hiçbir yere yazılmıyor; cevap gövdesine de girmiyor.
-//
-//  HESAP YOK: bu dosyada eşik/ağırlık/formül yok, skor üretilmiyor.
-//  Taşınan tek Türkçe alan `uyari` değil — bildirim metni ÇAĞIRANIN
-//  (işçinin) yazdığı metin, burada ÜRETİLMİYOR.
+//  HESAP YOK: eşik/ağırlık/formül yok. Bildirim metni İŞÇİNİN yazdığı
+//  metin; burada yalnız özet başlığı (sayaç cümlesi) kuruluyor.
 //
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
@@ -58,17 +46,33 @@ export const ROTA = 'bildirim';
 export const IZINLI_KONAK = Object.freeze(['exp.host']);
 const EXPO_UC = 'https://exp.host/--/api/v2/push/send';
 
-/** Bir kodun altında en çok bu kadar cihaz. İnsan kullanımının üstünde. */
-export const AZAMI_JETON = 10;
-/** Expo tek istekte 100 jeton alıyor; tavanımız 10, yine de bölüyoruz. */
 const EXPO_PARCA = 100;
 const EXPO_ZAMAN_ASIMI_MS = 10000;
 
-// --- hız sınırı — `api/watchlist.js` ile AYNI biçim, AYRI sayaç -------
-//  DÜRÜSTLÜK: sayaç BELLEK İÇİ. Vercel'de her örnek kendi belleğini
-//  taşır, soğuk başlangıç sıfırlar → sınır EN KÖTÜ DURUMDA ÖRNEK BAŞINA
-//  geçerli. Küresel kota paylaşılan sayaç (KV) ister, BU GÖREVDE
-//  YAPILMADI. Bu sayılar ürün ayarı, skor eşiği DEĞİL.
+/** Bir cihazın bildirim alacağı en çok sembol (evren dahil). */
+export const AZAMI_SEMBOL = 60;
+/** Özet kuyruğunda tutulan en çok öğe. */
+export const AZAMI_KUYRUK = 30;
+/** Anlık modda bir turda cihaz başına en çok bildirim (fazlası özetlenir). */
+export const AZAMI_ANLIK = 4;
+/** Bir dağıtım çağrısında en çok öğe. */
+const AZAMI_OGE = 200;
+/** Bu kadar süre tazelenmeyen kayıt düşer (uygulama silinmiş sayılır). */
+const BAYAT_MS = 90 * 24 * 3600 * 1000;
+
+const SET_ANAHTAR = 'push:cihazlar';
+export function cihazAnahtari(id) { return `push:cihaz:${id}`; }
+
+export const SIKLIK_MS = Object.freeze({
+  anlik: 0,
+  '1s': 3600 * 1000,
+  '4s': 4 * 3600 * 1000,
+  gunluk: 24 * 3600 * 1000,
+});
+export const KONULAR = Object.freeze(['haber', 'hareket', 'makro', 'takvim']);
+const TURLER = Object.freeze([...KONULAR, 'gundem', 'nabiz']);
+
+// --- hız sınırı (bellek içi; örnek başına) ----------------------------
 const HIZ_PENCERE_MS  = 60000;
 const HIZ_TAVAN       = 20;
 const HIZ_AZAMI_GIRDI = 500;
@@ -97,41 +101,19 @@ function hizAsildi(kimlik, simdi = Date.now()) {
   return kayit.sayi > HIZ_TAVAN;
 }
 
-// --- doğrulama -------------------------------------------------------
+// --- doğrulama (SAF) ---------------------------------------------------
 
-/** `api/watchlist.js:92` `validCode` ile BİREBİR aynı kural. */
-export function kodGecerli(c) {
-  return typeof c === 'string' && /^[a-z0-9_\-]{4,40}$/i.test(c);
+/** Cihaz kimliği: istemcinin ürettiği rastgele dizge (tahmin edilemez). */
+export function cihazGecerli(id) {
+  return typeof id === 'string' && /^[A-Za-z0-9_\-]{16,64}$/.test(id);
 }
 
-/**
- * Expo jeton biçimi. İKİ biçim de geçerli (Expo SDK ikisini de üretiyor):
- *   ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]
- *   ExpoPushToken[xxxxxxxxxxxxxxxxxxxxxx]
- * İç kısım Expo'nun kendi gövdesi — ŞEKLİNİ dar bir desene SOKMUYORUZ
- * (ölçülmedi), yalnız uzunluk ve zararsız karakter kümesi tutuluyor.
- */
+/** Expo jeton biçimi (iki biçim de geçerli). */
 export function jetonGecerli(t) {
   return typeof t === 'string'
     && /^Expo(nent)?PushToken\[[A-Za-z0-9_\-]{10,120}\]$/.test(t);
 }
 
-/**
- * DOKUNUŞ HEDEFİ — `sembol` ve `pazar` İSTEĞE BAĞLI, HAM taşınıyor.
- *
- * NEDEN URL'DEN TÜRETİLMİYOR: işçi `url` alanında ya web anasayfasını
- * (`worker/movers.mjs`) ya da DIŞ bir haber bağlantısını
- * (`worker/poll.mjs` → `it.link`) gönderiyor. Uçtaki istemci o dizgiden
- * sembol çıkarmaya kalksa `.IS` ekini ve pazarı KENDİ uydurmuş olurdu;
- * `mobile/src/lib/gezinme.ts` başlığındaki ölçüm `pazar`ın ÜRÜN
- * DAVRANIŞI olduğunu söylüyor (`THYAO` → market US · ta null · fa null,
- * `THYAO.IS` → market BIST · ta 29.39 · fa 62.34). Bu yüzden GÖNDEREN
- * taraf ikisini AYRI alanlarda hazır veriyor, istemci yalnız okuyup
- * `hisseAc()`e aktarıyor — uçta çözümleme/hesap YOK.
- *
- * Alan YOKSA `null`: uydurma sembol üretilmiyor, dokunuş o bildirimde
- * yalnız uygulamayı açıyor.
- */
 export function sembolSuz(s) {
   if (typeof s !== 'string') return null;
   const t = s.trim().toUpperCase();
@@ -150,28 +132,161 @@ export function platformSuz(p) {
   return IZINLI_PLATFORM.includes(s) ? s : null;
 }
 
-export function anahtar(kod) {
-  return `push:${String(kod).toLowerCase()}`;
+export function dilSuz(d) {
+  return d === 'tr' ? 'tr' : 'en';
+}
+
+/** Tercihleri normalize eder. Eksik alan → güvenli varsayılan. */
+export function tercihSuz(t) {
+  const g = t && typeof t === 'object' ? t : {};
+  const k = g.konular && typeof g.konular === 'object' ? g.konular : {};
+  const konular = {};
+  for (const ad of KONULAR) konular[ad] = k[ad] !== false;
+  return {
+    acik: g.acik !== false,
+    siklik: Object.prototype.hasOwnProperty.call(SIKLIK_MS, g.siklik) ? g.siklik : 'anlik',
+    konular,
+    gundem: g.gundem !== false,
+    nabiz: g.nabiz !== false,
+    kaynak: g.kaynak === 'listeler' ? 'listeler' : 'evren',
+  };
+}
+
+/** `[{s,p}]` → tekilleştirilmiş, doğrulanmış, tavanlı liste. */
+export function sembollerSuz(liste) {
+  if (!Array.isArray(liste)) return [];
+  const gorulen = new Set();
+  const cikti = [];
+  for (const x of liste) {
+    const s = sembolSuz(x && x.s);
+    const p = pazarSuz(x && x.p);
+    if (!s || !p) continue;
+    const a = `${p}:${s}`;
+    if (gorulen.has(a)) continue;
+    gorulen.add(a);
+    cikti.push({ s, p });
+    if (cikti.length >= AZAMI_SEMBOL) break;
+  }
+  return cikti;
+}
+
+function metinSuz(m) {
+  if (!m || typeof m !== 'object') return null;
+  const baslik = String(m.baslik || '').trim().slice(0, 120);
+  const mesaj = String(m.mesaj || '').trim().slice(0, 400);
+  return baslik && mesaj ? { baslik, mesaj } : null;
+}
+
+/** İşçinin yolladığı öğeyi doğrular; geçersizse `null`. */
+export function ogeSuz(o) {
+  if (!o || typeof o !== 'object') return null;
+  const id = String(o.id || '').slice(0, 200);
+  if (!id || !TURLER.includes(o.tur)) return null;
+  const metin = o.metin && typeof o.metin === 'object' ? o.metin : {};
+  const en = metinSuz(metin.en);
+  const tr = metinSuz(metin.tr);
+  if (!en && !tr) return null;
+  const url = typeof o.url === 'string' && /^https:\/\//.test(o.url) ? o.url.slice(0, 400) : null;
+  return {
+    id,
+    tur: o.tur,
+    sembol: sembolSuz(o.sembol),
+    pazar: pazarSuz(o.pazar),
+    metin: { en: en || tr, tr: tr || en },
+    url,
+    oncelik: o.oncelik === 'high' ? 'high' : 'normal',
+  };
+}
+
+/** Bu öğe bu cihazın tercihine uyuyor mu? SAF. */
+export function ogeEslesir(kayit, oge) {
+  const t = tercihSuz(kayit && kayit.tercih);
+  if (!t.acik) return false;
+  if (oge.tur === 'gundem') return t.gundem;
+  if (oge.tur === 'nabiz') return t.nabiz;
+  if (!t.konular[oge.tur]) return false;
+  if (oge.tur === 'haber' || oge.tur === 'hareket') {
+    if (!oge.sembol) return false;
+    const liste = Array.isArray(kayit.semboller) ? kayit.semboller : [];
+    return liste.some((x) => x.s === oge.sembol && (!oge.pazar || x.p === oge.pazar));
+  }
+  return true; // makro, takvim
+}
+
+const OZET_METNI = Object.freeze({
+  en: (n) => (n === 1 ? 'PROcess · 1 update' : `PROcess · ${n} updates`),
+  tr: (n) => `PROcess · ${n} yeni gelişme`,
+});
+const FAZLASI_METNI = Object.freeze({
+  en: (n) => `+${n} more`,
+  tr: (n) => `+${n} daha`,
+});
+
+function ozetKur(dil, ogeler) {
+  const basliklar = ogeler.slice(0, 3).map((o) => o.metin[dil].baslik);
+  let mesaj = basliklar.join(' · ');
+  if (ogeler.length > 3) mesaj += ` · ${FAZLASI_METNI[dil](ogeler.length - 3)}`;
+  return { baslik: OZET_METNI[dil](ogeler.length), mesaj: mesaj.slice(0, 400), veri: null, oncelik: 'normal' };
+}
+
+function tekilKur(dil, o) {
+  const veri = {};
+  if (o.url) veri.url = o.url;
+  if (o.sembol) veri.sembol = o.sembol;
+  if (o.pazar) veri.pazar = o.pazar;
+  return {
+    baslik: o.metin[dil].baslik,
+    mesaj: o.metin[dil].mesaj,
+    veri: Object.keys(veri).length ? veri : null,
+    oncelik: o.oncelik,
+  };
 }
 
 /**
- * Jeton listesini BİRLEŞTİRİR — üzerine YAZMAZ.
- *  · Aynı jeton ikinci kez gelirse kayıt TAZELENİR, kopya eklenmez.
- *  · Tavan aşılırsa EN ESKİ kayıt düşer (cihaz değiştiren kullanıcı yeni
- *    cihazını kaybetmesin; eski jeton zaten Expo'da ölü olacak).
- * SAF fonksiyon: ağ/KV yok, ⑱ bunu doğrudan sınıyor.
+ * Bir cihaz için dağıtım planı. SAF: ağ/KV yok.
+ * Döner: { mesajlar:[{baslik,mesaj,veri,oncelik}], kayit: yeniKayit, degisti }
  */
-export function jetonBirlestir(eski, yeni, simdi = Date.now()) {
-  const liste = Array.isArray(eski) ? eski.filter((x) => x && jetonGecerli(x.token)) : [];
-  const kalan = liste.filter((x) => x.token !== yeni.token);
-  kalan.push({ token: yeni.token, platform: yeni.platform, ts: simdi });
-  kalan.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-  return kalan.slice(-AZAMI_JETON);
+export function dagitimPlani(kayit, ogeler, simdi = Date.now()) {
+  const t = tercihSuz(kayit.tercih);
+  const dil = dilSuz(kayit.dil);
+  const eslesen = t.acik ? ogeler.filter((o) => ogeEslesir(kayit, o)) : [];
+  const mesajlar = [];
+  let yeni = kayit;
+  let degisti = false;
+
+  if (t.siklik === 'anlik') {
+    if (eslesen.length <= AZAMI_ANLIK) {
+      for (const o of eslesen) mesajlar.push(tekilKur(dil, o));
+    } else {
+      for (const o of eslesen.slice(0, AZAMI_ANLIK - 1)) mesajlar.push(tekilKur(dil, o));
+      mesajlar.push(ozetKur(dil, eslesen.slice(AZAMI_ANLIK - 1)));
+    }
+    if (mesajlar.length) { yeni = { ...yeni, sonGonderim: simdi }; degisti = true; }
+    // Anlık moda dönmüş cihazda eski kuyruk kalmasın.
+    if (Array.isArray(kayit.kuyruk) && kayit.kuyruk.length) {
+      yeni = { ...yeni, kuyruk: [] }; degisti = true;
+    }
+    return { mesajlar, kayit: yeni, degisti };
+  }
+
+  // Özet modu: kuyruğa ekle (id ile tekil), süresi dolduysa tek özet.
+  let kuyruk = Array.isArray(kayit.kuyruk) ? kayit.kuyruk.slice() : [];
+  if (eslesen.length) {
+    const varOlan = new Set(kuyruk.map((o) => o.id));
+    for (const o of eslesen) if (!varOlan.has(o.id)) { kuyruk.push(o); varOlan.add(o.id); }
+    kuyruk = kuyruk.slice(-AZAMI_KUYRUK);
+    degisti = true;
+  }
+  const son = kayit.sonGonderim || kayit.olusturma || 0;
+  if (kuyruk.length && simdi - son >= SIKLIK_MS[t.siklik]) {
+    mesajlar.push(kuyruk.length === 1 ? tekilKur(dil, kuyruk[0]) : ozetKur(dil, kuyruk));
+    return { mesajlar, kayit: { ...kayit, kuyruk: [], sonGonderim: simdi }, degisti: true };
+  }
+  if (degisti) yeni = { ...kayit, kuyruk };
+  return { mesajlar, kayit: yeni, degisti };
 }
 
 // --- CORS ------------------------------------------------------------
-//  `api/watchlist.js` ile AYNI gerekçe: Origin YOKSA engellenmez (native
-//  fetch ve işçi Origin göndermez), Origin VARSA izinli olmalı.
 const URETIM_KAYNAK = 'https://day-starter.vercel.app';
 
 export function kaynakIzinli(origin) {
@@ -185,8 +300,6 @@ function setCORS(res, origin) {
     res.setHeader('Access-Control-Allow-Origin', origin);
   }
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  // `x-push-secret` BURADA ilan edilmek ZORUNDA, yoksa tarayıcıdan gelen
-  // ön-uçuş başlığı reddeder. İşçi CORS kullanmıyor, ama ilan zararsız.
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-push-secret');
   res.setHeader('Access-Control-Max-Age', '86400');
 }
@@ -200,11 +313,7 @@ function govdeOku(req) {
   return body;
 }
 
-/**
- * Sır karşılaştırması. SABİT SÜRE DEĞİL (dürüstçe: `timingSafeEqual`
- * kullanılmadı, çünkü uzunluk farkı zaten sızar ve bu uç zaten hız
- * sınırlı). Sırrın kendisi HİÇBİR yere yazılmıyor.
- */
+/** Sır karşılaştırması. Sırrın kendisi HİÇBİR yere yazılmıyor. */
 function sirDogru(req) {
   const beklenen = process.env.PUSH_SECRET;
   if (!beklenen) return false;
@@ -213,38 +322,23 @@ function sirDogru(req) {
 }
 
 /**
- * Expo'ya toplu gönderim. Ölü jetonları (`DeviceNotRegistered`) ayıklar.
- * Dönen `elenen` dizisi KV'den düşürülecek jetonları taşıyor.
+ * Expo'ya toplu gönderim. Girdi: `[{to, baslik, mesaj, veri, oncelik}]`.
+ * Döner: { ok, basarili, olu: Set<token> } — `olu` = DeviceNotRegistered.
  */
-async function expoGonder(jetonlar, bildirim) {
-  const gonderilecek = jetonlar.map((x) => x.token);
-  const elenen = [];
+async function expoGonder(paket) {
+  const olu = new Set();
   let basarili = 0;
-
-  // `data` DÖNGÜNÜN DIŞINDA kuruluyor: her parça için yeniden üretmek
-  // aynı nesnenin N kopyasını çıkarıyordu. İçerik parçaya göre
-  // DEĞİŞMİYOR — tek yerde kurulup paylaşılıyor.
-  //
-  // Alan YOKSA KONMUYOR (`undefined` basmıyoruz): Expo `data`yı olduğu
-  // gibi taşır, istemci `typeof === 'string'` ile okur. Boş anahtar
-  // koymak, uçta "var ama boş" diye ayrı bir hâl doğurmak olurdu.
-  const veri = {};
-  if (bildirim.url) veri.url = bildirim.url;
-  if (bildirim.sembol) veri.sembol = bildirim.sembol;
-  if (bildirim.pazar) veri.pazar = bildirim.pazar;
-  const veriVar = Object.keys(veri).length > 0;
-
-  for (let i = 0; i < gonderilecek.length; i += EXPO_PARCA) {
-    const parca = gonderilecek.slice(i, i + EXPO_PARCA);
-    const govde = parca.map((to) => ({
-      to,
-      title: bildirim.baslik,
-      body: bildirim.mesaj,
+  let hata = false;
+  for (let i = 0; i < paket.length; i += EXPO_PARCA) {
+    const parca = paket.slice(i, i + EXPO_PARCA);
+    const govde = parca.map((m) => ({
+      to: m.to,
+      title: m.baslik,
+      body: m.mesaj,
       sound: 'default',
-      priority: bildirim.oncelik === 'high' ? 'high' : 'normal',
-      ...(veriVar ? { data: veri } : {}),
+      priority: m.oncelik === 'high' ? 'high' : 'normal',
+      ...(m.veri ? { data: m.veri } : {}),
     }));
-
     const kontrol = new AbortController();
     const timer = setTimeout(() => kontrol.abort(), EXPO_ZAMAN_ASIMI_MS);
     let yanit;
@@ -260,22 +354,37 @@ async function expoGonder(jetonlar, bildirim) {
         signal: kontrol.signal,
       });
       clearTimeout(timer);
-      if (!r.ok) return { ok: false, kod: 'expo_hata' };
+      if (!r.ok) { hata = true; continue; }
       yanit = await r.json();
     } catch {
       clearTimeout(timer);
-      return { ok: false, kod: 'expo_hata' };
+      hata = true;
+      continue;
     }
-
     const fisler = Array.isArray(yanit && yanit.data) ? yanit.data : [];
     fisler.forEach((fis, j) => {
       if (fis && fis.status === 'ok') { basarili += 1; return; }
       const sebep = fis && fis.details && fis.details.error;
-      if (sebep === 'DeviceNotRegistered') elenen.push(parca[j]);
+      if (sebep === 'DeviceNotRegistered' && parca[j]) olu.add(parca[j].to);
     });
   }
+  return { ok: !hata || basarili > 0, basarili, olu };
+}
 
-  return { ok: true, basarili, elenen };
+async function tumKayitlar() {
+  const idler = (await kv.smembers(SET_ANAHTAR)) || [];
+  const kayitlar = [];
+  for (let i = 0; i < idler.length; i += 100) {
+    const dilim = idler.slice(i, i + 100);
+    const degerler = await kv.mget(...dilim.map(cihazAnahtari));
+    dilim.forEach((id, j) => kayitlar.push({ id, kayit: (degerler && degerler[j]) || null }));
+  }
+  return kayitlar;
+}
+
+async function cihazSil(id) {
+  try { await kv.del(cihazAnahtari(id)); } catch { /* sonraki turda */ }
+  try { await kv.srem(SET_ANAHTAR, id); } catch { /* sonraki turda */ }
 }
 
 export async function bildirimHandler(req, res) {
@@ -290,83 +399,88 @@ export async function bildirimHandler(req, res) {
     return;
   }
 
-  const kod = String((req.query && req.query.code) || '').trim();
-  if (!kodGecerli(kod)) {
-    res.status(400).json({ error: 'kod_yok', bicim: '4-40 karakter, [a-z0-9_-]' });
-    return;
-  }
-  const kv_anahtar = anahtar(kod);
   const mod = String((req.query && req.query.mod) || '').trim();
 
-  // --- (3) GÖNDERİM — sır kapısı ÖNCE basıyor -------------------------
-  if (req.method === 'POST' && mod === 'gonder') {
-    if (!sirDogru(req)) {
-      // Sebep AYRIŞTIRILMIYOR ("sır yok" / "sır yanlış" ayrımı sızıntı).
-      res.status(401).json({ error: 'yetki_yok' });
+  // --- SIRLI UÇLAR (işçi) — sır kapısı ÖNCE basıyor -----------------
+  if (mod === 'semboller' || mod === 'dagit') {
+    if (!sirDogru(req)) { res.status(401).json({ error: 'yetki_yok' }); return; }
+    if (mod === 'dagit' && req.method !== 'POST') {
+      res.status(405).json({ error: 'method_not_allowed' });
       return;
     }
-    const govde = govdeOku(req);
-    const baslik = String((govde && govde.baslik) || '').trim().slice(0, 120);
-    const mesaj = String((govde && govde.mesaj) || '').trim().slice(0, 400);
-    if (!baslik || !mesaj) {
-      res.status(400).json({ error: 'bos_govde' });
-      return;
-    }
-    let kayit;
-    try { kayit = await kv.get(kv_anahtar); }
+
+    let kayitlar;
+    try { kayitlar = await tumKayitlar(); }
     catch { res.status(502).json({ error: 'kv_yok' }); return; }
+    const simdi = Date.now();
 
-    const jetonlar = Array.isArray(kayit && kayit.jetonlar) ? kayit.jetonlar : [];
-    if (jetonlar.length === 0) {
-      // 404, 200-boş DEĞİL: "kimse kayıtlı değil" SESSİZ geçmemeli.
-      res.status(404).json({ error: 'jeton_yok' });
+    if (mod === 'semboller') {
+      const birlesim = new Map();
+      let cihaz = 0;
+      for (const { kayit } of kayitlar) {
+        if (!kayit) continue;
+        const t = tercihSuz(kayit.tercih);
+        if (!t.acik) continue;
+        cihaz += 1;
+        if (!t.konular.haber && !t.konular.hareket) continue;
+        for (const x of sembollerSuz(kayit.semboller)) birlesim.set(`${x.p}:${x.s}`, x);
+      }
+      res.status(200).json({ cihaz, semboller: [...birlesim.values()] });
       return;
     }
 
-    const sonuc = await expoGonder(jetonlar, {
-      baslik,
-      mesaj,
-      url: govde && typeof govde.url === 'string' ? govde.url.slice(0, 400) : null,
-      // Geçersiz/eksik değer `null` → bildirim gider, dokunuş yalnız
-      // uygulamayı açar. Uydurma sembol ÜRETİLMİYOR.
-      sembol: sembolSuz(govde && govde.sembol),
-      pazar: pazarSuz(govde && govde.pazar),
-      oncelik: govde && govde.oncelik === 'high' ? 'high' : 'normal',
-    });
-    if (!sonuc.ok) { res.status(502).json({ error: sonuc.kod }); return; }
+    // mod === 'dagit'
+    const govde = govdeOku(req) || {};
+    const ogeler = (Array.isArray(govde.ogeler) ? govde.ogeler : [])
+      .slice(0, AZAMI_OGE).map(ogeSuz).filter(Boolean);
 
-    // Ölü jetonları düşür. BAŞARISIZLIK YUTULMUYOR ama gönderimi de
-    // geçersiz kılmıyor: bildirim GİTTİ, budama bir sonraki tura kalır.
-    if (sonuc.elenen.length) {
-      const kalan = jetonlar.filter((x) => !sonuc.elenen.includes(x.token));
-      try { await kv.set(kv_anahtar, { jetonlar: kalan, updatedAt: Date.now() }); }
-      catch { /* budama ertelendi; cevap yine dürüst sayı taşıyor */ }
+    const paket = [];
+    const yazilacak = [];
+    const bayat = [];
+    for (const { id, kayit } of kayitlar) {
+      if (!kayit || !jetonGecerli(kayit.token)) { bayat.push(id); continue; }
+      if (simdi - (kayit.updatedAt || 0) > BAYAT_MS) { bayat.push(id); continue; }
+      const plan = dagitimPlani(kayit, ogeler, simdi);
+      for (const m of plan.mesajlar) paket.push({ ...m, to: kayit.token, cihaz: id });
+      if (plan.degisti) yazilacak.push({ id, kayit: plan.kayit });
     }
 
-    res.status(200).json({
-      ok: true,
+    const sonuc = paket.length
+      ? await expoGonder(paket)
+      : { ok: true, basarili: 0, olu: new Set() };
+    const oluIdler = new Set(paket.filter((m) => sonuc.olu.has(m.to)).map((m) => m.cihaz));
+
+    for (const { id, kayit } of yazilacak) {
+      if (oluIdler.has(id)) continue;
+      try { await kv.set(cihazAnahtari(id), kayit); } catch { /* sonraki turda */ }
+    }
+    for (const id of [...bayat, ...oluIdler]) await cihazSil(id);
+
+    res.status(sonuc.ok ? 200 : 502).json({
+      ok: sonuc.ok,
+      cihaz: kayitlar.length,
+      oge: ogeler.length,
       gonderildi: sonuc.basarili,
-      elendi: sonuc.elenen.length,
+      elendi: bayat.length + oluIdler.size,
     });
     return;
   }
 
-  // --- (2) DURUM -------------------------------------------------------
+  // --- DURUM -----------------------------------------------------------
   if (req.method === 'GET') {
+    if (mod !== 'durum') { res.status(400).json({ error: 'mod_yok' }); return; }
+    const id = String((req.query && req.query.cihaz) || '');
+    if (!cihazGecerli(id)) { res.status(400).json({ error: 'bad_cihaz' }); return; }
     let kayit;
-    try { kayit = await kv.get(kv_anahtar); }
+    try { kayit = await kv.get(cihazAnahtari(id)); }
     catch { res.status(502).json({ error: 'kv_yok' }); return; }
-    const jetonlar = Array.isArray(kayit && kayit.jetonlar) ? kayit.jetonlar : [];
-    // JETON DÖNMÜYOR — yalnız sayı. Kayıt hiç yoksa `updatedAt` `null`
-    // (`0` BASILMAZ: ölçülmemiş zaman sıfır zaman değildir).
-    res.status(200).json({
-      sayi: jetonlar.length,
-      updatedAt: (kayit && kayit.updatedAt) || null,
-    });
+    // JETON DÖNMÜYOR. Kayıt yoksa `updatedAt` `null` (0 BASILMAZ).
+    res.status(200).json({ kayitli: !!kayit, updatedAt: (kayit && kayit.updatedAt) || null });
     return;
   }
 
-  // --- (1) KAYIT -------------------------------------------------------
+  // --- KAYIT / SİL (telefon) -----------------------------------------
+  if (mod !== 'kayit' && mod !== 'sil') { res.status(400).json({ error: 'mod_yok' }); return; }
   if (origin && !kaynakIzinli(origin)) {
     res.status(403).json({ error: 'origin_not_allowed' });
     return;
@@ -377,25 +491,48 @@ export async function bildirimHandler(req, res) {
   }
 
   const govde = govdeOku(req);
-  const jeton = govde && typeof govde.token === 'string' ? govde.token.trim() : '';
+  const id = govde && typeof govde.cihaz === 'string' ? govde.cihaz : '';
+  if (!cihazGecerli(id)) { res.status(400).json({ error: 'bad_cihaz' }); return; }
+
+  if (mod === 'sil') {
+    try {
+      await kv.del(cihazAnahtari(id));
+      await kv.srem(SET_ANAHTAR, id);
+    } catch { res.status(502).json({ error: 'kv_yok' }); return; }
+    res.status(200).json({ ok: true });
+    return;
+  }
+
+  const jeton = typeof govde.token === 'string' ? govde.token.trim() : '';
   if (!jeton) { res.status(400).json({ error: 'jeton_yok' }); return; }
   if (!jetonGecerli(jeton)) {
     // Gövde JETONU YANSITMIYOR — biçim adı veriliyor, değer verilmiyor.
     res.status(400).json({ error: 'bad_jeton', bicim: 'ExponentPushToken[...]' });
     return;
   }
-  const platform = platformSuz(govde.platform);
 
-  let kayit;
-  try { kayit = await kv.get(kv_anahtar); }
+  let eski;
+  try { eski = await kv.get(cihazAnahtari(id)); }
   catch { res.status(502).json({ error: 'kv_yok' }); return; }
 
   const simdi = Date.now();
-  const jetonlar = jetonBirlestir(kayit && kayit.jetonlar, { token: jeton, platform }, simdi);
-  try { await kv.set(kv_anahtar, { jetonlar, updatedAt: simdi }); }
-  catch { res.status(502).json({ error: 'kv_yok' }); return; }
+  const kayit = {
+    token: jeton,
+    platform: platformSuz(govde.platform),
+    dil: dilSuz(govde.dil),
+    tercih: tercihSuz(govde.tercih),
+    semboller: sembollerSuz(govde.semboller),
+    kuyruk: Array.isArray(eski && eski.kuyruk) ? eski.kuyruk : [],
+    sonGonderim: (eski && eski.sonGonderim) || null,
+    olusturma: (eski && eski.olusturma) || simdi,
+    updatedAt: simdi,
+  };
+  try {
+    await kv.set(cihazAnahtari(id), kayit);
+    await kv.sadd(SET_ANAHTAR, id);
+  } catch { res.status(502).json({ error: 'kv_yok' }); return; }
 
-  res.status(200).json({ ok: true, sayi: jetonlar.length, updatedAt: simdi });
+  res.status(200).json({ ok: true, sembol: kayit.semboller.length, updatedAt: simdi });
 }
 
 export const HANDLERLAR = Object.freeze({ bildirim: bildirimHandler });

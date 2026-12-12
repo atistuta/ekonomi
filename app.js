@@ -15262,10 +15262,10 @@
   // Eski bilanço/temettü geçiş çipleri (.chip[data-cal]) kaldırıldı — tek içerik, sekme yok.
 
   // ===== Bildirim modali =====
+  // ntfy kaldırıldı (2026-12-09): telefona push yalnız PROcess iOS uygulamasından,
+  // tercihler Profil › Notifications'ta. Web'de yalnız tarayıcı bildirimi + Nabız kapsamı kalır.
   const modal = document.getElementById('notifModal');
   document.getElementById('notifBtn').addEventListener('click', () => {
-    document.getElementById('topicName').textContent = window.NTFY_TOPIC;
-    document.getElementById('topicUrl').textContent  = 'https://ntfy.sh/' + window.NTFY_TOPIC;
     // Nabız bildirim kapsamı kutucuklarını mevcut tercihe göre doldur
     const prefs = loadNotifPrefs();
     document.querySelectorAll('#notifPrefs input[data-np]').forEach((cb) => { cb.checked = !!prefs[cb.dataset.np]; });
@@ -15279,9 +15279,6 @@
     });
   });
   document.getElementById('closeNotif').addEventListener('click', () => modal.hidden = true);
-  document.getElementById('copyTopic').addEventListener('click', () => {
-    navigator.clipboard.writeText(window.NTFY_TOPIC);
-  });
   document.getElementById('enableBrowserNotif').addEventListener('click', async () => {
     if (!('Notification' in window)) {
       alert('Tarayıcın bildirim desteklemiyor.');
@@ -15290,30 +15287,8 @@
     const perm = await Notification.requestPermission();
     if (perm === 'granted') {
       new Notification('PROcess', { body: 'Bildirimler aktif.' });
-      subscribeToNtfyInPage();
     }
   });
-
-  // ===== Tarayıcı açıkken in-page ntfy aboneliği =====
-  function subscribeToNtfyInPage() {
-    const url = `https://ntfy.sh/${window.NTFY_TOPIC}/sse`;
-    const es = new EventSource(url);
-    es.onmessage = (e) => {
-      try {
-        const data = JSON.parse(e.data);
-        if (data.event === 'message') {
-          new Notification(data.title || 'PROcess', {
-            body: data.message,
-            data: { url: data.click },
-          });
-        }
-      } catch (_) {}
-    };
-    es.onerror = () => { /* otomatik reconnect */ };
-  }
-  if ('Notification' in window && Notification.permission === 'granted') {
-    subscribeToNtfyInPage();
-  }
 
   // ===== İlk açılış: sadece görünür sekmeyi/grid'i yükle (hızlı boot) =====
   async function initialLoad() {

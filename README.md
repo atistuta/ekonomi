@@ -1,4 +1,4 @@
-# Sabah Bülteni
+# PROcess
 
 Kişisel yatırım portföyü + KAP + ekonomi haber paneli. Build adımı yok, doğrudan tarayıcıda çalışır. PWA olarak telefon ana ekranına eklenebilir.
 

@@ -1,10 +1,10 @@
-# Sabah Bülteni — yerel sunucu
+# PROcess — yerel sunucu
 # Sağ tık → "PowerShell ile çalıştır" veya `pwsh ./serve.ps1`
 $ErrorActionPreference = 'Stop'
 $port = 8000
 $root = $PSScriptRoot
 
-Write-Host "Sabah Bülteni → http://localhost:$port" -ForegroundColor Cyan
+Write-Host "PROcess → http://localhost:$port" -ForegroundColor Cyan
 Write-Host "Durdurmak için Ctrl+C" -ForegroundColor DarkGray
 Write-Host ""
 

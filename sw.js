@@ -1,4 +1,4 @@
-// Sabah Bülteni — service worker (network-first, cache-as-fallback)
+// PROcess — service worker (network-first, cache-as-fallback)
 // Cache adını her büyük kod değişikliğinde bump et.
 const CACHE = 'bulten-v131';
 const SHELL = [

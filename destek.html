@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#0b1220" />
-<title>Destek — PROcess</title>
-<meta name="description" content="PROcess uygulaması için destek: sık sorulanlar, bilinen sınırlar ve iletişim." />
+<title>Support — PROcess</title>
+<meta name="description" content="Support for the PROcess app: FAQ, known limitations and contact." />
 <!--
   BU SAYFA KASITLI OLARAK KENDİ KENDİNE YETERLİ (bkz. gizlilik.html başlığı).
   Apple App Store Connect "Support URL" alanı bu adresi ister ve inceleyici
@@ -67,109 +67,110 @@
 <div class="sarmal">
 
 <header class="ust">
-  <h1>Destek — PROcess</h1>
-  <p class="tarih">Son güncelleme: 25 Ekim 2026</p>
+  <h1>Support — PROcess</h1>
+  <p class="tarih">Last updated: December 7, 2026</p>
 </header>
 
 <p>
-  <strong>PROcess</strong> (<code>com.sabahbulteni.app</code>) bir bireysel
-  geliştirici tarafından yürütülüyor. Sorunuz, hata bildiriminiz veya veri
-  talebiniz için tek iletişim kanalı aşağıdaki e-posta adresidir.
+  <strong>PROcess</strong> (<code>com.sabahbulteni.app</code>) is operated by an
+  individual developer. The email address below is the only contact channel
+  for questions, bug reports and data requests.
 </p>
 
 <div class="ozet">
-  <strong>Doğrudan iletişim</strong>
+  <strong>Contact</strong>
   <ul>
-    <li>E-posta: <strong><a href="mailto:atahasnokar@gmail.com">atahasnokar@gmail.com</a></strong></li>
-    <li>Yanıt süresi: genellikle <strong>3 iş günü</strong> içinde.</li>
-    <li>Dil: Türkçe ve İngilizce.</li>
-    <li>Gizlilik politikası: <a href="/gizlilik">day-starter.vercel.app/gizlilik</a></li>
+    <li>Email: <strong><a href="mailto:atahasnokar@gmail.com">atahasnokar@gmail.com</a></strong></li>
+    <li>Response time: usually within <strong>3 business days</strong>.</li>
+    <li>Languages: English and Turkish.</li>
+    <li>Privacy policy: <a href="/gizlilik">day-starter.vercel.app/gizlilik</a></li>
   </ul>
 </div>
 
-<h2>1. Hata bildirirken ne yazmalıyım?</h2>
+<h2>1. What should I include in a bug report?</h2>
 <p>
-  Sorunu tekrar üretebilmek için şunlar yeterli oluyor:
+  To help us reproduce the problem, this is usually enough:
 </p>
 <ul>
-  <li>Hangi ekrandaydınız (Listeler · Bugün · Keşfet · Analiz · Arama)?</li>
-  <li>Hangi sembolde oldu (ör. <code>THYAO.IS</code>, <code>AAPL</code>)?</li>
-  <li>Cihaz ve iOS sürümü, uygulama sürümü.</li>
-  <li>Varsa ekran görüntüsü.</li>
+  <li>Which screen you were on (Lists · Today · Discover · Analysis · Search).</li>
+  <li>Which symbol it happened with (e.g. <code>AAPL</code>, <code>MSFT</code>).</li>
+  <li>Your device, iOS version and app version.</li>
+  <li>A screenshot, if you have one.</li>
 </ul>
 <p>
-  <strong>Lütfen e-postaya şifre, kimlik bilgisi veya hesap numarası
-  yazmayın.</strong> Uygulama bunların hiçbirini istemez ve işlemez.
+  <strong>Please do not include passwords, ID details or account numbers in
+  your email.</strong> The app never asks for or processes any of these.
 </p>
 
-<h2>2. Sık sorulanlar</h2>
+<h2>2. Frequently asked questions</h2>
 
-<h3>Hesap açmam gerekiyor mu?</h3>
+<h3>Do I need an account?</h3>
 <p>
-  Hayır. Uygulama hesapsız çalışır; ad, e-posta veya telefon istemez.
+  No. The app works without an account and does not ask for your name, email
+  or phone number.
 </p>
 
-<h3>Listelerim nerede saklanıyor?</h3>
+<h3>Where are my lists stored?</h3>
 <p>
-  Kendi cihazınızda. Uygulamayı silerseniz liste de silinir — sunucuda bir
-  yedeği tutulmaz. İsteğe bağlı senkron kodunu kullanırsanız listeniz
-  sunucuda o kodun altında tutulur; ayrıntısı
-  <a href="/gizlilik">gizlilik politikasında</a>.
+  On your own device. If you delete the app, your lists are deleted too — no
+  backup is kept on the server. If you use the optional sync code, your list
+  is stored on the server under that code; see the
+  <a href="/gizlilik">privacy policy</a> for details.
 </p>
 
-<h3>Skorlar nasıl üretiliyor?</h3>
+<h3>How are the scores produced?</h3>
 <p>
-  Her sayı sunucudaki kural motorundan gelir; uygulama ekranında hesap
-  yapılmaz. Motorun hangi sürümle ölçtüğü ekranın üstünde
-  <code>motor sha256:…</code> künyesiyle gösterilir. Aynı girdiye her zaman
-  aynı çıktıyı verir.
+  Every number comes from the rule engine on the server; no calculations are
+  made on the app screen. The engine version used for a measurement is shown
+  at the top of the screen as <code>motor sha256:…</code>. The same input
+  always gives the same output.
 </p>
 
-<h3>Neden bazı yerlerde “ölçüm eksik” yazıyor?</h3>
+<h3>Why does it say “measurement missing” in some places?</h3>
 <p>
-  Çünkü o veri kaynağından yanıt gelmemiştir. Bu durumda uygulama
-  <strong>tahmini bir sayı uydurmaz</strong> — eksiği açıkça söyler. Boş
-  kalan alan hata değil, dürüstlüktür.
+  Because the data source did not respond. In that case the app
+  <strong>does not make up an estimated number</strong> — it says plainly
+  that the value is missing. An empty field is not a bug; it is honesty.
 </p>
 
-<h3>Veriler ne kadar günceldir?</h3>
+<h3>How current is the data?</h3>
 <p>
-  Fiyatlar <strong>gecikmeli</strong> olabilir ve gün içi alım satım için
-  uygun değildir. Uygulama bir aracı kurum değildir; emir iletmez, işlem
-  yapmaz, hesabınıza erişmez.
+  Prices may be <strong>delayed</strong> and are not suitable for intraday
+  trading. The app is not a broker; it does not route orders, execute trades
+  or access your account.
 </p>
 
-<h3>Verimin silinmesini istiyorum.</h3>
+<h3>I want my data deleted.</h3>
 <p>
-  Uygulamayı silmeniz cihazdaki tüm verinizi kaldırır. Senkron kodu
-  kullandıysanız, o kodu e-posta ile bildirin; sunucudaki kaydı silelim.
+  Deleting the app removes all of your data from the device. If you used a
+  sync code, email us the code and we will delete the record on the server.
 </p>
 
-<h2>3. Bilinen sınırlar</h2>
+<h2>3. Known limitations</h2>
 <table>
-  <tr><th>Konu</th><th>Durum</th></tr>
-  <tr><td>Borsa İstanbul temel verisi</td><td>Bazı semboller için kaynak yanıt vermiyor; o hisselerde temel skor eksik görünür.</td></tr>
-  <tr><td>Gün içi (intraday)</td><td>Sınırlı; vade “günici” seçildiğinde teknik plan üretilmeyebilir.</td></tr>
-  <tr><td>İlk açılış</td><td>Motor uçları ilk istekte yavaş olabilir; sonraki istekler önbellekten gelir.</td></tr>
-  <tr><td>Senkron kodu</td><td>Parola korumalı değildir; kodu bilen herkes listeyi görebilir. Paylaşmayın.</td></tr>
+  <tr><th>Topic</th><th>Status</th></tr>
+  <tr><td>Fundamental data</td><td>For some symbols the source does not respond; the fundamental score for those stocks is shown as missing.</td></tr>
+  <tr><td>Intraday</td><td>Limited; a technical plan may not be produced when the intraday horizon is selected.</td></tr>
+  <tr><td>First launch</td><td>Engine endpoints can be slow on the first request; later requests are served from cache.</td></tr>
+  <tr><td>Sync code</td><td>Not password-protected; anyone who knows the code can see the list. Do not share it.</td></tr>
 </table>
 
-<h2>4. Yasal</h2>
+<h2>4. Legal</h2>
 <p>
-  Gizlilik politikası: <a href="/gizlilik">day-starter.vercel.app/gizlilik</a>
+  Privacy policy: <a href="/gizlilik">day-starter.vercel.app/gizlilik</a>
 </p>
 
 <div class="yasal">
-  <strong>Bilgi amaçlıdır, yatırım tavsiyesi değildir.</strong><br />
-  PROcess bir bilgi aracıdır; yatırım danışmanlığı hizmeti vermez,
-  aracılık faaliyeti yürütmez ve hiçbir finansal ürünü almanızı veya
-  satmanızı önermez. Burada yer alan değerlendirmeler, kişisel yatırım
-  hedeflerinize ve risk tercihlerinize göre üretilmemiştir. Yatırım
-  kararlarınızdan yalnızca siz sorumlusunuz.
+  <strong>For information only — not investment advice.</strong><br />
+  PROcess is an information tool; it does not provide investment advisory
+  services, does not act as a broker and does not suggest that you buy or
+  sell any financial product. The assessments shown here are not tailored to
+  your personal investment goals or risk preferences. You alone are
+  responsible for your investment decisions.
 </div>
 
 <footer>
-  PROcess · <a href="/gizlilik">Gizlilik</a> ·
+  PROcess · <a href="/gizlilik">Privacy</a> ·
   <a href="mailto:atahasnokar@gmail.com">atahasnokar@gmail.com</a>
 </footer>
 

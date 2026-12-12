@@ -26,6 +26,9 @@ APNs anahtari, surum/yapi numaralari.
 3. App Privacy anketi: Other User Content -> Collected **Yes**, App Functionality,
    **Not Linked to You**, **Not Used for Tracking**
    (senkron `code`'unda kimlik dogrulama yok).
+   + 2026-12-09: **Identifiers -> Device ID** de Yes (push jetonu; App Functionality, Not Linked, No Tracking).
+     Gerekce: `mobile/src/api/bildirim.ts` izin alininca rastgele cihaz kimligi + Expo push jetonu + tercihler + kapsanan semboller (<=60) `/api/bildirim`e yaziyor; senkron kodu GEREKMEZ (2026-12-09). gizlilik.html §2a/§6 buna gore.
+     Other User Content Yes satirinin aciklamasina bildirim tercihleri/sembolleri de eklenir.
 4. TestFlight'ta Internal Testing grubu olustur ve kendini ekle.
 5. APNs push anahtarinin Apple Developer hesabinda VAR OLDUGUNU ve EAS
    credentials'a kayitli oldugunu dogrula — o anahtar olmadan kod ne olursa olsun

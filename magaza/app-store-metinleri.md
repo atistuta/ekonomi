@@ -1,4 +1,4 @@
-# App Store metinleri — Sabah Bülteni
+# App Store metinleri — PROcess
 
 Bu dosya App Store Connect'teki metin alanlarının **kaynağı**. Panele
 elle yazmak yerine buradan kopyalanır; böylece metinler sürümler
@@ -10,7 +10,7 @@ Yayın hedefi yalnız **Apple App Store**.
 
 ## KIRMIZI ÇİZGİ — uyumluluk kuralı
 
-Sabah Bülteni bir **bilgi aracıdır**: kamuya açık kaynaklardan derlenen
+PROcess bir **bilgi aracıdır**: kamuya açık kaynaklardan derlenen
 teknik ve temel ölçümleri tek ekranda gösterir. Yatırım danışmanlığı
 değildir ve bu faaliyet için yetkilendirilmiş değildir.
 
@@ -41,7 +41,7 @@ geçmez; iletişim adresi yalnız gizlilik ve destek sayfalarında durur.
 ## 1. Uygulama adı — `App Name` (en çok 30 karakter)
 
 ```
-Sabah Bülteni — Borsa Takibi
+PROcess — Borsa Takibi
 ```
 
 **Karakter sayısı: 28 / 30** ✓ (sınır aşılmıyor)
@@ -74,7 +74,7 @@ Takip ettiğiniz hisselerin teknik ve temel ölçümleri tek ekranda; ulaşılam
 ## 4. Açıklama — `Description` (en çok 4000 karakter)
 
 ```
-Sabah Bülteni, takip ettiğiniz hisseler için kamuya açık kaynaklardan derlenen teknik ve temel ölçümleri tek ekranda gösteren bir bilgi aracıdır.
+PROcess, takip ettiğiniz hisseler için kamuya açık kaynaklardan derlenen teknik ve temel ölçümleri tek ekranda gösteren bir bilgi aracıdır.
 
 NE YAPAR
 Borsa İstanbul ve ABD borsalarındaki semboller için fiyat verisini, teknik göstergeleri ve bilanço kalemlerini aynı yerde toplar; her ölçümü 0-100 aralığına oturtup yan yana görmenizi sağlar. Bir sayının hangi girdiden geldiğini ve hangi girdinin eksik kaldığını açıkça yazar.
@@ -96,7 +96,7 @@ GİZLİLİK
 • Konum, rehber, fotoğraf, kamera ve mikrofona erişilmez
 
 NE DEĞİLDİR
-Sabah Bülteni yatırım danışmanlığı, portföy yöneticiliği veya aracılık hizmeti sunmaz ve bu faaliyetler için yetkilendirilmiş değildir. Uygulama emir iletmez, aracı kurum hesabınıza bağlanmaz ve ne yapmanız gerektiğini söylemez. Gösterilen ölçümler, sıralamalar ve metinler alım-satım yönlendirmesi değildir; kamuya açık veriyi okunur hâle getiren birer özettir. Geçmiş veriler geleceği göstermez.
+PROcess yatırım danışmanlığı, portföy yöneticiliği veya aracılık hizmeti sunmaz ve bu faaliyetler için yetkilendirilmiş değildir. Uygulama emir iletmez, aracı kurum hesabınıza bağlanmaz ve ne yapmanız gerektiğini söylemez. Gösterilen ölçümler, sıralamalar ve metinler alım-satım yönlendirmesi değildir; kamuya açık veriyi okunur hâle getiren birer özettir. Geçmiş veriler geleceği göstermez.
 
 VERİ KAYNAKLARI
 Fiyat, bilanço ve haber başlıkları kamuya açık kaynaklardan derlenir. Veriler gecikmeli olabilir, eksik ya da hatalı gelebilir. Herhangi bir karar vermeden önce sayıyı birincil kaynaktan doğrulayın.
@@ -119,7 +119,7 @@ borsa,hisse,bist,teknik analiz,temel analiz,bilanço,piyasa,takip listesi,finans
 Notlar:
 - Virgülden sonra **boşluk yok** — boşluk da karakter sayılır.
 - Uygulama adında ve alt başlıkta geçen sözcükler zaten dizine giriyor;
-  burada tekrar edilmedi ("Sabah Bülteni", "ölçüm", "ekran").
+  burada tekrar edilmedi ("PROcess", "ölçüm", "ekran").
 - Başka marka/uygulama adı yazılmadı (Apple inceleme kuralı).
 - "sinyal", "kazanç", "getiri" gibi vaat eden sözcükler bilinçli olarak
   dışarıda bırakıldı.
@@ -148,7 +148,7 @@ Notlar:
 | Bundle ID | `com.sabahbulteni.app` |
 | Gizlilik politikası URL'i | https://day-starter.vercel.app/gizlilik |
 | Destek URL'i | https://day-starter.vercel.app/destek |
-| Telif hakkı | 2026 Sabah Bülteni |
+| Telif hakkı | 2026 PROcess |
 
 İngilizce yerelleştirme **henüz yazılmadı**. Birincil dil Türkçe olarak
 kalırsa gerekmiyor; eklenirse bu dosyaya ikinci bir bölüm olarak gelir.

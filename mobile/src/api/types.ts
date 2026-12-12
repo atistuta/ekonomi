@@ -3722,47 +3722,57 @@ export type HareketErrorCode =
   | 'hareket_alinamadi';
 
 // =====================================================================
-//  PUSH JETON KAYDI — /api/bildirim                     (şerit B)
+//  PUSH CİHAZ KAYDI — /api/bildirim  (sözleşme: api/_bildirim.js)
 // ---------------------------------------------------------------------
-//  NE: bu cihazın Expo push jetonunu buluta YAZAN ve kaç cihaz kayıtlı
-//  olduğunu SAYAN ucun şekli.
-//
-//  ⚠️ GÜVENLİK — KİMLİK DOĞRULAMASI YOK: uç `code` sorgu değerini
-//  paylaşılan SIR gibi kullanıyor, aynen `/api/watchlist` gibi. Bu
-//  yüzden kod kaynağa GÖMÜLMÜYOR, hata iletisine YAZILMIYOR.
-//
-//  ⚠️ JETON GERİ DÖNMÜYOR — BİLEREK: ne POST ne GET jeton listesi
-//  veriyor. Kodu ele geçiren biri cihaz ADRESLERİNİ toplayamaz; bu
-//  sızıntı kapısı kapalı tutuluyor. Sonuç: "bu cihaz kayıtlı mı?"
-//  sorusunu uç YANITLAMAZ, yanıt cihazın kendi kaydındadır (`sb:push`).
-//
-//  ⚠️ `sayi` BULUTTAKİ cihaz sayısı, bu cihazın hâli DEĞİL. Uç
-//  göndermezse `null` yazılır — sıfır DEĞİL (sessiz sıfır yasak).
+//  Kimlik = cihazın rastgele `cihaz` anahtarı; paylaşılan kod YOK.
+//  Uç jetonu GERİ DÖNMÜYOR; cevapta yalnız sayaç ve zaman var.
 // =====================================================================
 
-/** POST gövdesi. İkisi de ZORUNLU; eksikse uç `jeton_yok` döner. */
-export type BildirimKayitGovde = {
-  token: string;
-  platform: 'ios' | 'android';
+export type BildirimSembol = { s: string; p: 'US' | 'BIST' };
+
+/** Tercih şekli — ucun `tercihSuz`u ile birebir. */
+export type BildirimTercihGovde = {
+  acik: boolean;
+  siklik: 'anlik' | '1s' | '4s' | 'gunluk';
+  konular: { haber: boolean; hareket: boolean; makro: boolean; takvim: boolean };
+  gundem: boolean;
+  nabiz: boolean;
+  kaynak: 'evren' | 'listeler';
 };
 
-/** POST cevabı. Jeton GERİ DÖNMÜYOR (yukarıdaki not). */
+/** POST ?mod=kayit gövdesi. */
+export type BildirimKayitGovde = {
+  cihaz: string;
+  token: string;
+  platform: 'ios' | 'android';
+  dil: 'en' | 'tr';
+  tercih: BildirimTercihGovde;
+  semboller: BildirimSembol[];
+};
+
+/** POST ?mod=kayit cevabı. */
 export type BildirimKayitResponse = {
   ok: true;
-  /** Buluttaki kayıtlı cihaz sayısı — uçta sayıldı. */
-  sayi: number;
+  /** Uçta saklanan (süzülmüş) sembol sayısı. */
+  sembol: number;
   /** UNIX **MİLİSANİYE**. */
   updatedAt: number;
 };
 
-/** GET cevabı. Jeton LİSTESİ YOK (yukarıdaki not). */
+/** GET ?mod=durum cevabı. */
 export type BildirimDurumResponse = {
-  /** Buluttaki kayıtlı cihaz sayısı — uçta sayıldı. */
-  sayi: number;
-  /** Son yazma anı, UNIX **MİLİSANİYE**. Kayıt yoksa `null`. */
+  kayitli: boolean;
+  /** Son yazma anı, UNIX ms. Kayıt yoksa `null`. */
   updatedAt: number | null;
 };
 
 /** Makine hata kodları (`/api/bildirim` sözleşmesi). */
 export type BildirimErrorCode =
-  'kod_yok' | 'jeton_yok' | 'bad_jeton' | 'method_not_allowed' | 'rate_limited' | 'kv_yok';
+  | 'bad_cihaz'
+  | 'jeton_yok'
+  | 'bad_jeton'
+  | 'mod_yok'
+  | 'origin_not_allowed'
+  | 'method_not_allowed'
+  | 'rate_limited'
+  | 'kv_yok';

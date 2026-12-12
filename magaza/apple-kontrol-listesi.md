@@ -30,7 +30,9 @@ imza aşamasında durdurur. Bundle ID kaydedildikten sonra
 **değiştirilemez**.
 
 - [ ] Capability (yetenek) **seçme**. Uygulama ağ erişimi dışında bir
-      şey istemiyor; push, iCloud, Sign in with Apple, konum **yok**.
+      şey istemiyor; iCloud, Sign in with Apple, konum **yok**.
+      **Push Notifications** gerekli (2026-12-09: bildirimler senkron kodsuz,
+      yalnız iOS izniyle çalışır); EAS build bunu APNs anahtarıyla bağlar.
       Gereksiz yetenek açmak hem imza profilini karmaşıklaştırır hem
       App Privacy anketinde açıklanacak yeni satır doğurur.
 
@@ -40,7 +42,7 @@ imza aşamasında durdurur. Bundle ID kaydedildikten sonra
 
 - [ ] <https://appstoreconnect.apple.com/apps> → `+` → **New App**
 - [ ] Platform: **iOS**
-- [ ] Ad: **Sabah Bülteni — Borsa Takibi** (28 karakter;
+- [ ] Ad: **PROcess — Borsa Takibi** (22 karakter;
       `app-store-metinleri.md` §1)
 - [ ] Birincil dil: **Türkçe**
 - [ ] Bundle ID: listeden `com.sabahbulteni.app`
@@ -79,7 +81,7 @@ Eklenecek şekil:
 - [ ] **App Information** → Birincil kategori: **Finans** (Finance)
 - [ ] İkincil kategori: boş bırak (zorunlu değil; yanlış ikincil
       kategori inceleme sorusu doğuruyor)
-- [ ] Telif hakkı: `2026 Sabah Bülteni`
+- [ ] Telif hakkı: `2026 PROcess`
 - [ ] **Gizlilik politikası URL'i:**
       `https://day-starter.vercel.app/gizlilik`
 - [ ] **Destek URL'i:** `https://day-starter.vercel.app/destek`
@@ -123,8 +125,9 @@ Bunu ankette sakla**ma**. Doğrusu:
       Açıklama: senkron kodu kullanıldığında sembol listesi sunucuda
       saklanıyor; kod kullanıcı tarafından seçiliyor ve kimlik
       doğrulaması içermiyor.
-- [ ] **Identifiers → Device ID / Advertising ID:** *Collected: No*.
-      Gizlilik sayfası IDFA okunmadığını yazıyor.
+- [ ] **Identifiers → Device ID:** *Collected: Yes* · **App Functionality** ·
+      Not Linked · No Tracking (rastgele cihaz kimliği + push jetonu, yalnız
+      bildirim izni verilirse). **Advertising ID:** *No* — IDFA okunmuyor.
 - [ ] **Usage Data / Analytics:** *Collected: No*. Analitik aracı yok.
 - [ ] **Contact Info (ad, e-posta, telefon):** *Collected: No*. Hesap
       açılmıyor.

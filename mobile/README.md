@@ -1,4 +1,4 @@
-# Sabah Bülteni — mobil (Expo / React Native)
+# PROcess — mobil (Expo / React Native)
 
 Bu dizin ürünün kendisi: iPhone uygulaması. Depo kökündeki web sürümü
 (`index.html`, `app.js`, `styles.css`) bir **geliştirme laboratuvarı** —
@@ -260,7 +260,7 @@ ve `dist/*` yok sayılıyor.
 
 | Alan | Değer |
 |---|---|
-| `name` | Sabah Bülteni |
+| `name` | PROcess |
 | `slug` | sabah-bulteni |
 | `version` | 1.0.0 |
 | `orientation` | portrait |

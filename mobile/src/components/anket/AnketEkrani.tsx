@@ -38,7 +38,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { profilAtla, profilYaz, type Profil } from '@/api/depo';
+import { bildirimTercihYaz, profilAtla, profilYaz, type Profil } from '@/api/depo';
 import { Disclaimer, Dugme } from '@/components';
 import {
   ANKET_SORULAR,
@@ -113,6 +113,16 @@ export function AnketEkrani({ onKapandi }: AnketEkraniProps) {
     // Yazma başarısız olsa bile (kota/özel pencere) ekran AÇILIYOR:
     // kullanıcıyı ankette kilitlemek, kaydedememekten daha kötü.
     await profilYaz({ ...taslak, tamamlandi: true, atlandi: false }, new Date().toISOString());
+    // Soru metni "alert toggles start from this choice" diyor: bildirim
+    // tercihleri buradan BAŞLIYOR. Hiçbiri seçilmediyse ana anahtar
+    // kapalı — izin penceresi boşuna açılmaz. Sonradan Profil'de değişir.
+    const liste = taslak.bildirimler.includes('liste');
+    const gundem = taslak.bildirimler.includes('gundem');
+    await bildirimTercihYaz({
+      acik: liste || gundem,
+      gundem,
+      konular: { haber: liste, hareket: liste, takvim: liste },
+    });
     onKapandi();
   }
 

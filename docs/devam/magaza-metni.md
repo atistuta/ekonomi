@@ -59,8 +59,8 @@ PROcess is an information tool. Scores describe data; they are not recommendatio
 ## URL'ler
 - Privacy Policy: `https://day-starter.vercel.app/gizlilik`
 - Support: `https://day-starter.vercel.app/destek`
-- ACIK: iki sayfa da **Turkce** ve "Sabah Bulteni" adini tasiyor. ABD/EN magazasi icin
-  Ingilizce surum + uygulama adiyla esleme onerilir (yasal metin -> kullanici karari).
+- Iki sayfa da "PROcess" adini tasiyor (`6405714`) ve 2026-12-07 itibariyla **Ingilizce** (`lang="en"`;
+  icerik TR metnin birebir cevirisi, olculen davranis degismedi; haklar bolumune CCPA/CPRA eklendi).
 
 ## Review notes (App Review'a)
 ```

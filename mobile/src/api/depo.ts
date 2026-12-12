@@ -112,6 +112,12 @@ export const ANAHTARLAR = {
    */
   push: "sb:push",
   /**
+   * NATIVE'E ÖZEL — bildirim TERCİHLERİ (sıklık, konular, kaynak,
+   * Gündem/Nabız). `push` ile aynı istisna; profildeki Notifications
+   * kartı yazar, `api/bildirim.ts` kayıtla uca taşır.
+   */
+  bildirimTercih: "sb:bildirim:tercih",
+  /**
    * NATIVE'E ÖZEL — webde karşılığı YOK (`push` ile aynı istisna).
    * Kullanıcının anket yanıtları. Bu kayıt EKRAN AYARIDIR: hangi vadenin
    * önce açılacağı, hangi tema çiplerinin önerileceği, hangi bildirim
@@ -2190,6 +2196,12 @@ export function bildirimEvreni(): BildirimEvreni {
 export type PushIzin = "bilinmiyor" | "verildi" | "reddedildi";
 
 export type PushDurum = {
+  /**
+   * Bu kurulumun rastgele cihaz kimliği (16-64 [A-Za-z0-9_-]). Sunucu
+   * tercihleri bu anahtarla saklıyor; kişisel veri DEĞİL, cihaz/hesap
+   * bilgisinden TÜRETİLMİYOR. `null` = henüz üretilmedi.
+   */
+  cihaz: string | null;
   /** Bu cihazın Expo push jetonu. `null` = alınamadı/alınmadı. */
   jeton: string | null;
   /** Jetonun alındığı platform ('ios' | 'android'). `null` = ölçülmedi. */
@@ -2201,6 +2213,7 @@ export type PushDurum = {
 };
 
 const PUSH_BOS: PushDurum = {
+  cihaz: null,
   jeton: null,
   platform: null,
   izin: "bilinmiyor",
@@ -2213,6 +2226,9 @@ const PUSH_BOS: PushDurum = {
  * Tanınmayan `izin` değeri 'bilinmiyor'a düşüyor ve `budandi` ile
  * yüzeye çıkıyor — bozuk kaydı "reddedildi" sanmak yanlış olurdu.
  */
+/** Uçtaki `cihazGecerli` (api/_bildirim.js) ile AYNI biçim. */
+const CIHAZ_BICIM = /^[A-Za-z0-9_-]{16,64}$/;
+
 function pushSuz(ham: unknown): { deger: PushDurum; budandi: boolean } {
   if (!nesneMi(ham)) {
     return { deger: PUSH_BOS, budandi: ham != null };
@@ -2228,12 +2244,15 @@ function pushSuz(ham: unknown): { deger: PushDurum; budandi: boolean } {
       ? hamIzin
       : "bilinmiyor";
   const hamTs = typeof o.ts === "string" ? o.ts.trim() : "";
+  const hamCihaz = typeof o.cihaz === "string" ? o.cihaz.trim() : "";
+  const cihaz = CIHAZ_BICIM.test(hamCihaz) ? hamCihaz : null;
   const budandi =
     (o.jeton != null && hamJeton === "") ||
     (o.izin != null && hamIzin !== izin) ||
     (o.ts != null && hamTs === "");
   return {
     deger: {
+      cihaz,
       jeton: hamJeton === "" ? null : hamJeton,
       platform: hamPlatform === "" ? null : hamPlatform,
       izin,
@@ -2294,6 +2313,142 @@ export async function pushJetonYaz(
     platform: metin(platform).trim() || null,
     ts: ts == null || ts.trim() === "" ? null : ts.trim(),
   });
+}
+
+
+/**
+ * Bu kurulumun cihaz kimliğini döner; yoksa ÜRETİP saklar.
+ *
+ * NEDEN `Math.random`: yeni bağımlılık yok kuralı (`expo-crypto`
+ * eklenmiyor). Kimlik bir SIR değil, yalnız çakışmaması gereken bir
+ * anahtar: 32 karakter × 62 simge çakışma için fazlasıyla yeterli.
+ * Kayıt yazılamazsa kimlik bu oturumluk kalır (`yaz` belleğe koyar).
+ */
+export async function cihazKimligi(): Promise<string> {
+  const mevcut = await pushDepo.oku();
+  if (mevcut.cihaz) return mevcut.cihaz;
+  const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  let id = "";
+  for (let i = 0; i < 32; i++) id += abc[Math.floor(Math.random() * abc.length)];
+  await pushDepo.yaz({ ...pushDepo.al(), cihaz: id });
+  return id;
+}
+
+// ---------------------------------------------------------------------
+//  21.5 BİLDİRİM TERCİHLERİ (`sb:bildirim:tercih`) — NATIVE'E ÖZEL
+// ---------------------------------------------------------------------
+//  NE: kullanıcının profildeki Notifications kartında seçtikleri.
+//  Şekil ucun `tercihSuz`u (api/_bildirim.js) ile BİREBİR; uç da aynı
+//  varsayılanlara düşüyor, iki tarafta iki kural yok.
+//
+//  KAYNAK: 'evren' = analiz evrenindeki (`inUniverse !== false`) tüm
+//  listeler; 'listeler' = yalnız bildirimi açık (`notify !== false`)
+//  listeler. Sembol çözümü CİHAZDA yapılıyor (`bildirimSembolleri`),
+//  uç yalnız sonucu saklıyor.
+// ---------------------------------------------------------------------
+
+export type BildirimSiklik = "anlik" | "1s" | "4s" | "gunluk";
+export type BildirimKonu = "haber" | "hareket" | "makro" | "takvim";
+export type BildirimKaynak = "evren" | "listeler";
+
+export const BILDIRIM_SIKLIKLAR: readonly BildirimSiklik[] = ["anlik", "1s", "4s", "gunluk"];
+export const BILDIRIM_KONULAR: readonly BildirimKonu[] = ["haber", "hareket", "makro", "takvim"];
+/** Uçtaki `AZAMI_SEMBOL` ile AYNI tavan. */
+export const AZAMI_BILDIRIM_SEMBOL = 60;
+
+export type BildirimTercih = {
+  /** Ana anahtar. `false` = bu cihaz sunucudan SİLİNİR. */
+  acik: boolean;
+  siklik: BildirimSiklik;
+  konular: Record<BildirimKonu, boolean>;
+  gundem: boolean;
+  nabiz: boolean;
+  kaynak: BildirimKaynak;
+};
+
+const TERCIH_BOS: BildirimTercih = {
+  acik: true,
+  siklik: "anlik",
+  konular: { haber: true, hareket: true, makro: true, takvim: true },
+  gundem: true,
+  nabiz: true,
+  kaynak: "evren",
+};
+
+function tercihSuzYerel(ham: unknown): { deger: BildirimTercih; budandi: boolean } {
+  if (!nesneMi(ham)) {
+    return { deger: { ...TERCIH_BOS, konular: { ...TERCIH_BOS.konular } }, budandi: ham != null };
+  }
+  const k = nesneMi(ham.konular) ? ham.konular : {};
+  const konular = { ...TERCIH_BOS.konular };
+  for (const ad of BILDIRIM_KONULAR) konular[ad] = k[ad] !== false;
+  const siklik = BILDIRIM_SIKLIKLAR.includes(ham.siklik as BildirimSiklik)
+    ? (ham.siklik as BildirimSiklik)
+    : "anlik";
+  return {
+    deger: {
+      acik: ham.acik !== false,
+      siklik,
+      konular,
+      gundem: ham.gundem !== false,
+      nabiz: ham.nabiz !== false,
+      kaynak: ham.kaynak === "listeler" ? "listeler" : "evren",
+    },
+    budandi: ham.siklik != null && siklik !== ham.siklik,
+  };
+}
+
+export const bildirimTercihDepo = turYap<BildirimTercih>(
+  ANAHTARLAR.bildirimTercih,
+  () => ({ ...TERCIH_BOS, konular: { ...TERCIH_BOS.konular } }),
+  tercihSuzYerel,
+);
+
+export function useBildirimTercih(): BildirimTercih {
+  return useTur(bildirimTercihDepo);
+}
+
+export function useBildirimTercihHazir(): boolean {
+  return useTurHazir(bildirimTercihDepo);
+}
+
+/** Tercihin bir parçasını günceller (kalanı korunur). */
+export async function bildirimTercihYaz(
+  parca: Partial<Omit<BildirimTercih, "konular">> & { konular?: Partial<Record<BildirimKonu, boolean>> },
+): Promise<boolean> {
+  await bildirimTercihDepo.oku();
+  const m = bildirimTercihDepo.al();
+  return bildirimTercihDepo.yaz({
+    ...m,
+    ...parca,
+    konular: { ...m.konular, ...(parca.konular ?? {}) },
+  });
+}
+
+/**
+ * Tercihteki KAYNAĞA göre bildirim sembollerini çözer.
+ * ABD PİVOTU: BIST (`.IS`) öğeleri `evrenSemboller` ile AYNI gerekçeyle
+ * gönderilmiyor. Tavan aşılırsa `budandi` — sessiz kırpma yok.
+ */
+export function bildirimSembolleri(kaynak: BildirimKaynak): {
+  semboller: { s: string; p: Pazar }[];
+  budandi: boolean;
+} {
+  const gorulen = new Set<string>();
+  const semboller: { s: string; p: Pazar }[] = [];
+  for (const l of listelerDepo.al()) {
+    if (kaynak === "evren" ? l.inUniverse === false : l.notify === false) continue;
+    for (const i of l.items) {
+      const p = i.market === "BIST" || i.symbol.endsWith(".IS") ? "BIST" : "US";
+      if (p === "BIST") continue;
+      const a = p + ":" + i.symbol;
+      if (gorulen.has(a)) continue;
+      if (semboller.length >= AZAMI_BILDIRIM_SEMBOL) return { semboller, budandi: true };
+      gorulen.add(a);
+      semboller.push({ s: i.symbol, p });
+    }
+  }
+  return { semboller, budandi: false };
 }
 
 // ---------------------------------------------------------------------

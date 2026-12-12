@@ -8523,8 +8523,10 @@ bolum('28 bildirim senkronu <-> webin /api/watchlist yazmasi');
     kartKod28.includes('export function SenkronKart('));
   ok('28g · liste girisi karti ad ad disa aciyor',
     girisSrc28.includes("export { SenkronKart, type SenkronKartProps } from './SenkronKart';"));
-  ok('28g · Listeler sekmesi karti basiyor',
-    ekranKod28.includes('<SenkronKart />'));
+  // 2026-12-09: kart BILEREK gizli (kodlu, kimliksiz kopru); bildirim
+  // artik cihaz basina, Profil › Notifications. Dosya duruyor.
+  ok('28g · Listeler sekmesi karti BASMIYOR (yayin: kodsuz bildirim)',
+    !ekranKod28.includes('<SenkronKart />'));
   ok('28g · kart kaydi kendisi okutuyor (tur `TUMU`da degil)',
     kartKod28.includes('void senkronYukle();'));
   ok('28g · depo okunmadan sayi BASILMIYOR',
@@ -9564,7 +9566,7 @@ bolum('28 bildirim senkronu <-> webin /api/watchlist yazmasi');
 
 
 // =====================================================================
-//  KAPI ⑱ · /api/bildirim — NATIVE PUSH JETON DEFTERİ
+//  KAPI ⑱ · /api/bildirim — CİHAZ BAŞINA PUSH + TERCİH DAĞITIMI
 // ---------------------------------------------------------------------
 //  Neyi kilitliyor:
 //   a) taşıyıcı sözleşmesi (ROTA + HANDLERLAR) ve `_` öneki → fonksiyon
@@ -9574,10 +9576,10 @@ bolum('28 bildirim senkronu <-> webin /api/watchlist yazmasi');
 //      bu uç ise POST ile yazıyor.
 //   c) SIZINTI: jeton hiçbir yanıtta geri dönmüyor; sır yalnız başlıkta
 //      okunuyor, URL/query'den ASLA.
-//   d) `jetonBirlestir` saf: birleştiriyor (ezmiyor), kopya üretmiyor,
-//      tavanı aşmıyor.
-//   e) `wl:` anahtarına DOKUNMUYOR — kendi `push:` anahtarında duruyor
-//      (watchlist.js kaydı `kv.set` ile eziyor; jeton orada yaşayamaz).
+//   d) saf doğrulayıcılar: jeton, cihaz kimliği, tercih, sembol tavanı.
+//   e) tercih eşleşmesi + dağıtım planı (anlık / özet kuyruğu) SAF.
+//   f) kendi `push:cihaz:<id>` anahtarı; `wl:`'ye dokunmuyor; senkron
+//      kodu / ntfy YOK (2026-12-09: bildirim yalnız iOS izniyle, kodsuz).
 // =====================================================================
 {
   const BILDIRIM_PATH = path.join(ROOT, 'api', '_bildirim.js');
@@ -9609,7 +9611,6 @@ bolum('28 bildirim senkronu <-> webin /api/watchlist yazmasi');
       .some((x) => x.source === '/api/bildirim' && x.destination === '/api/proxy?__rota=bildirim'));
 
   // --- (c) sızıntı kilitleri ----------------------------------------
-  const gonderimGovde = bSrc.slice(bSrc.indexOf('async function expoGonder'));
   ok('⑱c · KİLİT · sır yalnız BAŞLIKTAN okunuyor, query\'den ASLA',
     bSrc.includes("req.headers['x-push-secret']")
     && !/query[^\n]*(secret|sir|sır)/i.test(bSrc)
@@ -9618,9 +9619,10 @@ bolum('28 bildirim senkronu <-> webin /api/watchlist yazmasi');
     !/console\.[a-z]+\([^)]*PUSH_SECRET/.test(bSrc)
     && !/console\.[a-z]+\([^)]*beklenen/.test(bSrc));
   ok('⑱c · KİLİT · jeton yanıt gövdesinde GERİ DÖNMÜYOR',
-    !/\.json\(\{[^}]*\b(jetonlar|token|jeton)\s*:/.test(bKod));
-  ok('⑱c · GET yalnız SAYI veriyor (sayi + updatedAt)',
-    bSrc.includes('sayi: jetonlar.length'));
+    !/\.json\(\{[^}]*\b(jetonlar|token|jeton)\s*:/.test(bKod)
+    && !/\.json\([^)]*\.token\b/.test(bKod));
+  ok('⑱c · DURUM yalnız kayitli + updatedAt veriyor',
+    bSrc.includes('res.status(200).json({ kayitli: !!kayit, updatedAt: (kayit && kayit.updatedAt) || null })'));
   ok('⑱c · ölçülmemiş zaman `null`, `0` DEĞİL',
     bSrc.includes("(kayit && kayit.updatedAt) || null"));
   ok('⑱c · Expo ucu SABİT literal (istemciden konak gelmiyor)',
@@ -9630,76 +9632,124 @@ bolum('28 bildirim senkronu <-> webin /api/watchlist yazmasi');
     && /await fetch\(EXPO_UC,/.test(bKod));
   ok('⑱c · 401 sebebi AYRIŞTIRILMIYOR (sır-yok / sır-yanlış sızıntısı)',
     (bSrc.match(/yetki_yok/g) || []).length === 1);
+  ok('⑱c · KİLİT · sır kapısı semboller+dagit modlarının ÖNÜNDE',
+    /if \(mod === 'semboller' \|\| mod === 'dagit'\) \{\s*if \(!sirDogru\(req\)\)/.test(bKod));
   ok('⑱c · GET/POST dışı yöntem 405 + method_not_allowed',
     bSrc.includes("res.status(405).json({ error: 'method_not_allowed' })"));
-  ok('⑱c · yanıt no-store (jeton sayısı önbelleğe girmiyor)',
+  ok('⑱c · yanıt no-store',
     bSrc.includes("res.setHeader('Cache-Control', 'no-store')"));
 
-  // --- (d) jetonBirlestir SAF davranış ------------------------------
+  // --- (d) SAF doğrulayıcılar ----------------------------------------
   const J1 = 'ExponentPushToken[aaaaaaaaaaaaaaaaaaaaaa]';
-  const J2 = 'ExponentPushToken[bbbbbbbbbbbbbbbbbbbbbb]';
   ok('⑱d · jeton biçim süzgeci: geçerli kabul, çöp red',
     BILDIRIM.jetonGecerli(J1)
     && BILDIRIM.jetonGecerli('ExpoPushToken[cccccccccccccccccccccc]')
     && !BILDIRIM.jetonGecerli('merhaba')
     && !BILDIRIM.jetonGecerli('ExponentPushToken[]')
     && !BILDIRIM.jetonGecerli(null));
-  ok('⑱d · boş deftere ekleme → 1 kayıt',
-    BILDIRIM.jetonBirlestir(null, { token: J1, platform: 'ios' }, 1000).length === 1);
-  ok('⑱d · KİLİT · BİRLEŞTİRİYOR, ezmiyor (ikinci cihaz eklenince 2 kayıt)',
-    BILDIRIM.jetonBirlestir(
-      BILDIRIM.jetonBirlestir(null, { token: J1, platform: 'ios' }, 1000),
-      { token: J2, platform: 'android' }, 2000).length === 2);
-  ok('⑱d · aynı jeton iki kez → KOPYA YOK, kayıt tazelenir',
-    (() => {
-      const r = BILDIRIM.jetonBirlestir(
-        BILDIRIM.jetonBirlestir(null, { token: J1, platform: 'ios' }, 1000),
-        { token: J1, platform: 'ios' }, 5000);
-      return r.length === 1 && r[0].ts === 5000;
-    })());
-  ok('⑱d · tavan AZAMI_JETON aşılmıyor, en ESKİ düşüyor',
-    (() => {
-      let liste = null;
-      for (let i = 0; i < BILDIRIM.AZAMI_JETON + 5; i += 1) {
-        liste = BILDIRIM.jetonBirlestir(liste,
-          { token: `ExponentPushToken[${String(i).padStart(22, 'z')}]`, platform: 'ios' }, 1000 + i);
-      }
-      return liste.length === BILDIRIM.AZAMI_JETON
-        && liste[0].ts === 1000 + 5;
-    })(), `tavan ${BILDIRIM.AZAMI_JETON}`);
+  ok('⑱d · cihaz kimliği: 16-64 güvenli karakter, gerisi red',
+    BILDIRIM.cihazGecerli('A'.repeat(32))
+    && !BILDIRIM.cihazGecerli('kisa')
+    && !BILDIRIM.cihazGecerli('bosluk li kimlik 1234567')
+    && !BILDIRIM.cihazGecerli(null));
   ok('⑱d · platform beyaz listesi (ios/android), gerisi null',
     BILDIRIM.platformSuz('iOS') === 'ios'
     && BILDIRIM.platformSuz('android') === 'android'
     && BILDIRIM.platformSuz('windows') === null
     && BILDIRIM.platformSuz(undefined) === null);
-  ok('⑱d · kod kuralı watchlist.js ile AYNI',
-    BILDIRIM.kodGecerli('atahan-bulten-9f3c')
-    && !BILDIRIM.kodGecerli('ab')
-    && !BILDIRIM.kodGecerli('kod boşluklu'));
+  ok('⑱d · tercihSuz: boş girdi → güvenli varsayılan (açık, anlık, evren, hepsi açık)',
+    (() => {
+      const v = BILDIRIM.tercihSuz(null);
+      return v.acik === true && v.siklik === 'anlik' && v.kaynak === 'evren'
+        && v.gundem === true && v.nabiz === true
+        && BILDIRIM.KONULAR.every((k) => v.konular[k] === true);
+    })());
+  ok('⑱d · tercihSuz: bilinmeyen sıklık → anlik, kapatılan alanlar korunuyor',
+    (() => {
+      const v = BILDIRIM.tercihSuz({ siklik: '5dk', gundem: false, konular: { makro: false }, kaynak: 'listeler' });
+      return v.siklik === 'anlik' && v.gundem === false && v.konular.makro === false
+        && v.konular.haber === true && v.kaynak === 'listeler';
+    })());
+  ok('⑱d · sembollerSuz: tekil, pazar beyaz listesi, tavan AZAMI_SEMBOL',
+    (() => {
+      const cok = Array.from({ length: BILDIRIM.AZAMI_SEMBOL + 10 }, (_, i) => ({ s: 'S' + i, p: 'US' }));
+      const r = BILDIRIM.sembollerSuz([{ s: 'aapl', p: 'us' }, { s: 'AAPL', p: 'US' }, { s: 'X', p: 'MARS' }]);
+      return r.length === 1 && r[0].s === 'AAPL' && r[0].p === 'US'
+        && BILDIRIM.sembollerSuz(cok).length === BILDIRIM.AZAMI_SEMBOL;
+    })(), `tavan ${BILDIRIM.AZAMI_SEMBOL}`);
   ok('⑱d · CORS kaynak kuralı: üretim + yerel, yabancı HAYIR',
     BILDIRIM.kaynakIzinli('https://day-starter.vercel.app')
     && BILDIRIM.kaynakIzinli('http://localhost:5173')
     && !BILDIRIM.kaynakIzinli('https://kotu.example.com'));
 
-  // --- (e) KV ayrımı -------------------------------------------------
-  ok('⑱e · KİLİT · kendi anahtarı `push:<kod>` (wl: anahtarına DOKUNMUYOR)',
-    BILDIRIM.anahtar('ABC') === 'push:abc'
+  // --- (e) eşleşme + dağıtım planı (SAF) -----------------------------
+  const kayitE = (tercih) =>
+    ({ token: J1, dil: 'en', tercih, semboller: [{ s: 'AAPL', p: 'US' }], kuyruk: [], olusturma: 0, sonGonderim: null });
+  const oge = (tur, sembol = null, id = tur + (sembol || '')) =>
+    BILDIRIM.ogeSuz({ id, tur, sembol, pazar: sembol ? 'US' : null, metin: { en: { baslik: 'B ' + id, mesaj: 'M' } } });
+  ok('⑱e · ana anahtar KAPALI → hiçbir öğe eşleşmiyor',
+    ['haber', 'makro', 'gundem', 'nabiz'].every((t) =>
+      !BILDIRIM.ogeEslesir(kayitE({ acik: false }), oge(t, t === 'haber' ? 'AAPL' : null))));
+  ok('⑱e · KİLİT · hisse haberi YALNIZ kapsanan sembolde',
+    BILDIRIM.ogeEslesir(kayitE({}), oge('haber', 'AAPL'))
+    && !BILDIRIM.ogeEslesir(kayitE({}), oge('haber', 'MSFT'))
+    && !BILDIRIM.ogeEslesir(kayitE({}), oge('hareket', null)));
+  ok('⑱e · konu kapalıysa o tür gelmiyor (haber/makro)',
+    !BILDIRIM.ogeEslesir(kayitE({ konular: { haber: false } }), oge('haber', 'AAPL'))
+    && !BILDIRIM.ogeEslesir(kayitE({ konular: { makro: false } }), oge('makro')));
+  ok('⑱e · Gündem/Nabız kendi anahtarına bağlı',
+    !BILDIRIM.ogeEslesir(kayitE({ gundem: false }), oge('gundem'))
+    && BILDIRIM.ogeEslesir(kayitE({ gundem: true }), oge('gundem'))
+    && !BILDIRIM.ogeEslesir(kayitE({ nabiz: false }), oge('nabiz')));
+  ok('⑱e · ogeSuz: bilinmeyen tür / metinsiz öğe RED, http url atılıyor',
+    BILDIRIM.ogeSuz({ id: 'x', tur: 'kripto', metin: { en: { baslik: 'a', mesaj: 'b' } } }) === null
+    && BILDIRIM.ogeSuz({ id: 'x', tur: 'makro', metin: {} }) === null
+    && BILDIRIM.ogeSuz({ id: 'x', tur: 'makro', url: 'http://a', metin: { en: { baslik: 'a', mesaj: 'b' } } }).url === null);
+  ok('⑱e · anlık: AZAMI_ANLIK aşılınca fazlası TEK özette',
+    (() => {
+      const og = Array.from({ length: BILDIRIM.AZAMI_ANLIK + 3 }, (_, i) => oge('makro', null, 'm' + i));
+      const p = BILDIRIM.dagitimPlani(kayitE({ siklik: 'anlik' }), og, 1000);
+      return p.mesajlar.length === BILDIRIM.AZAMI_ANLIK && p.kayit.sonGonderim === 1000;
+    })(), `tavan ${BILDIRIM.AZAMI_ANLIK}`);
+  ok('⑱e · KİLİT · özet modu: süre dolmadan GÖNDERMİYOR, kuyruğa alıyor',
+    (() => {
+      const k = { ...kayitE({ siklik: '1s' }), sonGonderim: 1000 };
+      const p = BILDIRIM.dagitimPlani(k, [oge('makro')], 1000 + 60 * 1000);
+      return p.mesajlar.length === 0 && p.kayit.kuyruk.length === 1 && p.degisti === true;
+    })());
+  ok('⑱e · özet modu: süre dolunca kuyruk TEK mesajda boşalıyor',
+    (() => {
+      const k = { ...kayitE({ siklik: '1s' }), sonGonderim: 0, kuyruk: [oge('makro', null, 'a'), oge('takvim', null, 'b')] };
+      const p = BILDIRIM.dagitimPlani(k, [], BILDIRIM.SIKLIK_MS['1s'] + 1);
+      return p.mesajlar.length === 1 && p.kayit.kuyruk.length === 0;
+    })());
+  ok('⑱e · kuyruk aynı id\'yi İKİ KEZ almıyor',
+    (() => {
+      const p1 = BILDIRIM.dagitimPlani(kayitE({ siklik: 'gunluk' }), [oge('makro')], 10);
+      const p2 = BILDIRIM.dagitimPlani(p1.kayit, [oge('makro')], 20);
+      return p2.kayit.kuyruk.length === 1;
+    })());
+
+  // --- (f) KV ayrımı + yasal + işçi sözleşmesi ------------------------
+  ok('⑱f · KİLİT · kendi anahtarı `push:cihaz:<id>` (wl: anahtarına DOKUNMUYOR)',
+    BILDIRIM.cihazAnahtari('abc') === 'push:cihaz:abc'
     && !/wl:/.test(bKod));
   const wlSrc18 = readFileSync(path.join(ROOT, 'api', 'watchlist.js'), 'utf8');
-  ok('⑱e · watchlist.js DEĞİŞMEDİ (hâlâ kv.set ile tüm kaydı eziyor)',
+  ok('⑱f · watchlist.js DEĞİŞMEDİ (hâlâ kv.set ile tüm kaydı eziyor)',
     wlSrc18.includes('const payload = { list: clean, portfolio: cleanPf, updatedAt: Date.now() };')
     && !wlSrc18.includes('jetonlar'));
-
-  // --- (f) yasal + ham sayı -----------------------------------------
+  ok('⑱f · KİLİT · senkron KODU / ntfy YOK (yalnız iOS izni yeter)',
+    !/kodGecerli|\bkod\b|ntfy/i.test(bKod));
   ok('⑱f · yasal uyarı dosyada',
     bSrc.includes('yatırım tavsiyesi değildir'));
   ok('⑱f · uçta eşik/ağırlık/skor üretimi YOK',
-    !/skor|agirlik|ağırlık|puan\s*=/i.test(bSrc.replace(/\/\/[^\n]*/g, '')));
-  ok('⑱f · işçi göndericisi uçla AYNI alan adlarını bekliyor',
+    !/skor|agirlik|ağırlık|puan\s*=/i.test(bKod));
+  ok('⑱f · işçi göndericisi uçla AYNI sözleşmeyi bekliyor',
     (() => {
       const w = readFileSync(path.join(ROOT, 'worker', 'bildirim.mjs'), 'utf8');
       return w.includes('gonderildi') && w.includes('elendi')
-        && w.includes('x-push-secret') && w.includes('mod=gonder');
+        && w.includes('x-push-secret') && w.includes('mod=dagit')
+        && bSrc.includes('gonderildi: sonuc.basarili');
     })());
 }
 

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#0b1220" />
-<title>Gizlilik Politikası — PROcess</title>
-<meta name="description" content="PROcess uygulamasının gizlilik politikası: hangi veriler işlenir, nerede saklanır, kimlerle paylaşılır." />
+<title>Privacy Policy — PROcess</title>
+<meta name="description" content="PROcess privacy policy: what data is processed, where it is stored and who it is shared with." />
 <!--
   BU SAYFA KASITLI OLARAK KENDİ KENDİNE YETERLİ.
   styles.css'e bağlanmıyor; tek dosya olarak her yerde (Vercel, GitHub Pages,
@@ -17,6 +17,7 @@
   değil. Değiştirmeden önce koda bak:
     · cihazda kalan veri      -> mobile/src/lib/kalici.ts (AsyncStorage)
     · senkron kodu            -> api/watchlist.js
+    · bildirim kaydı          -> api/_bildirim.js (cihaz kimliği, token, tercih, semboller)
     · sunucu önbelleği        -> api/_onbellek.js
     · üçüncü taraf konakları  -> api/proxy.js IZINLI_KONAKLAR + api/_ag.js
     · tema ucu (LLM)          -> api/theme.js
@@ -72,160 +73,179 @@
 <div class="sarmal">
 
 <header class="ust">
-  <h1>Gizlilik Politikası — PROcess</h1>
-  <p class="tarih">Yürürlük tarihi: 25 Ekim 2026 · Son güncelleme: 25 Ekim 2026</p>
+  <h1>Privacy Policy — PROcess</h1>
+  <p class="tarih">Effective date: October 25, 2026 · Last updated: December 7, 2026</p>
 </header>
 
 <p>
-  Bu politika <strong>PROcess</strong> mobil uygulaması
-  (<code>com.sabahbulteni.app</code>) ve
-  <a href="https://day-starter.vercel.app">day-starter.vercel.app</a>
-  adresindeki web sürümü için geçerlidir. Uygulama bir bireysel geliştirici
-  tarafından yürütülmektedir.
+  This policy applies to the <strong>PROcess</strong> mobile app
+  (<code>com.sabahbulteni.app</code>) and to the web version at
+  <a href="https://day-starter.vercel.app">day-starter.vercel.app</a>.
+  The app is operated by an individual developer.
 </p>
 
 <div class="ozet">
-  <strong>Kısa özet</strong>
+  <strong>Summary</strong>
   <ul>
-    <li>Hesap açmanız <strong>gerekmiyor</strong>; ad, e-posta, telefon veya kimlik bilgisi <strong>istemiyoruz</strong>.</li>
-    <li>Uygulamada <strong>reklam ağı, analitik aracı veya üçüncü taraf izleme kodu yok</strong>.</li>
-    <li>Verinizi <strong>satmıyor, kiralamıyor ve reklam amacıyla paylaşmıyoruz</strong>.</li>
-    <li>Listeleriniz ve ayarlarınız <strong>kendi cihazınızda</strong> saklanır.</li>
-    <li>Konum, rehber, fotoğraf, kamera, mikrofon ve sağlık verisine <strong>erişmiyoruz</strong>.</li>
+    <li>You do <strong>not</strong> need an account; we do <strong>not</strong> ask for your name, email, phone number or any ID.</li>
+    <li>The app contains <strong>no ad networks, no analytics tools and no third-party tracking code</strong>.</li>
+    <li>We do <strong>not sell, rent or share your data for advertising</strong>.</li>
+    <li>Your lists and settings are stored <strong>on your own device</strong>.</li>
+    <li>We do <strong>not access</strong> your location, contacts, photos, camera, microphone or health data.</li>
   </ul>
 </div>
 
-<h2>1. Cihazınızda kalan veriler</h2>
+<h2>1. Data that stays on your device</h2>
 <p>
-  Uygulama; izleme listelerinizi, portföyünüzde takip ettiğiniz sembolleri ve
-  görünüm tercihlerinizi cihazınızın yerel depolamasında tutar (mobilde
-  <em>AsyncStorage</em>, tarayıcıda <em>localStorage</em>). Bu kayıtlar yalnızca
-  hisse/kripto <strong>sembolleri</strong> ve arayüz ayarlarından oluşur;
-  içinde kimlik bilgisi, adet, maliyet ya da finansal hesap bilgisi yoktur.
+  The app keeps your watchlists, the symbols you follow in your portfolio and
+  your display preferences in your device's local storage
+  (<em>AsyncStorage</em> on mobile, <em>localStorage</em> in the browser).
+  These records consist only of stock/crypto <strong>symbols</strong> and
+  interface settings; they contain no identity data, share quantities, cost
+  basis or financial account information.
 </p>
 <p>
-  Bu veriler <strong>sunucumuza gönderilmez</strong> ve biz onlara erişemeyiz.
-  Uygulamayı kaldırdığınızda ya da tarayıcı verilerini temizlediğinizde silinirler.
+  This data is <strong>not sent to our server</strong> and we cannot access it.
+  It is deleted when you uninstall the app or clear your browser data.
 </p>
 
-<h2>2. Senkronizasyon kodu (isteğe bağlı)</h2>
+<h2>2. Sync code (optional)</h2>
 <p>
-  Listelerinizi birden fazla cihazda görmek isterseniz kendi seçtiğiniz bir
-  <em>senkronizasyon kodu</em> kullanabilirsiniz. Bu özelliği kullanırsanız
-  sembol listeniz, seçtiğiniz kodun altında sunucu tarafındaki anahtar–değer
-  deposunda saklanır.
+  If you want to see your lists on more than one device, you can use a
+  <em>sync code</em> of your own choosing. If you use this feature, your
+  symbol list is stored under that code in a server-side key–value store.
 </p>
 <ul>
-  <li>Kodu siz belirlersiniz; bize bir kimlik vermez.</li>
-  <li>Saklanan içerik sembol listesinden ibarettir.</li>
-  <li><strong>Önemli:</strong> kodu bilen herkes o listeyi görebilir ve değiştirebilir.
-      Bu nedenle kodu tahmin edilmesi güç seçin ve <strong>kimseyle paylaşmayın</strong>.
-      Bu özellik bir güvenlik duvarı değil, bir kolaylıktır.</li>
-  <li>Özelliği kullanmazsanız sunucuya hiçbir liste yazılmaz.</li>
+  <li>You choose the code; it does not identify you to us.</li>
+  <li>The stored content is limited to the symbol list.</li>
+  <li><strong>Important:</strong> anyone who knows the code can view and change that list.
+      Choose a code that is hard to guess and <strong>do not share it</strong>.
+      This feature is a convenience, not a security barrier.</li>
+  <li>If you do not use the feature, no list is written to the server.</li>
 </ul>
-<p>Bir kodun silinmesini istiyorsanız aşağıdaki iletişim adresinden kodu bildirerek talep edebilirsiniz.</p>
-
-<h2>3. Sunucu kayıtları</h2>
+<h2>2a. Notifications (optional, iOS app only)</h2>
 <p>
-  Uygulamanın analiz uçları Vercel Inc. altyapısında (Frankfurt bölgesi)
-  çalışır. Her teknik istekte olduğu gibi, barındırma sağlayıcısı altyapı
-  güvenliği ve hata ayıklama amacıyla standart sunucu kayıtları tutar:
-  <strong>IP adresi, tarayıcı/uygulama tanıtıcısı (user-agent), istek yolu,
-  zaman damgası ve HTTP durum kodu</strong>.
+  Notifications work without any code or account. When you tap <em>Allow</em> on
+  the iOS permission prompt, the app creates a random <em>device ID</em> (it is not
+  derived from your phone and does not identify you) and stores, under that ID:
+</p>
+<ul>
+  <li>your device’s <em>push token</em> (an Apple/Expo delivery address, not your name or phone number);</li>
+  <li>your notification choices from <strong>Profile › Notifications</strong>
+      (frequency, topics, whole universe or selected lists, Top stories, Pulse) and app language;</li>
+  <li>the stock symbols those choices cover (at most 60), so alerts can be matched to them.</li>
+</ul>
+<p>
+  The token is never shown back by the server. Turning notifications off in the app
+  deletes this record; records not refreshed for 90 days and tokens Apple reports as
+  invalid are removed automatically. If you never allow notifications, nothing is sent.
+</p>
+<p>To have a code deleted, email us at the contact address below and include the code.</p>
+
+<h2>3. Server logs</h2>
+<p>
+  The app's analysis endpoints run on Vercel Inc. infrastructure (Frankfurt
+  region). As with any technical request, the hosting provider keeps standard
+  server logs for infrastructure security and debugging:
+  <strong>IP address, browser/app identifier (user-agent), request path,
+  timestamp and HTTP status code</strong>.
 </p>
 <p>
-  Bu kayıtlar reklam veya profilleme için <strong>kullanılmaz</strong>, başka
-  verilerle birleştirilerek kimliğinize bağlanmaz ve sağlayıcının saklama
-  süresi sonunda silinir. Ayrıca sorguladığınız semboller için hesaplanan
-  skorlar, maliyeti ve yanıt süresini düşürmek amacıyla sunucuda geçici olarak
-  önbelleğe alınır; bu önbellek <strong>sembole göre</strong> anahtarlanır,
-  kullanıcıya göre değil ve içinde kullanıcı bilgisi yoktur.
+  These logs are <strong>not used</strong> for advertising or profiling, are not
+  combined with other data to identify you, and are deleted at the end of the
+  provider's retention period. Scores computed for the symbols you look up are
+  also cached temporarily on the server to reduce cost and response time; this
+  cache is keyed <strong>by symbol</strong>, not by user, and contains no user
+  information.
 </p>
 
-<h2>4. Veri işleyenler ve veri kaynakları</h2>
+<h2>4. Processors and data sources</h2>
 <p>
-  Uygulama kendi verisini üretmez; piyasa verisini ve haber başlıklarını
-  kamuya açık kaynaklardan sunucu üzerinden çeker. Bu istekler
-  <strong>sunucumuz</strong> tarafından yapılır, cihazınız bu kaynaklara
-  doğrudan bağlanmaz; dolayısıyla IP adresiniz bu kaynaklara iletilmez.
+  The app does not produce its own market data; it fetches market data and
+  news headlines from publicly available sources through our server. These
+  requests are made <strong>by our server</strong>; your device does not
+  connect to these sources directly, so your IP address is not passed to them.
 </p>
 <table>
-  <thead><tr><th>Kuruluş</th><th>Rolü</th><th>Aktarılan kişisel veri</th></tr></thead>
+  <thead><tr><th>Organization</th><th>Role</th><th>Personal data shared</th></tr></thead>
   <tbody>
-    <tr><td>Vercel Inc.</td><td>Barındırma, sunucu kayıtları, önbellek deposu</td><td>IP adresi, user-agent (standart sunucu kaydı)</td></tr>
-    <tr><td>Yahoo Finance, SEC EDGAR, İş Yatırım, KAP, CoinGecko, Truncgil, Mynet</td><td>Piyasa, bilanço ve fiyat verisi kaynağı</td><td>Yok — istekler sunucumuzdan gider</td></tr>
-    <tr><td>Google News, BBC, DW, CNBC, BloombergHT, Dünya, Sözcü, Cumhuriyet, T24</td><td>Haber başlığı akışı</td><td>Yok — istekler sunucumuzdan gider</td></tr>
-    <tr><td>Anthropic PBC</td><td>Tema keşfi özelliğinde metin modeli</td><td>Yalnızca yazdığınız tema ifadesi (örn. “savunma sanayi”). Kimlik bilgisi gönderilmez.</td></tr>
+    <tr><td>Vercel Inc.</td><td>Hosting, server logs, cache store</td><td>IP address, user-agent (standard server log); sync-code list if you use it; device ID, push token, notification choices and covered symbols if you turn on notifications</td></tr>
+    <tr><td>Expo (650 Industries, Inc.) and Apple</td><td>Push notification delivery</td><td>Push token and notification text only, if you allow notifications</td></tr>
+    <tr><td>Yahoo Finance, SEC EDGAR, İş Yatırım, KAP, CoinGecko, Truncgil, Mynet</td><td>Market, financial statement and price data sources</td><td>None — requests come from our server</td></tr>
+    <tr><td>Google News, BBC, DW, CNBC, BloombergHT, Dünya, Sözcü, Cumhuriyet, T24</td><td>News headline feeds</td><td>None — requests come from our server</td></tr>
+    <tr><td>Anthropic PBC</td><td>Language model for the theme discovery feature</td><td>Only the theme phrase you type (e.g. “defense industry”). No identity data is sent.</td></tr>
   </tbody>
 </table>
 <p>
-  Bu kuruluşların bir bölümü Türkiye dışında (ABD/AB) bulunur; dolayısıyla
-  teknik veriler yurt dışına aktarılabilir. Aktarım, hizmetin çalışması için
-  gereken teknik veriyle sınırlıdır.
+  Some of these organizations are located outside your country (US/EU), so
+  technical data may be transferred internationally. Such transfers are
+  limited to the technical data needed for the service to work.
 </p>
 
-<h2>5. Çerezler ve izleme</h2>
+<h2>5. Cookies and tracking</h2>
 <p>
-  Uygulamada ve web sürümünde <strong>reklam çerezi, piksel, parmak izi
-  çıkarma veya üçüncü taraf izleme kodu kullanılmaz</strong>. Web sürümünde
-  yalnızca tarayıcınızın yerel depolaması (tercihlerinizi hatırlamak için)
-  ve çevrimdışı çalışma için bir hizmet çalışanı (service worker) önbelleği
-  kullanılır. Reklam kimliği (IDFA / Android Advertising ID) <strong>okunmaz</strong>.
+  The app and the web version use <strong>no advertising cookies, pixels,
+  fingerprinting or third-party tracking code</strong>. The web version uses
+  only your browser's local storage (to remember your preferences) and a
+  service worker cache for offline use. The advertising identifier
+  (IDFA / Android Advertising ID) is <strong>not read</strong>.
 </p>
 
-<h2>6. İzinler</h2>
+<h2>6. Permissions</h2>
 <p>
-  Uygulama çalışmak için <strong>internet erişimi dışında bir izin
-  istemez</strong>. Konum, bildirim, kişiler, takvim, kamera, mikrofon,
-  fotoğraflar ve dosya erişimi talep edilmez.
+  Besides internet access, the app asks for <strong>notification permission only
+  if you turn on notifications</strong> (see section 2a); you can revoke it anytime in
+  iOS Settings. It does not request location, contacts, calendar, camera,
+  microphone, photos or file access.
 </p>
 
-<h2>7. Haklarınız</h2>
+<h2>7. Your rights</h2>
 <p>
-  6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) ve — Avrupa Birliği’nde
-  bulunuyorsanız — GDPR kapsamında; işlenen verilere erişme, düzeltilmesini,
-  silinmesini ve işlemenin kısıtlanmasını isteme hakkınız vardır.
+  Depending on where you live — for example under the EU/UK GDPR, the
+  California Consumer Privacy Act (CCPA/CPRA) or Türkiye's Law No. 6698
+  (KVKK) — you may have the right to access, correct, delete or restrict the
+  processing of your data.
 </p>
 <p>
-  Uygulamanın tasarımı gereği sizi tanımlayan bir kayıt tutulmadığından,
-  cihazınızdaki verileri <strong>uygulamayı kaldırarak ya da uygulama içinden
-  listelerinizi silerek doğrudan kendiniz silebilirsiniz</strong>. Senkronizasyon
-  kodu kullandıysanız, silme talebinizi kodu belirterek iletebilirsiniz.
-</p>
-
-<h2>8. Çocukların gizliliği</h2>
-<p>
-  Uygulama 13 yaşın (Avrupa Birliği’nde 16 yaşın) altındaki kişilere yönelik
-  değildir ve bu yaş grubundan bilerek veri toplanmaz.
+  Because the app is designed not to keep records that identify you, you can
+  <strong>delete the data on your device yourself by uninstalling the app or
+  deleting your lists in the app</strong>. If you used a sync code, you can
+  send a deletion request that includes the code.
 </p>
 
-<h2>9. Güvenlik</h2>
+<h2>8. Children's privacy</h2>
 <p>
-  Tüm ağ trafiği HTTPS üzerinden şifrelenir. Buna karşın hiçbir sistemin
-  mutlak güvenlikte olmadığını açıkça belirtiyoruz; bu yüzden uygulamada
-  parola, kart bilgisi, aracı kurum hesabı ya da kimlik numarası gibi hassas
-  veriler <strong>hiç toplanmamaktadır</strong>.
+  The app is not directed at children under 13 (under 16 in the European
+  Union), and we do not knowingly collect data from this age group.
 </p>
 
-<h2>10. Bu politikadaki değişiklikler</h2>
+<h2>9. Security</h2>
 <p>
-  Politika değişirse bu sayfadaki “son güncelleme” tarihi yenilenir. Veri
-  işleme biçiminde esaslı bir değişiklik olursa, değişiklik uygulama
-  güncellemesiyle birlikte yürürlüğe girer.
+  All network traffic is encrypted over HTTPS. We are also clear that no
+  system is perfectly secure; this is why the app <strong>does not collect
+  at all</strong> sensitive data such as passwords, card details, brokerage
+  accounts or ID numbers.
 </p>
 
-<h2>11. İletişim</h2>
+<h2>10. Changes to this policy</h2>
+<p>
+  If this policy changes, the “last updated” date on this page will be
+  revised. If the way data is processed changes materially, the change takes
+  effect together with an app update.
+</p>
+
+<h2>11. Contact</h2>
 <p id="iletisim">
-  Gizlilikle ilgili soru, silme talebi ve destek için:
+  For privacy questions, deletion requests and support:
   <strong><a href="mailto:atahasnokar@gmail.com">atahasnokar@gmail.com</a></strong>
 </p>
 
 <div class="yasal">
-  <strong>Bilgi amaçlıdır, yatırım tavsiyesi değildir.</strong><br />
-  PROcess kamuya açık verileri derleyen bir bilgi aracıdır; yatırım
-  danışmanlığı, portföy yöneticiliği veya aracılık hizmeti sunmaz ve bu
-  faaliyetler için yetkilendirilmiş değildir. Uygulamadaki skorlar, sıralamalar
-  ve metinler alım–satım önerisi değildir.
+  <strong>For information only — not investment advice.</strong><br />
+  PROcess is an information tool that compiles publicly available data; it
+  does not provide investment advisory, portfolio management or brokerage
+  services and is not licensed to do so. Scores, rankings and text in the
+  app are not recommendations to buy or sell.
 </div>
 
 <footer>

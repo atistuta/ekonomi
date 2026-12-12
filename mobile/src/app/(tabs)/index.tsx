@@ -67,7 +67,6 @@ import { Card, Durum, OlcumEksikRozet, ScreenShell, VeriYok } from '@/components
 import { altSayfa, metin, useDil } from '@/lib/dil';
 import { ProfilKart } from '@/components/anket';
 import {
-  BildirimKart,
   EndeksKutulari,
   GundemKart,
   IzlemeKarti,
@@ -219,19 +218,12 @@ export default function EvrenScreen() {
           {/* Tema araması Keşfet'te; burada tekrarlanmıyor. */}
 
           {/* PROcess: 🌍 dünya gündemi anahtarı. Liste başına zil
-              bayrağından AYRI (o PUSH evrenini kuruyor); bu satır
-              hiçbir listeye bağlı değil. Ucun konu başına tercihi
-              OLMADIĞINI kart kendi içinde yazıyor. */}
+              bayrağından AYRI; bildirim tercihindeki `gundem` alanını
+              yazıyor (Profil > Notifications ile aynı anahtar). */}
           <GundemKart />
 
-          {/* ŞERİT B: telefon bildiriminin CİHAZ yüzeyi. `SenkronKart`
-              LİSTELERİ buluta taşıyor (o kart `ListelerKart`ın en
-              altında duruyor, ölçüldü: ListelerKart.tsx:109), bu kart
-              ise CİHAZI bildirim kümesine kaydediyor — ikisi ayrı
-              ölçüm, biri ötekinin yerine geçmiyor. Bu yüzden hemen
-              `ListelerKart`ın ARDINA, yani senkron kartının yanına
-              kondu. YENİ SEKME AÇILMADI. */}
-          <BildirimKart />
+          {/* Bildirim TERCİHLERİ Profil'de (`BildirimKart`); burada
+              tekrarlanmıyor. */}
 
           {/* PROcess: hangi ayarın NEREDEN geldiği + anketi geri alma
               yolu. Künye grubunda, saklama kartının yanında. */}

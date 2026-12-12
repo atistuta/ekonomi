@@ -1,10 +1,10 @@
-name: KAP Poller (AKTİF — bildirim kaynağı)
+name: PROcess bildirim isçisi (AKTİF — tek bildirim kaynağı)
 
-# ✅ TEK bildirim kaynağı. Worker canlı izleme-listesini /api/watchlist'ten (Vercel KV)
-# herkese açık GET ile okur, yeni KAP/haber/makro + fiyat-sıçramalarını ntfy.sh'e push eder.
-# Harici cron (cron-job.org) ya da Vercel Plan A (api/poll.js) KULLANILMIYOR — ÇİFT bildirim
-# olmaması için yalnız bu worker çalışıyor. Plan A yedektir; ikisini AYNI anda açma.
-# İlk çalıştırmada patlama olmaması için poll.mjs/movers.mjs'de MAX_PUSH=10 sınırı var.
+# Her 15 dk: poll.mjs (haber/makro/takvim/Gündem/Nabız) + movers.mjs (fiyat hareketi).
+# İşçi izlenen sembolleri /api/bildirim?mod=semboller'den alır, olayları EN+TR öğe
+# olarak /api/bildirim?mod=dagit'e bırakır; HANGİ cihaza gideceğine uç, her cihazın
+# Notifications tercihine (konu, kaynak, sıklık) göre karar verir (Expo push → APNs).
+# ntfy ve senkron kodu YOK. api/poll.js (eski ntfy yedeği) uyuyor; açılmaz.
 
 on:
   schedule:
@@ -30,17 +30,13 @@ jobs:
       - name: Run poll (haber)
         working-directory: worker
         env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           PUSH_SECRET: ${{ secrets.PUSH_SECRET }}
-          SYNC_CODE: ${{ secrets.SYNC_CODE }}
         run: node poll.mjs
 
       - name: Run movers (fiyat sıçraması)
         working-directory: worker
         env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           PUSH_SECRET: ${{ secrets.PUSH_SECRET }}
-          SYNC_CODE: ${{ secrets.SYNC_CODE }}
         run: node movers.mjs
 
       - name: Commit state

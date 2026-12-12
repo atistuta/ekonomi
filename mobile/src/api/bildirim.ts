@@ -2,21 +2,19 @@
 //  BİLDİRİM — bu cihazın push jetonunu `/api/bildirim` ucuna taşıyan
 //              katman                                      (şerit B)
 // ---------------------------------------------------------------------
-//  NE: bildirim iznini ister, cihazın Expo push jetonunu alır, senkron
-//  kodunun altındaki buluta yazar ve sonucu CİHAZA (`sb:push`) saklar.
+//  NE: bildirim iznini ister, cihazın Expo push jetonunu alır ve
+//  jeton + kullanıcının BİLDİRİM TERCİHLERİ + sembolleri cihazın
+//  rastgele kimliğiyle `/api/bildirim?mod=kayit` ucuna yazar.
+//  Paylaşılan senkron kodu GEREKMİYOR: iOS izni tek kapı.
 //
-//  NEDEN AYRI DOSYA (tek-uç sarmalayıcısı değil): `./senkron` ile AYNI
-//  gerekçe — burada depo + uç BİRLİKTE derleniyor (izin → jeton →
-//  cihazdaki senkron kodu → uca yaz → kaydı sakla). `client.ts` yalnız
-//  ağ katmanı; izin/jeton gibi CİHAZ yetenekleri oraya girmez.
+//  NEDEN AYRI DOSYA: izin/jeton gibi CİHAZ yetenekleri `client.ts`e
+//  (yalnız ağ katmanı) girmez.
 //
-//  KOD BOŞSA İSTEK ATILMAZ: senkron kodu girilmemişse ağa HİÇ
-//  çıkılmıyor (`senkron.ts` `KAPALI_MESAJ` deseni). "Kapalı" ile
-//  "hata" AYRI hâller; karıştırılmıyor.
+//  KAPALIYSA İSTEK ATILMAZ: tercihte ana anahtar kapalıysa izin
+//  penceresi açılmıyor, kayıt yerine `mod=sil` gidiyor.
 //
 //  CÜMLE BURADA ÜRETİLMİYOR: her yol yalnız bir `sebep` kodu döner,
-//  Türkçe cümleyi `lib/sozluk.ts` seçer. Böylece aynı hâlin iki ayrı
-//  cümlesi doğmuyor ve bu dosyada serbest metin birikmiyor.
+//  cümleyi `lib/sozluk.ts` seçer.
 //
 //  JETON NE EKRANA NE LOGA: jeton kişiye özel bir adres. Dönen birleşim
 //  jetonu YALNIZ `pushJetonAl`dan verir (çağıran onu depoya yazar);
@@ -60,8 +58,17 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-import { fetchBildirimDurum, pushJetonKaydet } from './client';
-import { pushDepo, pushIzinYaz, pushJetonYaz, senkronDepo, type PushIzin } from './depo';
+import { fetchPushDurum, pushKayitGonder, pushKayitSil } from './client';
+import {
+  bildirimSembolleri,
+  bildirimTercihDepo,
+  cihazKimligi,
+  listelerDepo,
+  pushDepo,
+  pushIzinYaz,
+  pushJetonYaz,
+  type PushIzin,
+} from './depo';
 import type { BildirimDurumResponse } from './types';
 
 /** Ucun kabul ettiği platform kümesi — `client.ts` kapısıyla aynı. */
@@ -161,7 +168,7 @@ export async function pushJetonAl(): Promise<PushJetonSonuc> {
 }
 
 // ---------------------------------------------------------------------
-//  3. KURULUM (izin → jeton → uca yaz → cihaza sakla)
+//  3. KAYIT (tercih → izin → jeton → cihaz kimliği → uca yaz)
 // ---------------------------------------------------------------------
 
 export type PushKurSebep =
@@ -172,14 +179,17 @@ export type PushKurSebep =
   | 'platform_disi'
   | 'proje_yok'
   | 'jeton_alinamadi'
+  | 'cihaz_yok'
   | 'uc_hatasi';
 
 export type PushKurSonuc =
   | {
       ok: true;
       sebep: 'kuruldu';
-      /** Buluttaki kayıtlı cihaz sayısı — UÇTA sayıldı. */
-      sayi: number;
+      /** Uçta saklanan sembol sayısı — UÇTA sayıldı. */
+      sembol: number;
+      /** Cihaz tarafında 60 tavanı aşıldıysa `true`. */
+      budandi: boolean;
       /** UNIX MİLİSANİYE — ucun bildirdiği an. */
       updatedAt: number;
       /** Cihaz deposuna yazılamadıysa `false`: kayıt bu oturumluk. */
@@ -194,18 +204,12 @@ export type PushKurSonuc =
 
 /**
  * Tüm zinciri yürütür. SIRA BİLİNÇLİ:
- *   ① senkron kodu — BOŞSA ağa HİÇ çıkılmaz ve izin penceresi de
- *     AÇILMAZ. Kullanıcıdan izin isteyip sonra "kod yok" demek, bir şey
- *     olmayacağını bilerek sistem penceresi açmak olurdu.
- *   ② izin · ③ jeton · ④ uca yazma · ⑤ cihaza saklama.
- *
- * Her duraktan AYRI `sebep` dönüyor; cümleyi sözlük üretiyor.
+ *   ① tercih — ana anahtar KAPALIYSA izin penceresi AÇILMAZ, ağa çıkılmaz.
+ *   ② izin · ③ jeton · ④ cihaz kimliği · ⑤ uca yazma · ⑥ cihaza saklama.
  */
 export async function pushKur(signal?: AbortSignal): Promise<PushKurSonuc> {
-  // `al()` yalnız bellekteki kopyayı verir; kart henüz okumamış
-  // olabilir — bu yüzden depodan OKUNUYOR.
-  const ayar = await senkronDepo.oku();
-  if (!ayar.kod) return { ok: false, sebep: 'kapali', kod: null };
+  const tercih = await bildirimTercihDepo.oku();
+  if (!tercih.acik) return { ok: false, sebep: 'kapali', kod: null };
 
   const izin = await bildirimIzniIste();
   if (!izin.ok) return { ok: false, sebep: izin.sebep, kod: null };
@@ -213,50 +217,150 @@ export async function pushKur(signal?: AbortSignal): Promise<PushKurSonuc> {
   const jeton = await pushJetonAl();
   if (!jeton.ok) return { ok: false, sebep: jeton.sebep, kod: null };
 
-  const yanit = await pushJetonKaydet(
-    ayar.kod,
-    { token: jeton.jeton, platform: jeton.platform },
+  let cihaz: string;
+  try {
+    cihaz = await cihazKimligi();
+  } catch {
+    return { ok: false, sebep: 'cihaz_yok', kod: null };
+  }
+
+  await listelerDepo.oku();
+  const { semboller, budandi } = bildirimSembolleri(tercih.kaynak);
+
+  const yanit = await pushKayitGonder(
+    {
+      cihaz,
+      token: jeton.jeton,
+      platform: jeton.platform,
+      dil: 'en',
+      tercih,
+      semboller,
+    },
     { signal },
   );
   if (!yanit.ok) {
     return { ok: false, sebep: 'uc_hatasi', kod: yanit.error.code ?? null };
   }
 
-  // Uca YAZILDIĞI an ucun bildirdiği `updatedAt`ten türetiliyor; cihaz
-  // saatiyle "şimdi" yazmak ölçülmemiş bir an uydurmak olurdu.
   const ts = new Date(yanit.data.updatedAt).toISOString();
   const saklandi = await pushJetonYaz(jeton.jeton, jeton.platform, ts);
   return {
     ok: true,
     sebep: 'kuruldu',
-    sayi: yanit.data.sayi,
+    sembol: yanit.data.sembol,
+    budandi,
     updatedAt: yanit.data.updatedAt,
     saklandi,
   };
 }
 
+/**
+ * Bu cihazı sunucudan siler (ana anahtar kapatılınca). Kimlik hiç
+ * üretilmemişse sunucuda kayıt da yoktur — ağa çıkılmaz.
+ */
+export async function pushKapat(signal?: AbortSignal): Promise<{ ok: boolean; kod: string | null }> {
+  const mevcut = await pushDepo.oku();
+  if (!mevcut.cihaz) return { ok: true, kod: null };
+  const yanit = await pushKayitSil(mevcut.cihaz, { signal });
+  return yanit.ok ? { ok: true, kod: null } : { ok: false, kod: yanit.error.code ?? null };
+}
+
 // ---------------------------------------------------------------------
-//  4. BULUT DURUMU (salt gösterim)
+//  4. SUNUCU DURUMU (salt gösterim)
 // ---------------------------------------------------------------------
 
 export type BildirimDurumSonuc =
   | { ok: true; veri: BildirimDurumResponse }
   | { ok: false; sebep: 'kapali' | 'uc_hatasi'; kod: string | null };
 
-/**
- * Bulutta o kodun altında KAÇ cihaz kayıtlı olduğunu okur.
- *
- * ⚠️ Uç JETON LİSTESİ DÖNDÜRMÜYOR (bilinçli sızıntı kapısı), bu yüzden
- * bu çağrı "BU cihaz kayıtlı mı?" sorusunu YANITLAMAZ. O yanıt cihazın
- * kendi kaydında (`sb:push`); ekran ikisini AYRI çizmek zorunda.
- */
+/** BU cihaz sunucuda kayıtlı mı? Kimlik yoksa `kapali` (ağa çıkılmaz). */
 export async function bildirimDurumOku(signal?: AbortSignal): Promise<BildirimDurumSonuc> {
-  const ayar = await senkronDepo.oku();
-  if (!ayar.kod) return { ok: false, sebep: 'kapali', kod: null };
-
-  const sonuc = await fetchBildirimDurum(ayar.kod, { signal });
+  const mevcut = await pushDepo.oku();
+  if (!mevcut.cihaz) return { ok: false, sebep: 'kapali', kod: null };
+  const sonuc = await fetchPushDurum(mevcut.cihaz, { signal });
   if (!sonuc.ok) return { ok: false, sebep: 'uc_hatasi', kod: sonuc.error.code ?? null };
   return { ok: true, veri: sonuc.data };
+}
+
+// ---------------------------------------------------------------------
+//  4b. OTOMATİK EŞİTLEME
+// ---------------------------------------------------------------------
+//  Uygulama açılışında (anket çözüldükten sonra) bir kez çağrılır:
+//   · tercih açıksa izin ister ve kaydeder (izin zaten verildiyse
+//     pencere açılmaz),
+//   · tercih ya da listeler değişince ~2 sn sonra yeniden yazar,
+//     ana anahtar kapanınca sunucudan siler.
+//  Ardışık değişiklikler tek isteğe toplanır. Benzeticide/webde
+//  (`cihaz_degil`/`platform_disi`) sessizce hiçbir şey yapmaz.
+// ---------------------------------------------------------------------
+
+let otomatikKuruldu = false;
+let sonKurSonuc: PushKurSonuc | null = null;
+const sonucDinleyiciler = new Set<(s: PushKurSonuc) => void>();
+
+/** Son eşitlemenin sonucu (kart rozeti için). `null` = henüz denenmedi. */
+export function sonPushSonuc(): PushKurSonuc | null {
+  return sonKurSonuc;
+}
+
+export function pushSonucDinle(fn: (s: PushKurSonuc) => void): () => void {
+  sonucDinleyiciler.add(fn);
+  return () => {
+    sonucDinleyiciler.delete(fn);
+  };
+}
+
+let calisiyor = false;
+let bekleyen = false;
+
+/** Tercihe göre kaydeder ya da siler; aynı anda tek tur. */
+export async function bildirimEsitle(): Promise<PushKurSonuc> {
+  if (calisiyor) {
+    bekleyen = true;
+    return sonKurSonuc ?? { ok: false, sebep: 'kapali', kod: null };
+  }
+  calisiyor = true;
+  try {
+    let sonuc: PushKurSonuc;
+    const tercih = await bildirimTercihDepo.oku();
+    if (!tercih.acik) {
+      const k = await pushKapat();
+      sonuc = { ok: false, sebep: 'kapali', kod: k.kod };
+    } else {
+      sonuc = await pushKur();
+    }
+    sonKurSonuc = sonuc;
+    for (const fn of sonucDinleyiciler) fn(sonuc);
+    return sonuc;
+  } finally {
+    calisiyor = false;
+    if (bekleyen) {
+      bekleyen = false;
+      void bildirimEsitle();
+    }
+  }
+}
+
+export function bildirimOtomatikBaslat(): () => void {
+  if (otomatikKuruldu || Platform.OS === 'web') return () => {};
+  otomatikKuruldu = true;
+  let zamanlayici: ReturnType<typeof setTimeout> | null = null;
+  const planla = () => {
+    if (zamanlayici) clearTimeout(zamanlayici);
+    zamanlayici = setTimeout(() => {
+      zamanlayici = null;
+      void bildirimEsitle();
+    }, 2000);
+  };
+  void bildirimEsitle();
+  const b1 = bildirimTercihDepo.abone(planla);
+  const b2 = listelerDepo.abone(planla);
+  return () => {
+    if (zamanlayici) clearTimeout(zamanlayici);
+    b1();
+    b2();
+    otomatikKuruldu = false;
+  };
 }
 
 // ---------------------------------------------------------------------

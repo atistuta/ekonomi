@@ -62,8 +62,8 @@
 //
 //  ANKET KAPISI AÇIKSA: `hisseAc` rotayı değiştirir ama kapı `<Slot/>`
 //  yerine anketi basmaya devam eder; hisse ekranı anket kapanınca
-//  görünür. Pratikte çakışmıyor — jeton kaydı senkron kodu + BildirimKart
-//  gerektiriyor, ilk açılışta ikisi de henüz yok.
+//  görünür. Pratikte çakışmıyor — otomatik kayıt (`bildirimOtomatikBaslat`)
+//  anket kapandıktan SONRA başlıyor; ilk açılışta jeton henüz yok.
 //
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
@@ -72,7 +72,7 @@ import { DarkTheme, DefaultTheme, Slot, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
-import { bildirimDokunusDinle, bildirimOnYuzKur } from '@/api/bildirim';
+import { bildirimDokunusDinle, bildirimOnYuzKur, bildirimOtomatikBaslat } from '@/api/bildirim';
 import { profilKararVerildiMi, profilYukle, useProfil, useProfilHazir } from '@/api/depo';
 import { AnketEkrani } from '@/components/anket';
 import { hisseAc } from '@/lib/gezinme';
@@ -119,6 +119,11 @@ export default function RootLayout() {
 
   // Kayıt okunmadan karar yok: anket de uygulama da basılmıyor.
   const anketGerekli = profilHazir && !profilKararVerildiMi(profil);
+  const uygulamaAcik = profilHazir && profilKararVerildiMi(profil);
+
+  // Bildirim kaydı ANKETTEN SONRA: izin penceresi anketin üstüne
+  // açılmasın. Tercih/liste değişince otomatik yeniden eşitler.
+  useEffect(() => (uygulamaAcik ? bildirimOtomatikBaslat() : undefined), [uygulamaAcik]);
 
   return (
     <ThemeProvider value={navTema}>

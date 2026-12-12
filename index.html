@@ -250,7 +250,7 @@
         <p class="radar-sub">İzleme listen + portföyünü <b>gün içi (5 dk)</b> veriyle canlı tarar; <b>ani yükseliş/düşüşü</b> yakalar ve <b>nedenini</b> (sıcak küresel gündem teması + hisse haberi) açıklar. Ani harekette tarayıcı bildirimi gönderir.</p>
       </div>
       <div class="opps-controls">
-        <span class="opps-hint">Uygulama <b>kapalıyken</b> de haber alman için sunucu tarafı (ntfy) her ~15 dk fiyat sıçraması tarar — telefonuna <b>ntfy</b> uygulamasından abone ol.</span>
+        <span class="opps-hint">Uygulama <b>kapalıyken</b> de haber almak için PROcess iOS uygulamasında <b>Profil › Notifications › Pulse</b>'u aç.</span>
         <button id="pulseRefresh" class="ghost-btn" title="Şimdi tara">↻ Tara</button>
       </div>
       <div id="pulseHead" class="pulse-head"></div>
@@ -432,22 +432,9 @@
   <!-- Bildirim ayarları modali -->
   <div id="notifModal" class="modal" hidden>
     <div class="modal-card">
-      <h3>Push Bildirimleri</h3>
-      <p>Portföyünle ilgili yeni KAP duyuruları geldiğinde telefonuna bildirim almak için:</p>
-      <ol>
-        <li>Telefonuna <b>ntfy</b> uygulamasını indir
-          (<a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank">Android</a>
-          / <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank">iOS</a>).
-        </li>
-        <li>Uygulamada şu konuya abone ol:
-          <div class="topic-box"><code id="topicName"></code>
-            <button id="copyTopic" class="mini-btn">Kopyala</button>
-          </div>
-        </li>
-        <li>Web URL: <code id="topicUrl"></code></li>
-        <li>Bildirimleri göndermek için GitHub Actions worker'ı kurmalısın — bkz. <code>worker/README.md</code>.</li>
-      </ol>
-      <p class="hint">Tarayıcı açıkken ayrıca anlık (in-page) bildirim de gelir.</p>
+      <h3>Bildirimler</h3>
+      <p>Telefonuna bildirim almak için <b>PROcess</b> iOS uygulamasını kullan: bildirim iznine “İzin ver” de, tercihlerini <b>Profil › Notifications</b>'tan seç (sıklık, konular, evren/listeler, Gündem, Nabız).</p>
+      <p class="hint">Bu tarayıcıda yalnız sayfa açıkken anlık bildirim gelir.</p>
 
       <div class="notif-prefs" id="notifPrefs">
         <h4>⚡ Nabız bildirim kapsamı</h4>

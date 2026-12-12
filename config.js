@@ -86,9 +86,6 @@ window.CORS_PROXY = 'https://corsproxy.io/?';
 // Boş bırakırsan halka açık proxy'lere düşer (güvenilir değil).
 window.MY_PROXY = 'https://day-starter.vercel.app/api/proxy?url=';
 
-// Push bildirimleri için ntfy.sh konu adı (benzersiz olmalı, tahmin edilemez)
-// Telefonunda ntfy uygulamasını kur, bu konuya abone ol: https://ntfy.sh/<KONU>
-window.NTFY_TOPIC = 'sabah-bulteni-7f3k9d2x'; // BENZERSIZ değiştir!
 
 // ===== Teknik Analiz: Vade-bazlı skorlama ağırlıkları =====
 // 0–100 skor: 50 üstü AL, 50 altı SAT. Her vade kendi zaman dilimi karışımını (confluence)

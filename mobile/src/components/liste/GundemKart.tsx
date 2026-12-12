@@ -3,19 +3,12 @@
 // ---------------------------------------------------------------------
 //  NE: tasarım dilindeki "gündemden haberdar et / faiz, enflasyon,
 //  jeopolitik" satırı. Anahtar, anket kaydındaki `bildirimler` dizisine
-//  `'gundem'` yazıyor ya da çıkarıyor (depo.ts §11).
+//  dünya gündemi bildirimini açıp kapatıyor.
 //
-//  ── NEDEN ANAHTAR "SUNUCUYA YAZIYOR" DEMİYOR (ÖLÇÜLDÜ 2026-11-15) ──
-//  `/api/bildirim` (api/_bildirim.js:240) cihazı senkron KODUYLA
-//  kaydediyor ve KONU BAŞINA tercih alanı TAŞIMIYOR: kayıt gövdesi
-//  jeton + platform + izin; gönderim tarafında konuyu GÖNDEREN seçiyor.
-//  Yani bugün bu anahtarın sunucuda bir karşılığı YOK. Sessizce hiçbir
-//  şey yapmayan bir anahtar basmak yalan olurdu; bu yüzden kart ne
-//  yaptığını ve neyi HENÜZ yapmadığını yazıyor.
-//
-//  LİSTE ZİLİNDEN AYRI: liste başına `notify` bayrağı PUSH evrenini
-//  kuruyor (`ListeBlogu`, `bildirimEvreni`); bu satır ise dünya
-//  gündemi — hiçbir listeye bağlı değil, bu yüzden ayrı kart.
+//  KAYNAK: bildirim tercihindeki `gundem` alanı (depo.ts §21.5) —
+//  Profil > Notifications'taki "Top stories" ile AYNI anahtar. Sunucu
+//  (`api/_bildirim.js`) bu alanı gönderimde süzüyor; tercih değişince
+//  `bildirimOtomatikBaslat` cihazı yeniden eşitliyor.
 //
 //  BURADA HESAP YOK: eşik, ağırlık, skor yok; tek bir tercih yazılıyor.
 //
@@ -25,7 +18,12 @@
 import { useEffect } from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 
-import { profilYaz, profilYukle, useProfil, useProfilHazir } from '@/api/depo';
+import {
+  bildirimTercihDepo,
+  bildirimTercihYaz,
+  useBildirimTercih,
+  useBildirimTercihHazir,
+} from '@/api/depo';
 import { Card } from '@/components';
 import { space, type, useTheme } from '@/theme';
 
@@ -33,19 +31,18 @@ export type GundemKartProps = Record<string, never>;
 
 export function GundemKart() {
   const { colors } = useTheme();
-  const profil = useProfil();
-  const hazir = useProfilHazir();
+  const tercih = useBildirimTercih();
+  const hazir = useBildirimTercihHazir();
 
-  // Profil `depoBaslat`ın okuduğu web türlerinden DEĞİL (native'e özel).
   useEffect(() => {
-    void profilYukle();
+    void bildirimTercihDepo.oku();
   }, []);
 
-  const acik = profil.bildirimler.includes('gundem');
+  const acik = tercih.acik && tercih.gundem;
 
   function yaz(v: boolean) {
-    const kalan = profil.bildirimler.filter((b) => b !== 'gundem');
-    void profilYaz({ bildirimler: v ? [...kalan, 'gundem'] : kalan }, profil.ts);
+    // Açarken ana anahtar kapalıysa onu da açar; yoksa anahtar yalan söylerdi.
+    void bildirimTercihYaz(v ? { gundem: true, acik: true } : { gundem: false });
   }
 
   return (
@@ -69,9 +66,8 @@ export function GundemKart() {
       ) : (
         <Text style={[type.small, { color: colors.textDim }]}>Reading saved data…</Text>
       )}
-      {/* Dürüst dipnot: ölçülen durum, vaat değil (bkz. başlık). */}
       <Text style={[type.micro, { color: colors.textFaint }]}>
-        This choice is saved on this device only. News alerts are not filtered separately yet.
+        More choices in Profile › Notifications.
       </Text>
     </Card>
   );

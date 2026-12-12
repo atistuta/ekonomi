@@ -1027,7 +1027,7 @@ export const PUSH_IZIN_ROZET: Record<PushIzin, string> = {
  * gizlemek olurdu.
  */
 export const PUSH_KUR_SOZLUK: Record<PushKurSebep, string> = {
-  kapali: 'No sync code. This device cannot register for alerts without one.',
+  kapali: 'Notifications are turned off in your settings.',
   reddedildi: 'Permission denied; this device was not registered.',
   sorulamadi: 'Could not read notification permission.',
   cihaz_degil: 'Alerts need a real phone; the simulator cannot register.',
@@ -1035,18 +1035,21 @@ export const PUSH_KUR_SOZLUK: Record<PushKurSebep, string> = {
   proje_yok: 'Could not read the app ID; no alert address requested.',
   jeton_alinamadi: 'Could not get this device’s alert address.',
   uc_hatasi: 'Reached the server, but registration did not finish.',
+  cihaz_yok: 'Could not create this device’s notification ID.',
 };
 
 /**
- * Ucun MAKİNE hata kodu → cümle. İstemci kapıları (`pushJetonKaydet`)
+ * Ucun MAKİNE hata kodu → cümle. İstemci kapıları (`pushKayitGonder`)
  * kendi cümlesini zaten taşıyor; bu sözlük SUNUCUDAN DÖNEN kodu ekranda
  * bir cümleyle anmak için var.
  */
 export const BILDIRIM_ARIZA_SOZLUK: Record<BildirimErrorCode, string> = {
-  kod_yok: 'No sync code was sent.',
+  bad_cihaz: 'The server rejected this device’s ID.',
   jeton_yok: 'No alert address was sent.',
   bad_jeton: 'The server rejected the alert address.',
+  mod_yok: 'The server did not recognise this request.',
+  origin_not_allowed: 'The server refused this app’s request.',
   method_not_allowed: 'The server does not accept this request type.',
-  rate_limited: 'Too many requests for this code. Try again later.',
+  rate_limited: 'Too many requests. Try again later.',
   kv_yok: 'Could not reach storage; not registered.',
 };

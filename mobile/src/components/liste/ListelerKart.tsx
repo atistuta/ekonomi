@@ -31,7 +31,6 @@ import { Card } from '@/components';
 import { space, type, useTheme } from '@/theme';
 
 import { ListeBlogu } from './ListeBlogu';
-import { SenkronKart } from './SenkronKart';
 import { YeniListeKart } from './YeniListeKart';
 
 export type ListelerKartProps = Record<string, never>;
@@ -86,7 +85,9 @@ export function ListelerKart() {
       {/* ABD pivotu: Sepet / SepetEkle / Nakit / Hamle kartları GİZLİ
           (TL, kripto, fon içeriyor). Dosyalar duruyor, silinmedi. */}
 
-      <SenkronKart />
+      {/* `SenkronKart` GİZLİ: paylaşılan kodlu, kimlik doğrulamasız web
+          köprüsüydü; yayın uygulamasında bildirim cihaz başına
+          (Profil › Notifications). Dosya duruyor, silinmedi. */}
     </View>
   );
 }

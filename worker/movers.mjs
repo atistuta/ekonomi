@@ -1,48 +1,38 @@
-// Fiyat-sıçrama (momentum) worker — GitHub Actions'ta her 15 dk çalışır.
-// Portföy + izleme listesindeki her sembol için Yahoo intraday (5dk) verisini çeker,
-// "ani hareket" tespit eder ve ntfy.sh ile telefona push'lar. Uygulama kapalıyken de çalışır.
-// Durum worker/.movers.json içinde tutulur (gün + seviye bazlı dedup → spam yok).
+// Fiyat-hareketi isçisi — GitHub Actions'ta her 15 dk calisir (poll.mjs'den sonra).
+//
+// Kayitli cihazlarin izledigi sembolleri /api/bildirim?mod=semboller'den
+// alir, Yahoo intraday (5 dk) verisiyle "sert hareket" arar, her olay icin
+// EN+TR metinli `tur:'hareket'` ogesi uretip /api/bildirim?mod=dagit'e
+// birakir. Hangi cihaza gidecegine uc karar verir (Price moves konusu acik
+// + sembol o cihazin kaynaginda). ntfy YOK, senkron kodu YOK.
+// Durum worker/.movers.json (gun + seviye bazli dedup → spam yok).
 
 import fs from 'node:fs/promises';
-import { getWatchlist } from './watchlist.mjs';
-import { pushGonder, oncelikCevir } from './bildirim.mjs';
+import { semboller, dagit } from './bildirim.mjs';
 
-const NTFY_TOPIC = process.env.NTFY_TOPIC;
-const PORTFOLIO  = await getWatchlist(); // canlı KV → app'in güncel portföy+listeleri
 const STATE_PATH = new URL('./.movers.json', import.meta.url);
-const PRIME      = process.env.PRIME === '1'; // sessiz tohumlama: tara, seviye kaydet, GÖNDERME
-const MAX_PUSH   = 10;                         // tek çalıştırmada en fazla bildirim (patlama emniyeti)
+const PRIME      = process.env.PRIME === '1';
+const AZAMI_OGE  = 20;
 
-// Gonderim kanali: native push (PUSH_SECRET) BIRINCIL, ntfy (NTFY_TOPIC) ek/geriye donuk.
-// PRIME degilse ve HICBIR kanal yoksa cik; ikisinden biri varsa devam et.
-const PUSH_VAR = !!process.env.PUSH_SECRET; // yalniz VARLIK bilgisi — sir hicbir yere yazilmaz
-if (!PRIME && !NTFY_TOPIC && !PUSH_VAR) {
-  console.error('Bildirim kanali yok: PUSH_SECRET veya NTFY_TOPIC tanimlanmali.');
+if (!PRIME && !process.env.PUSH_SECRET) {
+  console.error('PUSH_SECRET tanimsiz: bildirim gonderilemez.');
   process.exit(1);
 }
 
-// ---- Eşikler (yüzde) ----
-// Bir sembol için: gün içi hareket VEYA son-saat momentumu eşiği aşarsa → "ani hareket".
-// STEP: her ek STEP kadar hareket → yeniden alarm (kademeli takip).
+// Esikler (yuzde): gun ici VEYA son-saat momentumu asarsa → hareket.
+// STEP: her ek STEP kadar hareket → yeniden haber (kademeli takip).
 const TH = {
   US:   { day: 3.0, hour: 1.8, step: 3.0 },
-  BIST: { day: 4.0, hour: 2.5, step: 4.0 }, // BIST günlük tavan ±%10; eşik biraz yüksek
+  BIST: { day: 4.0, hour: 2.5, step: 4.0 },
 };
 
-// ---- Semboller: portföy (bist + us) + izleme listesi ----
-const symbols = [];
-for (const s of (PORTFOLIO.bist || [])) symbols.push({ symbol: s, market: 'BIST', tag: 'portföy' });
-for (const p of (PORTFOLIO.us   || [])) symbols.push({ symbol: p.symbol, market: 'US', tag: 'portföy' });
-for (const w of (PORTFOLIO.watch || [])) {
-  const market = w.market || (/^[A-Z]{3,6}$/.test(w.symbol) && w.market ? w.market : 'BIST');
-  symbols.push({ symbol: w.symbol, market: w.market || market, tag: 'izleme' });
-}
+const sm = await semboller();
+if (!sm) console.error('semboller: olculemedi → bu tur fiyat taramasi atlaniyor.');
+const symbols = sm ? sm.semboller.filter((x) => TH[x.p]).map((x) => ({ symbol: x.s, market: x.p })) : [];
 
-// ---- Durum ----
 let state = {};
 try { state = JSON.parse(await fs.readFile(STATE_PATH, 'utf8')); } catch {}
 const today = new Date().toISOString().slice(0, 10);
-// Yeni gün → sıfırla
 if (state.date !== today) state = { date: today, levels: {} };
 state.levels = state.levels || {};
 
@@ -50,129 +40,83 @@ const yahooSymbol = (sym, mkt) => (mkt === 'BIST' ? `${sym}.IS` : sym);
 
 async function fetchIntraday(sym, mkt) {
   const ysym = yahooSymbol(sym, mkt);
-  const hosts = ['query1.finance.yahoo.com', 'query2.finance.yahoo.com'];
-  for (const host of hosts) {
+  for (const host of ['query1.finance.yahoo.com', 'query2.finance.yahoo.com']) {
     try {
-      const url = `https://${host}/v8/finance/chart/${ysym}?range=1d&interval=5m`;
-      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 sabah-bulteni-worker' } });
+      const res = await fetch(`https://${host}/v8/finance/chart/${encodeURIComponent(ysym)}?range=1d&interval=5m`, {
+        headers: { 'User-Agent': 'Mozilla/5.0 sabah-bulteni-worker' }, signal: AbortSignal.timeout(12000),
+      });
       if (!res.ok) continue;
       const json = await res.json();
       const r = json.chart?.result?.[0];
       if (!r) continue;
-      const meta  = r.meta || {};
-      const ts    = r.timestamp || [];
-      const q     = r.indicators?.quote?.[0] || {};
-      const close = q.close || [];
-      const vol   = q.volume || [];
-      const bars = ts.map((t, i) => ({ t, c: close[i], v: vol[i] }))
-                     .filter(b => b.c != null);
+      const q = r.indicators?.quote?.[0] || {};
+      const close = q.close || [], vol = q.volume || [];
+      const bars = (r.timestamp || []).map((t, i) => ({ t, c: close[i], v: vol[i] })).filter((b) => b.c != null);
       if (bars.length < 3) continue;
-      return { meta, bars };
-    } catch { /* sıradaki host */ }
+      return { meta: r.meta || {}, bars };
+    } catch { /* siradaki host */ }
   }
   return null;
 }
 
-function analyze(sym, mkt, data) {
-  const { meta, bars } = data;
+function analyze({ meta, bars }) {
   const last = bars[bars.length - 1];
   const price = meta.regularMarketPrice ?? last.c;
   const prevClose = meta.chartPreviousClose ?? meta.previousClose ?? bars[0].c;
   const dayChg = ((price - prevClose) / prevClose) * 100;
-
-  // Son ~60 dk (12 x 5dk bar) momentumu
-  const hi = bars.length - 1;
-  const ago = Math.max(0, hi - 12);
+  const hi = bars.length - 1, ago = Math.max(0, hi - 12);
   const hourChg = ((bars[hi].c - bars[ago].c) / bars[ago].c) * 100;
-
-  // Hacim patlaması: son TAMAMLANMIŞ bar hacmi / gün içi ortalama bar hacmi
-  // (en son 5dk barı çoğu zaman hâlâ oluşuyor → hacmi 0/null gelir, onu atla)
-  const vols = bars.map(b => b.v || 0).filter(v => v > 0);
+  const vols = bars.map((b) => b.v || 0).filter((v) => v > 0);
   const avgVol = vols.length ? vols.reduce((a, b) => a + b, 0) / vols.length : 0;
-  const lastVol = vols.length ? vols[vols.length - 1] : 0;
-  const rvol = avgVol ? lastVol / avgVol : 0;
-
-  return { price, prevClose, dayChg, hourChg, rvol };
+  const rvol = avgVol ? vols[vols.length - 1] / avgVol : null;
+  return { price, dayChg, hourChg, rvol };
 }
 
-// Donus sozlesmesi DEGISMEDI: true = en az bir kanaldan gitti, false = hic gitmedi.
-// (Cagiran yer bu degere gore pushed sayar; .movers.json seviye dedup'u ETKILENMEZ.)
-async function notify({ title, message, click, tags = [], priority = 4, sembol = null, pazar = null }) {
-  let gitti = false;
+const isaret = (x) => `${x >= 0 ? '+' : ''}${x.toFixed(1)}%`;
+const ogeler = [];
+let scanned = 0;
 
-  // 1) Native push (birincil) — jetonlar ucta; isci jeton gormez.
-  //
-  // `sembol`/`pazar` YALNIZ NATIVE'E gidiyor: ntfy govdesi degismiyor
-  // (orada `click` zaten URL bekliyor, ek alan gorulmezdi). Ikisi AYRI
-  // tasiniyor cunku `.IS` ekini ve pazari uctaki istemcinin TURETMESI
-  // gerekmesin — `yahooSymbol` burada, iscide duruyor.
-  const n = await pushGonder({
-    baslik: title,
-    mesaj: message,
-    url: click || null,
-    sembol,
-    pazar,
-    oncelik: oncelikCevir(priority), // ntfy 5 -> 'high', digerleri -> 'normal'
-  });
-  if (n.ok) gitti = true;
-
-  // 2) ntfy (geriye donuk uyum) — YALNIZ NTFY_TOPIC tanimliysa EK OLARAK.
-  //    Kullanici ntfy'i kaldirdiginda bu blok kendiliginden susar.
-  if (NTFY_TOPIC) {
-    try {
-      const r = await fetch('https://ntfy.sh/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic: NTFY_TOPIC, title, message, click, tags, priority }),
-      });
-      if (r.ok) gitti = true;
-    } catch { /* ntfy dustu: native push basarili olduysa gitti=true kalir */ }
-  }
-
-  return gitti;
-}
-
-let pushed = 0, scanned = 0;
-
-for (const { symbol, market, tag } of symbols) {
+for (const { symbol, market } of symbols) {
   const data = await fetchIntraday(symbol, market);
-  if (!data) { console.error('no data:', symbol, market); continue; }
+  if (!data) { console.error('veri yok:', symbol, market); continue; }
   scanned++;
-  const a = analyze(symbol, market, data);
-  const th = TH[market] || TH.US;
-
-  const up = a.dayChg > 0;
-  const dir = up ? '📈 Yükseliş' : '📉 Düşüş';
+  const a = analyze(data);
+  if (!Number.isFinite(a.dayChg) || !Number.isFinite(a.hourChg)) continue;
+  const th = TH[market];
   const suddenHour = Math.abs(a.hourChg) >= th.hour;
   const bigDay     = Math.abs(a.dayChg) >= th.day;
   if (!suddenHour && !bigDay) continue;
 
-  // Kademeli dedup: bu seviyeye bugün daha önce alarm verdik mi?
-  const level = Math.trunc(a.dayChg / th.step); // işaretli → yön değişimi de yeni alarm
+  const level = Math.trunc(a.dayChg / th.step);
   const key = `${symbol}.${market}`;
-  if (state.levels[key] === level) continue;    // aynı seviye → tekrar etme
+  if (state.levels[key] === level) continue;
   state.levels[key] = level;
-  if (PRIME) continue;                          // tohumlama: seviye kaydedildi, gönderme
-  if (pushed >= MAX_PUSH) continue;             // patlama emniyeti: sınırı aşma
+  if (PRIME) continue;
 
-  const arrow = up ? '▲' : '▼';
-  const rvolTxt = a.rvol >= 1.5 ? ` · hacim ${a.rvol.toFixed(1)}×` : '';
-  const hourTxt = suddenHour ? ` (son 1s ${a.hourChg >= 0 ? '+' : ''}${a.hourChg.toFixed(1)}%)` : '';
+  const up = a.dayChg > 0, arrow = up ? '▲' : '▼';
   const cur = market === 'BIST' ? '₺' : '$';
-  const ok = await notify({
-    title: `${arrow} ${symbol} ani hareket`,
-    message: `${dir}: gün içi ${a.dayChg >= 0 ? '+' : ''}${a.dayChg.toFixed(1)}%${hourTxt}${rvolTxt} · ${cur}${a.price?.toFixed?.(2) ?? a.price} · ${tag}`,
-    click: `https://day-starter.vercel.app/`,
-    // Native dokunus hedefi: HAM sembol + AYRI pazar. (Webin `click`i
-    // anasayfa kaliyor: webin hisse derin baglantisi OLCULMEDI, uydurma
-    // URL yazilmiyor.)
-    sembol: symbol,
-    pazar: market,
-    tags: [up ? 'chart_with_upwards_trend' : 'chart_with_downwards_trend'],
-    priority: bigDay ? 5 : 4,
+  const fiyat = Number.isFinite(a.price) ? `${cur}${a.price.toFixed(2)}` : '';
+  const hacim = a.rvol != null && a.rvol >= 1.5 ? a.rvol.toFixed(1) + '×' : null;
+  const saatEn = suddenHour ? ` (last 1h ${isaret(a.hourChg)})` : '';
+  const saatTr = suddenHour ? ` (son 1s ${isaret(a.hourChg)})` : '';
+  ogeler.push({
+    id: `hareket:${today}:${key}:${level}`,
+    tur: 'hareket', sembol: symbol, pazar: market, url: null,
+    oncelik: bigDay ? 'high' : 'normal',
+    metin: {
+      en: { baslik: `${arrow} ${symbol} sharp move`,
+            mesaj: `Today ${isaret(a.dayChg)}${saatEn}${hacim ? ` · volume ${hacim}` : ''}${fiyat ? ` · ${fiyat}` : ''}` },
+      tr: { baslik: `${arrow} ${symbol} sert hareket`,
+            mesaj: `Gün içi ${isaret(a.dayChg)}${saatTr}${hacim ? ` · hacim ${hacim}` : ''}${fiyat ? ` · ${fiyat}` : ''}` },
+    },
   });
-  if (ok) { pushed++; console.log('Pushed:', symbol, market, a.dayChg.toFixed(1) + '%', 'lvl', level); }
+}
+
+// Oge olmasa da dagit: vadesi gelen ozetler gider.
+if (!PRIME) {
+  const s = await dagit(ogeler.slice(0, AZAMI_OGE));
+  console.log(s.ok ? `dagit: ${ogeler.length} oge → ${s.gonderildi} bildirim.` : 'dagit: basarisiz.');
 }
 
 await fs.writeFile(STATE_PATH, JSON.stringify(state, null, 2));
-console.log(`Movers done. Scanned ${scanned}/${symbols.length}, pushed ${pushed}.`);
+console.log(`Movers bitti. Taranan ${scanned}/${symbols.length}, oge ${ogeler.length}.`);

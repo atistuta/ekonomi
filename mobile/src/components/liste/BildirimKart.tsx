@@ -1,29 +1,19 @@
 // =====================================================================
-//  🔔 TELEFON BİLDİRİMİ — bu cihazı bildirim kümesine kaydeden yüzey
-//                                                     (ŞERİT B / native)
+//  🔔 NOTIFICATIONS — bildirim TERCİHLERİ kartı (Profil / native)
 // ---------------------------------------------------------------------
-//  NE: bildirim iznini ister, bu cihazın bildirim adresini alır ve
-//  senkron kodunun altındaki buluta yazar. `☁️ Bildirim senkronu`
-//  listeleri taşır; BU kart cihazı taşır. İkisi AYRI: liste bulutta
-//  olsa bile cihaz kayıtlı değilse bildirim gelmez.
+//  NE: kullanıcının bildirim tercihlerini açıp kapattığı yüzey.
+//   • Ana anahtar (hepsi açık / kapalı)
+//   • Sıklık: Instant · Hourly · Every 4h · Daily
+//   • Konular: News · Price moves · Macro · Calendar
+//   • Kaynak: Universe (evrendeki listeler) · Selected lists (zilli listeler)
+//   • Top stories (Gündem) · Pulse (Nabız)
 //
-//  SENKRON KODU ÖN KOŞUL: kod girilmeden hiçbir istek atılmaz ve izin
-//  penceresi bile açılmaz — bir şey olmayacağını bilerek sistem
-//  penceresi açmak olurdu. Kod yoksa bunu söyleyen cümle EKRANDA.
+//  KAYIT OTOMATİK: tercih ya da listeler değişince `bildirimOtomatikBaslat`
+//  (kök `_layout`) 2 sn sonra cihazı sunucuyla eşitliyor. Senkron kodu
+//  YOK — tek kapı iOS'un izin penceresi. "Sync now" yalnız elle tekrar.
 //
-//  ADRES EKRANA BASILMIYOR: cihazın bildirim adresi kişiye özeldir;
-//  ekran kaydına ya da ekran görüntüsüne düşmesin diye ne kendisi ne de
-//  bir parçası gösteriliyor. Ekran yalnız VAR / YOK diyor.
-//
-//  İKİ SORU AYRI ÇİZİLİYOR:
-//   (1) "BU cihaz kayıtlı mı?" — yanıt CİHAZIN kendi kaydında (`sb:push`),
-//       çünkü uç jeton listesi DÖNDÜRMÜYOR (bilinçli sızıntı kapısı).
-//   (2) "Bulutta kaç cihaz var?" — yanıt UCUN `sayi` alanında.
-//  Birini ötekinin yerine basmak yanlış bilgi olurdu.
-//
-//  SORULMADAN SAYI BASILMAZ: cihaz sayısı sorulmadıysa satır HİÇ
-//  çizilmiyor; sorulup gelmediyse “ölçemedim” cümlesi var. Sıfır,
-//  yalnız uç sıfır saydıysa yazılır.
+//  ADRES EKRANA BASILMIYOR: cihazın bildirim adresi kişiye özel; ekran
+//  yalnız kayıtlı / değil diyor.
 //
 //  BURADA HESAP YOK: eşik/ağırlık/formül yok; cümleleri `lib/sozluk.ts`
 //  seçiyor, sayıları uç veriyor.
@@ -32,18 +22,25 @@
 // =====================================================================
 
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Switch, Text, View } from 'react-native';
 
 import {
-  bildirimDurumOku,
-  pushKur,
+  BILDIRIM_KONULAR,
+  BILDIRIM_SIKLIKLAR,
+  bildirimEsitle,
+  bildirimTercihDepo,
+  bildirimTercihYaz,
+  pushSonucDinle,
   pushYukle,
-  senkronYukle,
+  sonPushSonuc,
+  useBildirimTercih,
+  useBildirimTercihHazir,
   usePush,
   usePushHazir,
-  useSenkron,
-  useSenkronHazir,
+  type BildirimKonu,
+  type BildirimSiklik,
 } from '@/api';
+import { listeBildirimAyarla, useListeler } from '@/api/liste';
 import { Card, DISCLAIMER_TEXT, Dugme, Pill } from '@/components';
 import { formatGunAySaat } from '@/lib/format';
 import {
@@ -56,25 +53,26 @@ import { space, type, useTheme } from '@/theme';
 
 export type BildirimKartProps = Record<string, never>;
 
-/** Buluttan okunan özet — SALT GÖSTERİM. `sayi` UÇTA sayıldı. */
-type BulutCihaz = { sayi: number; guncel: number | null };
+const SIKLIK_AD: Record<BildirimSiklik, string> = {
+  anlik: 'Instant',
+  '1s': 'Hourly',
+  '4s': 'Every 4h',
+  gunluk: 'Daily',
+};
 
-/** `updatedAt` MİLİSANİYE, `formatGunAySaat` SANİYE ister: birim çevrimi, hesap değil. */
-function anMetni(ms: number | null): string {
-  return typeof ms === 'number' ? formatGunAySaat(Math.floor(ms / 1000)) : 'never';
+const KONU_AD: Record<BildirimKonu, { ad: string; alt: string }> = {
+  haber: { ad: 'News', alt: 'Headlines about your stocks' },
+  hareket: { ad: 'Price moves', alt: 'Large daily moves in your stocks' },
+  makro: { ad: 'Macro', alt: 'Rates, inflation, jobs data' },
+  takvim: { ad: 'Calendar', alt: 'Earnings and economic events' },
+};
+
+/** `updatedAt` MİLİSANİYE, `formatGunAySaat` SANİYE ister: birim çevrimi. */
+function anMetni(ms: number): string {
+  return formatGunAySaat(Math.floor(ms / 1000));
 }
 
-/** ISO metni → okunur an. Çözülemezse `null` döner: uydurma an basılmaz. */
-function isoAn(ham: string | null): string | null {
-  if (!ham) return null;
-  const ms = Date.parse(ham);
-  return Number.isFinite(ms) ? anMetni(ms) : null;
-}
-
-/**
- * Ucun makine kodunu cümleye çevirir. Kod sözlükte YOKSA `null` —
- * tanınmayan koda cümle uydurmuyoruz (sözlüğün kendi kuralı).
- */
+/** Ucun makine kodu → cümle. Sözlükte YOKSA `null`: cümle uydurulmaz. */
 function arizaCumlesi(kod: string | null): string | null {
   if (!kod) return null;
   return kod in BILDIRIM_ARIZA_SOZLUK
@@ -84,27 +82,22 @@ function arizaCumlesi(kod: string | null): string | null {
 
 export function BildirimKart() {
   const { colors } = useTheme();
+  const tercih = useBildirimTercih();
+  const tercihHazir = useBildirimTercihHazir();
   const push = usePush();
   const pushHazir = usePushHazir();
-  const ayar = useSenkron();
-  const senkronHazir = useSenkronHazir();
+  const listeler = useListeler();
 
-  // `null` = henüz denenmedi; boş dizge BASILMAZ.
-  const [uyari, setUyari] = useState<string | null>(null);
-  const [tamam, setTamam] = useState<string | null>(null);
-  const [bulut, setBulut] = useState<BulutCihaz | null>(null);
-  // Soruldu ama ölçüm gelmedi hâli: sayı satırı “ölçemedim” der.
-  const [bulutOlcumsuz, setBulutOlcumsuz] = useState(false);
+  const [sonuc, setSonuc] = useState(sonPushSonuc);
   const [mesgul, setMesgul] = useState(false);
 
-  // İki tür de `depoBaslat`ın okuduğu web türlerinden DEĞİL (native'e
-  // özel), bu yüzden kayıtları kartın kendisi okutuyor.
   useEffect(() => {
+    void bildirimTercihDepo.oku();
     void pushYukle();
-    void senkronYukle();
+    return pushSonucDinle(setSonuc);
   }, []);
 
-  if (!pushHazir || !senkronHazir) {
+  if (!tercihHazir || !pushHazir) {
     return (
       <Card title="Notifications">
         <Text style={[type.small, { color: colors.textDim }]}>Reading saved data…</Text>
@@ -112,56 +105,42 @@ export function BildirimKart() {
     );
   }
 
-  const kodVar = Boolean(ayar.kod);
-  const cihazKayitli = push.jeton != null;
-  const yazmaAni = isoAn(push.ts);
+  const kapali = !tercih.acik;
+  const anahtarRenk = (v: boolean) => ({
+    trackColor: { true: colors.vurguSoft, false: colors.neutralSoft },
+    thumbColor: v ? colors.vurgu : colors.textFaint,
+  });
 
-  const kur = () => {
+  const esitle = () => {
     setMesgul(true);
-    setUyari(null);
-    setTamam(null);
-    void pushKur().then((s) => {
-      setMesgul(false);
-      if (!s.ok) {
-        // Cümleyi SÖZLÜK seçiyor; kart kendi hata cümlesini uydurmuyor.
-        const ek = arizaCumlesi(s.kod);
-        setUyari(ek ? PUSH_KUR_SOZLUK[s.sebep] + ' ' + ek : PUSH_KUR_SOZLUK[s.sebep]);
-        return;
-      }
-      // Sayı UCUN kendi cevabı.
-      setBulut({ sayi: s.sayi, guncel: s.updatedAt });
-      setBulutOlcumsuz(false);
-      setTamam(
-        s.saklandi
-          ? 'This device is now registered for alerts.'
-          : 'Registered, but could not save on this device. This is lost when the app closes.',
-      );
-    });
+    void bildirimEsitle().finally(() => setMesgul(false));
   };
 
-  const durumOku = () => {
-    setMesgul(true);
-    setUyari(null);
-    setTamam(null);
-    void bildirimDurumOku().then((s) => {
-      setMesgul(false);
-      if (!s.ok) {
-        const ek = arizaCumlesi(s.kod);
-        const temel = s.sebep === 'kapali' ? PUSH_KUR_SOZLUK.kapali : PUSH_KUR_SOZLUK.uc_hatasi;
-        setBulut(null);
-        setBulutOlcumsuz(s.sebep !== 'kapali');
-        setUyari(ek ? temel + ' ' + ek : temel);
-        return;
-      }
-      setBulutOlcumsuz(false);
-      setBulut({ sayi: s.veri.sayi, guncel: s.veri.updatedAt });
-    });
-  };
+  // Son eşitleme cümlesi — denenmediyse satır HİÇ çizilmez.
+  let durumCumle: string | null = null;
+  let durumHata = false;
+  if (sonuc) {
+    if (sonuc.ok) {
+      durumCumle =
+        'Synced ' +
+        anMetni(sonuc.updatedAt) +
+        ' · ' +
+        sonuc.sembol +
+        (sonuc.sembol === 1 ? ' stock' : ' stocks') +
+        ' followed.' +
+        (sonuc.budandi ? ' Only the first 60 are followed.' : '') +
+        (sonuc.saklandi ? '' : ' Could not save on this device.');
+    } else if (!(sonuc.sebep === 'kapali' && kapali)) {
+      const ek = arizaCumlesi(sonuc.kod);
+      durumCumle = ek ? PUSH_KUR_SOZLUK[sonuc.sebep] + ' ' + ek : PUSH_KUR_SOZLUK[sonuc.sebep];
+      durumHata = true;
+    }
+  }
 
   return (
     <Card
       title="Notifications"
-      subtitle="Registers this device for alerts. Lists sync in the card above."
+      subtitle="Choose what you hear about and how often."
       right={
         <Pill
           label={PUSH_IZIN_ROZET[push.izin]}
@@ -171,62 +150,163 @@ export function BildirimKart() {
         />
       }>
       <View style={styles.govde}>
-        {/* ① İZİN — üç hâl ayrı cümle. */}
-        <Text style={[type.body, { color: colors.text }]}>{PUSH_IZIN_SOZLUK[push.izin]}</Text>
-
-        {/* ② BU CİHAZ — yanıt cihazın kendi kaydında; adres GÖSTERİLMEZ. */}
-        <Text style={[type.micro, { color: colors.textDim }]}>
-          {cihazKayitli
-            ? yazmaAni
-              ? 'This device is registered. Last update: ' + yazmaAni + '.'
-              : 'This device is registered; last update time unknown.'
-            : 'This device is not registered yet.'}
-        </Text>
-
-        {/* ③ SENKRON KODU ÖN KOŞUL. */}
-        {!kodVar ? (
-          <Text style={[type.micro, { color: colors.vurgu }]}>
-            {'Enter a sync code in the Sync card first. ' +
-              'This device cannot register without one.'}
-          </Text>
-        ) : null}
-
+        {/* ① ANA ANAHTAR */}
         <View style={styles.satir}>
-          <Dugme label="Turn on alerts" size="sm" disabled={!kodVar || mesgul} onPress={kur} />
-          <Dugme
-            label="Count devices"
-            size="sm"
-            variant="outline"
-            disabled={!kodVar || mesgul}
-            onPress={durumOku}
+          <View style={styles.metin}>
+            <Text style={[type.body, { color: colors.text }]}>Allow notifications</Text>
+            <Text style={[type.micro, { color: colors.textDim }]}>
+              {PUSH_IZIN_SOZLUK[push.izin]}
+            </Text>
+          </View>
+          <Switch
+            value={tercih.acik}
+            onValueChange={(v) => void bildirimTercihYaz({ acik: v })}
+            accessibilityLabel={'Notifications: ' + (tercih.acik ? 'on' : 'off')}
+            {...anahtarRenk(tercih.acik)}
           />
         </View>
 
-        {uyari ? <Text style={[type.micro, { color: colors.negative }]}>{uyari}</Text> : null}
-        {tamam ? <Text style={[type.micro, { color: colors.positive }]}>{tamam}</Text> : null}
-
-        {/* ④ BULUTTAKİ CİHAZ SAYISI — dört hâl ayrı:
-            sorulmadı → satır çizilmez · ölçülemedi → cümle ·
-            uç sıfır saydı → sıfır yazılır · dolu → sayı. */}
-        {bulut ? (
-          <Text style={[type.micro, { color: colors.textDim }]}>
-            {bulut.sayi +
-              (bulut.sayi === 1 ? ' device' : ' devices') +
-              ' registered with this code. Last update: ' +
-              anMetni(bulut.guncel) +
-              '.'}
+        <View style={[styles.bolum, kapali && styles.soluk]} pointerEvents={kapali ? 'none' : 'auto'}>
+          {/* ② SIKLIK */}
+          <Text style={[type.microBold, { color: colors.textDim }]}>FREQUENCY</Text>
+          <View style={styles.segment}>
+            {BILDIRIM_SIKLIKLAR.map((s) => (
+              <Dugme
+                key={s}
+                label={SIKLIK_AD[s]}
+                size="sm"
+                variant={tercih.siklik === s ? 'solid' : 'outline'}
+                tone={tercih.siklik === s ? 'vurgu' : 'neutral'}
+                onPress={() => void bildirimTercihYaz({ siklik: s })}
+              />
+            ))}
+          </View>
+          <Text style={[type.micro, { color: colors.textFaint }]}>
+            {tercih.siklik === 'anlik'
+              ? 'Sent as soon as we spot it (checked every 15 minutes).'
+              : 'Alerts are grouped and sent at most once per period.'}
           </Text>
-        ) : bulutOlcumsuz ? (
-          <Text style={[type.micro, { color: colors.textDim }]}>
-            Could not count registered devices.
+
+          {/* ③ KAYNAK */}
+          <Text style={[type.microBold, { color: colors.textDim }]}>STOCKS TO FOLLOW</Text>
+          <View style={styles.segment}>
+            <Dugme
+              label="My universe"
+              size="sm"
+              variant={tercih.kaynak === 'evren' ? 'solid' : 'outline'}
+              tone={tercih.kaynak === 'evren' ? 'vurgu' : 'neutral'}
+              onPress={() => void bildirimTercihYaz({ kaynak: 'evren' })}
+            />
+            <Dugme
+              label="Selected lists"
+              size="sm"
+              variant={tercih.kaynak === 'listeler' ? 'solid' : 'outline'}
+              tone={tercih.kaynak === 'listeler' ? 'vurgu' : 'neutral'}
+              onPress={() => void bildirimTercihYaz({ kaynak: 'listeler' })}
+            />
+          </View>
+          {tercih.kaynak === 'evren' ? (
+            <Text style={[type.micro, { color: colors.textFaint }]}>
+              Every list included in your universe.
+            </Text>
+          ) : listeler.length === 0 ? (
+            <Text style={[type.micro, { color: colors.textFaint }]}>No lists yet.</Text>
+          ) : (
+            listeler.map((l) => {
+              const acik = l.notify !== false;
+              return (
+                <View key={l.id} style={styles.satir}>
+                  <Text style={[type.body, styles.metin, { color: colors.text }]} numberOfLines={1}>
+                    {l.name}
+                  </Text>
+                  <Switch
+                    value={acik}
+                    onValueChange={(v) => void listeBildirimAyarla(l.id, v)}
+                    accessibilityLabel={l.name + ' alerts: ' + (acik ? 'on' : 'off')}
+                    {...anahtarRenk(acik)}
+                  />
+                </View>
+              );
+            })
+          )}
+
+          {/* ④ KONULAR */}
+          <Text style={[type.microBold, { color: colors.textDim }]}>ABOUT YOUR STOCKS</Text>
+          {BILDIRIM_KONULAR.map((k) => {
+            const acik = tercih.konular[k];
+            return (
+              <View key={k} style={styles.satir}>
+                <View style={styles.metin}>
+                  <Text style={[type.body, { color: colors.text }]}>{KONU_AD[k].ad}</Text>
+                  <Text style={[type.micro, { color: colors.textFaint }]}>{KONU_AD[k].alt}</Text>
+                </View>
+                <Switch
+                  value={acik}
+                  onValueChange={(v) => void bildirimTercihYaz({ konular: { [k]: v } })}
+                  accessibilityLabel={KONU_AD[k].ad + ': ' + (acik ? 'on' : 'off')}
+                  {...anahtarRenk(acik)}
+                />
+              </View>
+            );
+          })}
+
+          {/* ⑤ GENEL AKIŞLAR */}
+          <Text style={[type.microBold, { color: colors.textDim }]}>MARKET-WIDE</Text>
+          <View style={styles.satir}>
+            <View style={styles.metin}>
+              <Text style={[type.body, { color: colors.text }]}>Top stories</Text>
+              <Text style={[type.micro, { color: colors.textFaint }]}>
+                Major market headlines, not tied to a list
+              </Text>
+            </View>
+            <Switch
+              value={tercih.gundem}
+              onValueChange={(v) => void bildirimTercihYaz({ gundem: v })}
+              accessibilityLabel={'Top stories: ' + (tercih.gundem ? 'on' : 'off')}
+              {...anahtarRenk(tercih.gundem)}
+            />
+          </View>
+          <View style={styles.satir}>
+            <View style={styles.metin}>
+              <Text style={[type.body, { color: colors.text }]}>Pulse</Text>
+              <Text style={[type.micro, { color: colors.textFaint }]}>
+                Shifts in overall market mood
+              </Text>
+            </View>
+            <Switch
+              value={tercih.nabiz}
+              onValueChange={(v) => void bildirimTercihYaz({ nabiz: v })}
+              accessibilityLabel={'Pulse: ' + (tercih.nabiz ? 'on' : 'off')}
+              {...anahtarRenk(tercih.nabiz)}
+            />
+          </View>
+        </View>
+
+        {/* ⑥ DURUM */}
+        {durumCumle ? (
+          <Text style={[type.micro, { color: durumHata ? colors.negative : colors.textDim }]}>
+            {durumCumle}
+          </Text>
+        ) : null}
+        {push.izin === 'reddedildi' ? (
+          <Text style={[type.micro, { color: colors.vurgu }]}>
+            To receive alerts, allow notifications for PROcess in iOS Settings.
           </Text>
         ) : null}
 
-        <Text style={[type.micro, { color: colors.textFaint }]}>
-          {'Only the device count is shown, not which devices. The code is a shared ' +
-            'secret: any device that enters it joins the same alerts.'}
-        </Text>
+        <View style={styles.segment}>
+          <Dugme
+            label={mesgul ? 'Syncing…' : 'Sync now'}
+            size="sm"
+            variant="outline"
+            disabled={mesgul}
+            onPress={esitle}
+          />
+        </View>
 
+        <Text style={[type.micro, { color: colors.textFaint }]}>
+          Changes apply automatically. Alerts are informational only.
+        </Text>
         <Text style={[type.micro, { color: colors.textFaint }]}>{DISCLAIMER_TEXT}</Text>
       </View>
     </Card>
@@ -235,6 +315,10 @@ export function BildirimKart() {
 
 const styles = StyleSheet.create({
   // SALT SUNUM ölçüleri — hesap yok.
-  govde: { gap: space.xs },
+  govde: { gap: space.sm },
+  bolum: { gap: space.sm },
+  soluk: { opacity: 0.45 },
   satir: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  metin: { flex: 1, gap: 2 },
+  segment: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
 });

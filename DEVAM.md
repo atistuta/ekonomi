@@ -33,7 +33,7 @@ Yeni bir alan acilirsa: once bu tabloya SATIR eklenir, sonra dosya yazilir.
 Dosyanin basina "oturum basinda OKUNMAZ" yorumu konur.
 
 ## 1. Proje nedir
-Sabah Bulteni. Web surumu (`app.js` + `styles.css` + `api/`) artik GELISTIRME LABORATUVARI.
+PROcess. Web surumu (`app.js` + `styles.css` + `api/`) artik GELISTIRME LABORATUVARI.
 Gercek urun = native RN/Expo mobil uygulama, YALNIZ Apple App Store.
 Degismez kural: **motor -> API ayristir, native ince istemci**. Motorun urettigi
 **skor degeri hicbir degisiklikte kaymayacak**.
@@ -99,6 +99,16 @@ Bolum 14 bu dokumu BAYAT ilan etti; tam hali `docs/devam-arsiv/2026-10.md`
 sonunda. Yasayan durum: §14 · bekleyen karar: §15 ve §17.
 
 ## 5. Itilmemis is
+**2026-12-09 BILDIRIM YENIDEN TASARIMI (commit/push BEKLIYOR, "evet" yok):**
+ntfy + senkron kodu KALKTI. Push cihaz basina: iOS izin sorusu "evet" -> Expo token
+-> `/api/bildirim` (`push:cihaz:<id>`, 90 gun). Profil › Notifications: ac/kapa,
+siklik (anlik/1s/4s/gunluk), konular (haber/hareket/makro/takvim), kaynak (tum
+evren | secili listeler), Gundem, Nabiz. Worker `mod=dagit` + `x-push-secret`.
+`SenkronKart` gizli (dosya duruyor). uc-test ⑱ yeniden yazildi, 28g ters cevrildi.
+OLCULDU: uc-test 2568✓/90✗ (hata kumesi HEAD ile AYNI) · parite 0/29 · uretim 73 ·
+tsc 0 · motor-uret degisiklik yok. OLCULMEDI: gercek cihazda push (APNs+yapi lazim).
+Ayrica `1f20574` itilmedi.
+
 OLCULDU 2026-10-29: calisma agaci temiz (yalniz izlenmeyen PDF/DOCX ve iki
 referans klasoru kaldi), `main` ile `origin/main` ESIT.
 Bu oturumda push onayi VERILDI ve KULLANILDI, dort commit:

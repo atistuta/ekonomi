@@ -1,4 +1,4 @@
-# Sabah Bülteni — Elit Native Uygulama Yol Haritası
+# PROcess — Elit Native Uygulama Yol Haritası
 
 > Durum: PLANLAMA. Hedef: web PWA prototipinden App Store / Play Store'da
 > yayınlanan, akıcı ve elit hisli bir **native mobil uygulamaya** geçiş.
